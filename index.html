@@ -692,16 +692,16 @@
   .kids-exit .kids-exit-label { position: relative; }
   .kids-main { display: grid; gap: 20px; padding: 6px 22px 28px; max-width: 1700px; margin: 0 auto; align-items: start;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-areas: "song stage voices" "song stage library"; }
+    grid-template-areas: "song stage library" "voices voices voices"; }
   #kidsSongCard { grid-area: song; }
   #kidsStageCard { grid-area: stage; }
   #kidsVoicesCard { grid-area: voices; }
   #kidsLibraryCard { grid-area: library; }
   @media (max-width: 1400px) {
-    .kids-main { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "song stage" "voices library"; }
+    .kids-main { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "song stage" "library stage" "voices voices"; }
   }
   @media (max-width: 900px) {
-    .kids-main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "song" "voices" "library"; }
+    .kids-main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "song" "library" "voices"; }
   }
   .kids-card { background: rgba(255, 255, 255, 0.9); border: 3px solid #ffffff; border-radius: 30px; padding: 20px 22px;
     box-shadow: 0 12px 34px var(--k-shadow); }
@@ -729,7 +729,7 @@
   .kids-timer { font: 800 34px/1 "Cascadia Mono", Consolas, monospace; margin-top: 16px; color: var(--k-text); }
   .kids-status { font-size: 18px; font-weight: 700; color: var(--k-muted); margin-top: 8px; }
 
-  .kids-voices { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .kids-voices { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
   #kids .kids-voice { flex-direction: column; gap: 6px; padding: 16px 6px 12px; border-radius: 24px; border: 3px solid transparent;
     background: var(--voice-bg, #fff); font-size: 15px; transition: transform .12s, border-color .12s; }
   #kids .kids-voice:hover { transform: translateY(-3px) rotate(-1deg); border-color: rgba(43, 45, 66, 0.25); background: var(--voice-bg, #fff); }
