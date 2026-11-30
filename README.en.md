@@ -19,7 +19,7 @@ After launch you choose a mode: **Studio** (all the tools) or **Kids mode**.
 - **Backing track – recorded or from a file:**
   - record your own backing track with the microphone (e.g. guitar, piano, beatbox), then sing over it;
   - from a file (MP3, WAV…): the backing track starts together with the recording and is saved cleanly;
-- **Big “Music” and “Voice” sliders** next to the record button – separate volume for the song and the voice in the recording.
+- **Big “Backing” and “Voice” sliders** next to the record button – separate volume for the backing track and the voice in the recording.
 - **My recordings:** playback with a seek bar, stop listening, download as MP3 and delete.
 - Works on phones too (the layout adapts to the screen).
 - Its own simple tutorial. Leaving to the studio requires holding a button for 3 seconds, so kids don't exit by accident.

@@ -19,7 +19,7 @@ Po uruchomieniu wybierasz tryb: **Studio** (wszystkie narzędzia) albo **Tryb dz
 - **Podkład – nagrany albo z pliku:**
   - nagraj własny podkład mikrofonem (np. gitara, pianino, beatbox), a potem zaśpiewaj do niego;
   - z pliku (MP3, WAV…): podkład startuje razem z nagraniem i zapisuje się czysto;
-- **Duże suwaki „Tło” i „Głos”** obok przycisku nagrywania – osobna głośność piosenki i głosu w nagraniu.
+- **Duże suwaki „Podkład” i „Głos”** obok przycisku nagrywania – osobna głośność podkładu i głosu w nagraniu.
 - **Moje nagrania:** odtwarzanie z paskiem przewijania, zatrzymywanie odsłuchu, pobieranie jako MP3 i usuwanie.
 - Działa także na telefonach (układ dopasowuje się do ekranu).
 - Własny prosty samouczek. Wyjście do studia wymaga przytrzymania przycisku przez 3 sekundy, żeby dziecko nie wyszło przypadkiem.
