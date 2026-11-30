@@ -691,14 +691,15 @@
   .kids-exit.holding .hold-fill { width: 100%; transition: width 3s linear; }
   .kids-exit .kids-exit-label { position: relative; }
   .kids-main { display: grid; gap: 20px; padding: 6px 22px 28px; max-width: 1700px; margin: 0 auto; align-items: start;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-areas: "song stage library" "voices voices voices"; }
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-areas: "song stage voices" "library stage voices"; }
   #kidsSongCard { grid-area: song; }
   #kidsStageCard { grid-area: stage; }
   #kidsVoicesCard { grid-area: voices; }
   #kidsLibraryCard { grid-area: library; }
   @media (max-width: 1400px) {
-    .kids-main { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "song stage" "library stage" "voices voices"; }
+    /* nagrania zaczynają się zaraz pod podkładem, głosy pod kartą nagrywania */
+    .kids-main { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-template-areas: "song stage" "library stage" "library voices"; }
   }
   @media (max-width: 900px) {
     .kids-main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "song" "library" "voices"; }
@@ -774,6 +775,14 @@
   #kids .kids-backing-rec.waiting { background: radial-gradient(circle at 35% 30%, #ffc078, #ff922b); }
   .kids-backing-icon { font-size: 30px; line-height: 1; }
   .kids-backing-timer { font: 800 28px/1 "Cascadia Mono", Consolas, monospace; }
+
+  /* Karta podkładu – mniejsza, żeby zostało miejsce na nagrania */
+  #kidsSongCard .kids-question { font-size: 16px; margin-bottom: 10px; }
+  #kids #kidsSongCard .kids-source { padding: 10px 12px; border-radius: 18px; }
+  #kidsSongCard .kids-source-emoji { font-size: 32px; }
+  #kidsSongCard .kids-source-name { font-size: 16px; }
+  #kidsSongCard .kids-source small { font-size: 12px; }
+  #kidsSongCard .kids-load-label { margin: 12px 0 6px; font-size: 14px; }
 
   /* Przełącznik odliczania obok mikrofonu */
   .kids-mic-wrap { position: relative; width: fit-content; margin: 0 auto; }
