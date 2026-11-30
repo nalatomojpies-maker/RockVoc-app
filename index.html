@@ -7,7 +7,7 @@
 <meta name="description" content="Darmowe studio do nagrywania wokalu w przeglądarce: ścieżki, efekty, przycinanie, eksport do MP3 i WAV.">
 <meta name="author" content="Bartek">
 <!-- Wersja strony – podbijana automatycznie przy każdym commicie (hak .git/hooks/pre-commit) -->
-<meta name="rockvoc-version" content="20261130-151734">
+<meta name="rockvoc-version" content="20261130-152259">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -720,17 +720,27 @@
   .kids-exit .kids-exit-label { position: relative; }
   .kids-main { display: grid; gap: 20px; padding: 6px 22px 28px; max-width: 1700px; margin: 0 auto; align-items: start;
     grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr) minmax(0, 1.15fr);
-    grid-template-areas: "song stage voices" "library stage voices"; }
+    grid-template-areas: "song stage voices" "library stage voices"; grid-template-rows: auto 1fr; }
   #kidsSongCard { grid-area: song; }
   #kidsStageCard { grid-area: stage; }
   #kidsVoicesCard { grid-area: voices; }
   #kidsLibraryCard { grid-area: library; }
+  /* Karty kończą się na tej samej wysokości; „Moje nagrania” wypełniają wolne miejsce w kolumnie,
+     a przy wielu nagraniach lista przewija się wewnątrz karty */
+  #kidsStageCard, #kidsVoicesCard, #kidsLibraryCard { align-self: stretch; }
+  #kidsStageCard { display: flex; flex-direction: column; justify-content: center; }
+  #kidsLibraryCard { display: flex; flex-direction: column; min-height: 320px; contain: size; }
+  #kidsLibraryCard .kids-library { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+  @media (max-width: 900px) {
+    #kidsLibraryCard { contain: none; min-height: 0; }
+    #kidsLibraryCard .kids-library { overflow: visible; }
+  }
   @media (max-width: 1400px) {
     /* nagrania zaczynają się zaraz pod podkładem, głosy pod kartą nagrywania */
-    .kids-main { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-template-areas: "song stage" "library stage" "library voices"; }
+    .kids-main { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-template-areas: "song stage" "library stage" "library voices"; grid-template-rows: auto 1fr auto; }
   }
   @media (max-width: 900px) {
-    .kids-main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "song" "library" "voices"; }
+    .kids-main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "song" "library" "voices"; grid-template-rows: none; }
   }
   .kids-card { background: rgba(255, 255, 255, 0.9); border: 3px solid #ffffff; border-radius: 30px; padding: 20px 22px;
     box-shadow: 0 12px 34px var(--k-shadow); }
