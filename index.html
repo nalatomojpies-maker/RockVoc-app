@@ -729,12 +729,12 @@
   .kids-timer { font: 800 34px/1 "Cascadia Mono", Consolas, monospace; margin-top: 16px; color: var(--k-text); }
   .kids-status { font-size: 18px; font-weight: 700; color: var(--k-muted); margin-top: 8px; }
 
-  .kids-voices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .kids-voices { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
   #kids .kids-voice { flex-direction: column; gap: 6px; padding: 16px 6px 12px; border-radius: 24px; border: 3px solid transparent;
     background: var(--voice-bg, #fff); font-size: 15px; transition: transform .12s, border-color .12s; }
   #kids .kids-voice:hover { transform: translateY(-3px) rotate(-1deg); border-color: rgba(43, 45, 66, 0.25); background: var(--voice-bg, #fff); }
   #kids .kids-voice.active { border-color: var(--k-text); box-shadow: 0 8px 20px rgba(43, 45, 66, 0.2); }
-  .kids-voice .kids-voice-emoji { font-size: 42px; line-height: 1; }
+  .kids-voice .kids-voice-emoji { font-size: 38px; line-height: 1; }
 
   .kids-library { display: flex; flex-direction: column; gap: 10px; }
   .kids-empty { text-align: center; color: var(--k-dim); font-weight: 700; padding: 24px 10px; font-size: 17px; }
@@ -1795,6 +1795,8 @@ const I18N = {
     'kids.stopListening': 'Zatrzymaj odsłuch', 'kids.withMusic': 'z muzyką',
     'voice.mouse': 'Mysz', 'voice.dino': 'Dinozaur', 'voice.ghost': 'Duch',
     'voice.underwater': 'Pod wodą', 'voice.choir': 'Chór', 'voice.megaphone': 'Megafon',
+    'voice.giant': 'Olbrzym', 'voice.space': 'Kosmos', 'voice.rockstar': 'Rockman', 'voice.oldradio': 'Stare radio',
+    'voice.wobble': 'Kręciołek', 'voice.frog': 'Żaba', 'voice.parrot': 'Papuga', 'voice.reverse': 'Na wspak',
     'kids.exit': 'Przytrzymaj, aby wyjść', 'kids.exitTitle': 'Przytrzymaj 3 sekundy, aby wrócić do studia',
     'kids.helpTitle': 'Pokaż, jak to działa',
     'kids.songTitle': 'Podkład',
@@ -2004,6 +2006,8 @@ const I18N = {
     'kids.stopListening': 'Stop listening', 'kids.withMusic': 'with music',
     'voice.mouse': 'Mouse', 'voice.dino': 'Dinosaur', 'voice.ghost': 'Ghost',
     'voice.underwater': 'Underwater', 'voice.choir': 'Choir', 'voice.megaphone': 'Megaphone',
+    'voice.giant': 'Giant', 'voice.space': 'Space', 'voice.rockstar': 'Rock star', 'voice.oldradio': 'Old radio',
+    'voice.wobble': 'Wobble', 'voice.frog': 'Frog', 'voice.parrot': 'Parrot', 'voice.reverse': 'Backwards',
     'kids.exit': 'Hold to exit', 'kids.exitTitle': 'Hold for 3 seconds to go back to the studio',
     'kids.helpTitle': 'Show how it works',
     'kids.songTitle': 'Backing track',
@@ -4621,6 +4625,14 @@ const KIDS_VOICES = [
   { id: 'underwater', emoji: '🫧', color: '#d4f1fb', tail: 0.4 },
   { id: 'choir', emoji: '🎶', color: '#ffe8d6', tail: 2.8 },
   { id: 'megaphone', emoji: '📢', color: '#ffe3e3', tail: 0.2 },
+  { id: 'giant', emoji: '🐘', color: '#e3e8f0', tail: 2.8 },
+  { id: 'space', emoji: '🚀', color: '#dfe3ff', tail: 4 },
+  { id: 'rockstar', emoji: '🎸', color: '#ffe0d1', tail: 2.6 },
+  { id: 'oldradio', emoji: '📻', color: '#f3ead9', tail: 0.2 },
+  { id: 'wobble', emoji: '🌀', color: '#dff4ff', tail: 0.2 },
+  { id: 'frog', emoji: '🐸', color: '#dcf5cf', tail: 0.2 },
+  { id: 'parrot', emoji: '🦜', color: '#fff1c9', tail: 0.8 },
+  { id: 'reverse', emoji: '🔄', color: '#f0e6ff', tail: 0.2 },
 ];
 const KIDS_BAR_SHAPE = [0.35, 0.6, 0.85, 1, 0.8, 0.95, 0.7, 0.9, 1, 0.75, 0.55, 0.35];
 const KIDS_COUNTDOWN_SECONDS = 3;
@@ -4933,12 +4945,143 @@ function buildVoiceEffect(ctx, voiceId, input, output) {
       connectChain(input, lowCut, createSoftClipper(ctx, 8), highCut, level, output);
       break;
     }
+    case 'giant': {
+      const shifter = createPitchShifter(ctx, 0.75);
+      const lowBoost = ctx.createBiquadFilter();
+      lowBoost.type = 'lowshelf';
+      lowBoost.frequency.value = 200;
+      lowBoost.gain.value = 5;
+      const reverb = createReverbSend(ctx, 0.45);
+      connectChain(input, shifter.input);
+      connectChain(shifter.output, lowBoost, output);
+      lowBoost.connect(reverb.input);
+      reverb.output.connect(output);
+      sources.push(...shifter.sources);
+      break;
+    }
+    case 'space': {
+      const echo = createEcho(ctx, 0.45, 0.55);
+      const echoTone = ctx.createBiquadFilter();
+      echoTone.type = 'highpass';
+      echoTone.frequency.value = 300;
+      const echoLevel = ctx.createGain();
+      echoLevel.gain.value = 0.6;
+      const reverb = createReverbSend(ctx, 0.5);
+      input.connect(output);
+      connectChain(input, echo, echoTone, echoLevel, output);
+      echoLevel.connect(reverb.input);
+      reverb.output.connect(output);
+      break;
+    }
+    case 'rockstar': {
+      const compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.value = -26;
+      compressor.ratio.value = 6;
+      const shine = ctx.createBiquadFilter();
+      shine.type = 'highshelf';
+      shine.frequency.value = 4000;
+      shine.gain.value = 3;
+      const level = ctx.createGain();
+      level.gain.value = 0.8;
+      const slap = createEcho(ctx, 0.11, 0.15);
+      const slapLevel = ctx.createGain();
+      slapLevel.gain.value = 0.35;
+      const reverb = createReverbSend(ctx, 0.3);
+      connectChain(input, compressor, createSoftClipper(ctx, 3), shine, level, output);
+      connectChain(level, slap, slapLevel, output);
+      level.connect(reverb.input);
+      reverb.output.connect(output);
+      break;
+    }
+    case 'oldradio': {
+      const lowCut = ctx.createBiquadFilter();
+      lowCut.type = 'highpass';
+      lowCut.frequency.value = 350;
+      const highCut = ctx.createBiquadFilter();
+      highCut.type = 'lowpass';
+      highCut.frequency.value = 2800;
+      const level = ctx.createGain();
+      level.gain.value = 0.85;
+      connectChain(input, lowCut, highCut, createSoftClipper(ctx, 2.5), level, output);
+      // ciche szumy i trzaski starego radia
+      const noise = ctx.createBufferSource();
+      noise.buffer = createNoiseBuffer(ctx, 2);
+      noise.loop = true;
+      const noiseTone = ctx.createBiquadFilter();
+      noiseTone.type = 'bandpass';
+      noiseTone.frequency.value = 3000;
+      const noiseLevel = ctx.createGain();
+      noiseLevel.gain.value = 0.03;
+      connectChain(noise, noiseTone, noiseLevel, output);
+      sources.push(noise);
+      break;
+    }
+    case 'wobble': {
+      const wobble = ctx.createDelay(0.05);
+      wobble.delayTime.value = 0.01;
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 6;
+      const lfoDepth = ctx.createGain();
+      lfoDepth.gain.value = 0.007;
+      connectChain(lfo, lfoDepth, wobble.delayTime);
+      connectChain(input, wobble, output);
+      sources.push(lfo);
+      break;
+    }
+    case 'frog': {
+      const shifter = createPitchShifter(ctx, 0.85);
+      const croak = ctx.createGain();
+      croak.gain.value = 0.6;
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 22;
+      const lfoDepth = ctx.createGain();
+      lfoDepth.gain.value = 0.5;
+      connectChain(lfo, lfoDepth, croak.gain);
+      const tone = ctx.createBiquadFilter();
+      tone.type = 'lowpass';
+      tone.frequency.value = 1800;
+      const level = ctx.createGain();
+      level.gain.value = 1.3;
+      connectChain(input, shifter.input);
+      connectChain(shifter.output, croak, tone, level, output);
+      sources.push(...shifter.sources, lfo);
+      break;
+    }
+    case 'parrot': {
+      const shifter = createPitchShifter(ctx, 1.5);
+      const repeat = createEcho(ctx, 0.16, 0.35);
+      const repeatLevel = ctx.createGain();
+      repeatLevel.gain.value = 0.5;
+      connectChain(input, shifter.input);
+      shifter.output.connect(output);
+      connectChain(shifter.output, repeat, repeatLevel, output);
+      sources.push(...shifter.sources);
+      break;
+    }
+    // 'reverse' (Na wspak): efekt polega na odwróconym nagraniu – patrz buildKidsMix
     default:
       input.connect(output);
   }
   return { sources, tail: voiceInfo(voiceId).tail };
 }
 
+/** Biały szum (np. trzaski starego radia) */
+function createNoiseBuffer(ctx, seconds) {
+  const buffer = new AudioBuffer({ numberOfChannels: 1, length: Math.round(ctx.sampleRate * seconds), sampleRate: ctx.sampleRate });
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  return buffer;
+}
+/** Głos odwrócony w czasie (dla głosu „Na wspak”); zapamiętany przy nagraniu, bo nagranie się nie zmienia */
+function reversedVoice(recording) {
+  if (!recording.reversedBuffer) {
+    const source = recording.buffer;
+    const reversed = makeBuffer(source.numberOfChannels, source.length, source.sampleRate);
+    for (let c = 0; c < source.numberOfChannels; c++) reversed.getChannelData(c).set(source.getChannelData(c).slice().reverse());
+    recording.reversedBuffer = reversed;
+  }
+  return recording.reversedBuffer;
+}
 /** Łagodne przesterowanie (tanh) – „chrypka” głosu */
 function createSoftClipper(ctx, drive) {
   const shaper = ctx.createWaveShaper();
@@ -5221,7 +5364,7 @@ function kidsToggleBackingRecording() {
 /** Buduje miks nagrania: głos (z efektem) i muzyka, każde z własną głośnością */
 function buildKidsMix(ctx, recording, destination) {
   const voiceSource = ctx.createBufferSource();
-  voiceSource.buffer = recording.buffer;
+  voiceSource.buffer = recording.voice === 'reverse' ? reversedVoice(recording) : recording.buffer;
   const voiceGain = ctx.createGain();
   voiceGain.gain.value = kids.voiceVolume;
   voiceGain.connect(destination);

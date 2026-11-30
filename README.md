@@ -14,7 +14,7 @@ Po uruchomieniu wybierasz tryb: **Studio** (wszystkie narzędzia) albo **Tryb dz
 
 - Duże, kolorowe przyciski, odliczanie 3-2-1 i jeden czerwony przycisk **Nagraj**.
 - Trzy style kolorów: 🌈 Kolorowy, 👧 Dziewczynka (różowy) i 👦 Chłopiec (niebieski).
-- **14 zabawnych głosów:** m.in. Robot, Wiewiórka, Mysz, Potwór, Dinozaur, Kosmita, Duch, Pod wodą, Chór, Jaskinia, Gwiazda, Telefon, Megafon. Głos zmienia tylko śpiew, nie piosenkę, i można go zmienić także po nagraniu.
+- **22 zabawne głosy:** m.in. Robot, Wiewiórka, Mysz, Potwór, Dinozaur, Olbrzym, Kosmita, Duch, Pod wodą, Chór, Jaskinia, Kosmos, Rockman, Stare radio, Kręciołek, Żaba, Papuga i Na wspak (nagranie od tyłu). Głos zmienia tylko śpiew, nie piosenkę, i można go zmienić także po nagraniu.
 - **Odliczanie 3-2-1** włączane przyciskiem ⏱️ obok mikrofonu (domyślnie włączone; po odznaczeniu nagrywanie startuje od razu).
 - **Podkład – nagrany albo z pliku:**
   - nagraj własny podkład mikrofonem (np. gitara, pianino, beatbox), a potem zaśpiewaj do niego;
