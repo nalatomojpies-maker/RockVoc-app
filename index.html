@@ -7,7 +7,7 @@
 <meta name="description" content="Darmowe studio do nagrywania wokalu w przeglądarce: ścieżki, efekty, przycinanie, eksport do MP3 i WAV.">
 <meta name="author" content="Bartek">
 <!-- Wersja strony – podbijana automatycznie przy każdym commicie (hak .git/hooks/pre-commit) -->
-<meta name="rockvoc-version" content="20261130-152259">
+<meta name="rockvoc-version" content="20261130-160537">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -865,6 +865,27 @@
   #kids .kids-stop-listen { margin-top: 14px; padding: 12px 22px; font-size: 17px; background: var(--k-text); color: #fff; border-color: var(--k-text); }
   #kids .kids-stop-listen:hover { background: var(--k-text); filter: brightness(1.2); }
 
+  /* Podkład z innej karty (eksperymentalne) i okienko z informacją o prawach autorskich */
+  #kids .kids-source-experimental { margin-top: 10px; border-style: dashed; }
+  .kids-capture-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  #kids .kids-capture-buttons button { padding: 11px 16px; font-size: 15px; }
+  #kids .kids-capture-buttons button.active { background: var(--k-text); color: #fff; border-color: var(--k-text); }
+  .kids-consent .modal-box { width: min(580px, 94vw); border-radius: 26px; padding: 24px; font-size: 16px; color: #2b2d42;
+    background: linear-gradient(180deg, #ffffff, #fff8f0); border: 3px solid #ffd9a8; }
+  .kids-consent h2 { color: #2b2d42; font-size: 22px; margin: 10px 0 8px; }
+  .kids-consent-badge { display: inline-flex; gap: 6px; align-items: center; font-weight: 800; font-size: 13px; padding: 6px 12px;
+    border-radius: 14px; background: #fff0b8; color: #6a4b00; }
+  .kids-consent-body { line-height: 1.55; color: #45485f; }
+  .kids-consent-body ol { padding-left: 22px; margin: 8px 0 12px; }
+  .kids-consent-legal { padding: 12px 14px; border-radius: 16px; background: #fff1f1; border: 2px solid #ffc9c9; color: #5a2020; font-size: 14.5px; }
+  .kids-consent-legal ul { padding-left: 20px; margin: 6px 0 0; }
+  .kids-consent-legal li { margin-bottom: 4px; }
+  .kids-consent-check { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-weight: 700; color: #2b2d42; cursor: pointer; }
+  .kids-consent-check input { margin-top: 2px; }
+  .kids-consent .modal-actions button { color: #2b2d42; background: #ffffff; border: 2px solid #eadff3; border-radius: 14px; font-size: 15px; padding: 10px 16px; }
+  .kids-consent .modal-actions button.primary { background: linear-gradient(135deg, #ff5d8f, #ffa94d); color: #ffffff; border: none; }
+  .kids-consent .modal-actions button:disabled { opacity: .45; }
+
   /* ---------- Telefony i wąskie ekrany ---------- */
   @media (max-width: 760px) {
     /* tryb dziecięcy */
@@ -1309,6 +1330,7 @@
           <button class="kids-source kids-source-wide" id="kidsPickRecord"><span class="kids-source-emoji">🎙️</span><span class="kids-source-name" data-i18n="kids.recordBacking"></span><small data-i18n="kids.recordBackingHint"></small></button>
           <p class="kids-load-label" data-i18n="kids.loadLabel"></p>
           <button class="kids-source kids-source-wide" id="kidsPickFile"><span class="kids-source-emoji">📁</span><span class="kids-source-name" data-i18n="kids.fromFile"></span><small data-i18n="kids.fromFileHint"></small></button>
+          <button class="kids-source kids-source-wide kids-source-experimental" id="kidsPickTab"><span class="kids-source-emoji">🧪</span><span class="kids-source-name" data-i18n="kids.fromTab"></span><small data-i18n="kids.fromTabHint"></small></button>
           <p class="kids-hint" data-i18n="kids.noSongHint"></p>
         </div>
         <div id="kidsSongRecord" hidden>
@@ -1318,6 +1340,16 @@
             <div class="kids-backing-timer" id="kidsBackingTimer">0:00</div>
           </div>
           <div class="kids-row"><button id="kidsSongChangeRec">↩ <span data-i18n="kids.changeSong"></span></button></div>
+        </div>
+        <div id="kidsSongTab" hidden>
+          <p class="kids-question" data-i18n="kids.tabHow"></p>
+          <div class="kids-capture-buttons">
+            <button id="kidsTabSpeakers">🔊 <span data-i18n="kids.tabSpeakers"></span></button>
+            <button id="kidsTabDirect">🔗 <span data-i18n="kids.tabDirect"></span></button>
+          </div>
+          <div class="kids-file-box"><span class="kids-file-emoji">🧪</span><span id="kidsTabStatus"></span></div>
+          <p class="kids-hint" data-i18n="kids.tabHint"></p>
+          <div class="kids-row"><button id="kidsSongChangeTab">↩ <span data-i18n="kids.changeSong"></span></button></div>
         </div>
         <div id="kidsSongFile" hidden>
           <div class="kids-file-box"><span class="kids-file-emoji">🎶</span><span id="kidsFileName"></span></div>
@@ -1366,6 +1398,20 @@
       </section>
   </div>
   <p class="kids-license" data-i18n-html="app.licenseInfo"></p>
+</div>
+
+<!-- Podkład z innej karty: instrukcja i informacja o prawach autorskich -->
+<div class="modal kids-consent" id="kidsTabConsent">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+    <div class="kids-consent-badge">🧪 <span data-i18n="consent.badge"></span></div>
+    <h2 id="consentTitle" data-i18n="consent.title"></h2>
+    <div class="kids-consent-body" data-i18n-html="consent.body"></div>
+    <label class="kids-consent-check"><input type="checkbox" id="kidsConsentCheck"><span data-i18n="consent.check"></span></label>
+    <div class="modal-actions">
+      <button data-close data-i18n="common.cancel"></button>
+      <button class="primary" id="kidsConsentGo" disabled><span data-i18n="consent.go"></span></button>
+    </div>
+  </div>
 </div>
 
 <!-- Eksport -->
@@ -1824,6 +1870,20 @@ const I18N = {
     'mode.last': 'Ostatnio używany',
     'top.kids': 'Dzieci', 'top.kidsTitle': 'Przełącz na tryb dziecięcy',
     'kids.subtitle': 'studio dla dzieci',
+    'kids.fromTab': 'Z innej karty', 'kids.fromTabHint': '🧪 eksperymentalne · dźwięk z innej karty przeglądarki, z pomocą rodzica',
+    'kids.tabHint': 'Włącz muzykę w tamtej karcie i naciśnij NAGRAJ.',
+    'kids.tabHow': 'Jak nagrać muzykę z innej karty?',
+    'kids.tabSpeakers': 'Z głośników', 'kids.tabDirect': 'Z karty',
+    'kids.tabSpeakersOn': 'Z głośników: mikrofon nagra muzykę razem z głosem (w słuchawkach muzyka się nie nagra)',
+    'kids.tabConnected': 'Z karty: muzyka nagra się czysto i osobno ✓',
+    'kids.tabConnectedToast': 'Karta połączona! Włącz w niej muzykę i naciśnij NAGRAJ.',
+    'kids.tabUnsupported': 'Ta przeglądarka nie umie nagrywać dźwięku z innej karty. Użyj Chrome lub Edge na komputerze.',
+    'kids.tabNoAudio': 'Nie udostępniono dźwięku. Spróbuj jeszcze raz i zaznacz „Udostępnij dźwięk karty”.',
+    'kids.tabCancelled': 'Anulowano wybór karty.',
+    'consent.badge': 'Funkcja eksperymentalna', 'consent.title': 'Nagrywanie dźwięku z innej karty',
+    'consent.body': '<p><b>👨‍👩‍👧 Poproś rodzica o pomoc.</b></p><ol><li>Otwórz muzykę w innej karcie przeglądarki.</li><li>Wybierz sposób nagrania:<br><b>🔊 Z głośników</b> – mikrofon nagra muzykę razem z głosem. Działa wszędzie, także na telefonie; w słuchawkach muzyka się nie nagra.<br><b>🔗 Z karty</b> – muzyka nagra się czysto i osobno (komputer, Chrome lub Edge). Przeglądarka zapyta o kartę: wybierz tamtą kartę i zaznacz <b>Udostępnij dźwięk karty</b>.</li><li>Włącz muzykę i naciśnij <b>NAGRAJ</b>.</li></ol><div class="kids-consent-legal"><b>⚠️ Prawa autorskie – przeczytaj</b><ul><li>Nagrania z cudzymi utworami są tylko do <b>użytku domowego</b> – dla siebie, rodziny i bliskich znajomych.</li><li><b>Nie publikuj</b> ich w internecie ani w mediach społecznościowych i nie udostępniaj publicznie bez zgody autorów i właścicieli praw.</li><li>Nie obchodź zabezpieczeń i przestrzegaj regulaminu serwisu, z którego pochodzi dźwięk. Niektóre serwisy blokują nagrywanie – wtedy może się nagrać cisza.</li><li>Za wykorzystanie nagrań odpowiada użytkownik (rodzic lub opiekun). RockVoc tylko nagrywa dźwięk na tym komputerze – niczego nie wysyła i nie publikuje.</li></ul></div>',
+    'consent.check': 'Rozumiem i będę używać nagrań z cudzymi utworami wyłącznie w domu, zgodnie z prawem autorskim.',
+    'consent.go': 'Rozumiem, dalej',
     'kids.styleTitle': 'Kolory', 'kids.styleColorful': 'Kolorowy', 'kids.styleGirl': 'Dziewczynka', 'kids.styleBoy': 'Chłopiec',
     'kids.songQuestion': 'Skąd weźmiemy podkład?',
     'kids.recordBacking': 'Nagraj podkład', 'kids.recordBackingHint': 'np. gitara, pianino, klaskanie albo beatbox',
@@ -2035,6 +2095,20 @@ const I18N = {
     'mode.last': 'Last used',
     'top.kids': 'Kids', 'top.kidsTitle': 'Switch to kids mode',
     'kids.subtitle': 'kids studio',
+    'kids.fromTab': 'From another tab', 'kids.fromTabHint': '🧪 experimental · sound from another browser tab, with a parent\'s help',
+    'kids.tabHint': 'Play the music in that tab and press RECORD.',
+    'kids.tabHow': 'How should the music from another tab be recorded?',
+    'kids.tabSpeakers': 'Through speakers', 'kids.tabDirect': 'From the tab',
+    'kids.tabSpeakersOn': 'Through speakers: the microphone records the music together with the voice (with headphones the music isn\'t recorded)',
+    'kids.tabConnected': 'From the tab: the music is recorded cleanly and separately ✓',
+    'kids.tabConnectedToast': 'Tab connected! Play the music there and press RECORD.',
+    'kids.tabUnsupported': 'This browser can\'t record sound from another tab. Use Chrome or Edge on a computer.',
+    'kids.tabNoAudio': 'No audio was shared. Try again and tick “Share tab audio”.',
+    'kids.tabCancelled': 'Tab selection cancelled.',
+    'consent.badge': 'Experimental feature', 'consent.title': 'Recording sound from another tab',
+    'consent.body': '<p><b>👨‍👩‍👧 Ask a parent for help.</b></p><ol><li>Open the music in another browser tab.</li><li>Choose how to record it:<br><b>🔊 Through speakers</b> – the microphone records the music together with the voice. Works everywhere, phones too; with headphones the music isn\'t recorded.<br><b>🔗 From the tab</b> – the music is recorded cleanly and separately (computer, Chrome or Edge). The browser asks which tab: choose that tab and tick <b>Share tab audio</b>.</li><li>Play the music and press <b>RECORD</b>.</li></ol><div class="kids-consent-legal"><b>⚠️ Copyright – please read</b><ul><li>Recordings with other people\'s works are for <b>home use only</b> – for yourself, your family and close friends.</li><li><b>Don\'t publish</b> them online or on social media, and don\'t share them publicly without permission from the authors and rights holders.</li><li>Don\'t bypass protections, and follow the terms of the service the sound comes from. Some services block recording – then silence may be recorded.</li><li>The user (parent or guardian) is responsible for how recordings are used. RockVoc only records sound on this computer – it sends and publishes nothing.</li></ul></div>',
+    'consent.check': 'I understand and will use recordings with other people\'s works only at home, in line with copyright law.',
+    'consent.go': 'I understand, continue',
     'kids.styleTitle': 'Colors', 'kids.styleColorful': 'Colorful', 'kids.styleGirl': 'Girl', 'kids.styleBoy': 'Boy',
     'kids.songQuestion': 'Where should the backing track come from?',
     'kids.recordBacking': 'Record a backing track', 'kids.recordBackingHint': 'e.g. guitar, piano, clapping or beatbox',
@@ -2639,12 +2713,14 @@ class VocalRecorderProcessor extends AudioWorkletProcessor {
     super();
     this.active = false;
     this.startFrame = 0;
+    this.channels = 1;
     this.buffer = new Float32Array(4096);
+    this.extraBuffer = new Float32Array(4096);
     this.filled = 0;
     this.port.onmessage = (event) => {
       const message = event.data;
       if (message.type === 'start') {
-        this.active = true; this.startFrame = message.startFrame; this.filled = 0;
+        this.active = true; this.startFrame = message.startFrame; this.channels = message.channels === 2 ? 2 : 1; this.filled = 0;
       } else if (message.type === 'stop') {
         this.flush(); this.active = false; this.port.postMessage({ type: 'stopped' });
       }
@@ -2652,7 +2728,9 @@ class VocalRecorderProcessor extends AudioWorkletProcessor {
   }
   flush() {
     if (this.filled > 0) {
-      this.port.postMessage({ type: 'chunk', data: this.buffer.slice(0, this.filled) });
+      const message = { type: 'chunk', data: this.buffer.slice(0, this.filled) };
+      if (this.channels === 2) message.extra = this.extraBuffer.slice(0, this.filled);
+      this.port.postMessage(message);
       this.filled = 0;
     }
   }
@@ -2660,11 +2738,14 @@ class VocalRecorderProcessor extends AudioWorkletProcessor {
     const input = inputs[0];
     if (!this.active || !input || !input[0]) return true;
     const channel = input[0];
+    const extra = input[1];
     const frames = channel.length;
     if (currentFrame + frames <= this.startFrame) return true;
     const from = currentFrame < this.startFrame ? this.startFrame - currentFrame : 0;
     for (let i = from; i < frames; i++) {
-      this.buffer[this.filled++] = channel[i];
+      this.buffer[this.filled] = channel[i];
+      if (this.channels === 2) this.extraBuffer[this.filled] = extra ? extra[i] : 0;
+      this.filled++;
       if (this.filled === this.buffer.length) this.flush();
     }
     return true;
@@ -2673,7 +2754,7 @@ class VocalRecorderProcessor extends AudioWorkletProcessor {
 registerProcessor('vocal-recorder', VocalRecorderProcessor);
 `;
 
-// Gdy podkład gra z aplikacji (tryb dziecięcy), mikrofon nie powinien go łapać z głośników
+// Gdy podkład gra z aplikacji albo z innej karty (tryb dziecięcy), mikrofon nie powinien go łapać z głośników
 let micEchoOverride = false;
 async function setMicEchoOverride(enabled) {
   if (micEchoOverride === enabled) return;
@@ -2762,14 +2843,17 @@ function createWorkletRecorder(ctx) {
   node.connect(sink);
   sink.connect(ctx.destination);
   let chunks = [];
+  let extraChunks = [];
   let onChunk = null;
   let resolveStop = null;
   const recorder = {
     node,
-    start(startTime, chunkCallback) {
+    extraSamples: null, // drugi kanał (muzyka z karty) z ostatniego nagrania, gdy nagrywano 2 kanały
+    start(startTime, chunkCallback, channels = 1) {
       chunks = [];
+      extraChunks = [];
       onChunk = chunkCallback;
-      node.port.postMessage({ type: 'start', startFrame: Math.round(startTime * ctx.sampleRate) });
+      node.port.postMessage({ type: 'start', startFrame: Math.round(startTime * ctx.sampleRate), channels });
     },
     stop() {
       return new Promise((resolve) => { resolveStop = resolve; node.port.postMessage({ type: 'stop' }); });
@@ -2779,8 +2863,10 @@ function createWorkletRecorder(ctx) {
     const message = event.data;
     if (message.type === 'chunk') {
       chunks.push(message.data);
+      if (message.extra) extraChunks.push(message.extra);
       if (onChunk) onChunk(message.data);
     } else if (message.type === 'stopped' && resolveStop) {
+      recorder.extraSamples = extraChunks.length ? concatFloat32(extraChunks) : null;
       resolveStop(concatFloat32(chunks));
       resolveStop = null;
     }
@@ -2790,26 +2876,37 @@ function createWorkletRecorder(ctx) {
 
 /** Zapasowy rejestrator dla starszych przeglądarek */
 function createScriptRecorder(ctx) {
-  const node = ctx.createScriptProcessor(4096, 1, 1);
+  const node = ctx.createScriptProcessor(4096, 2, 1);
   const sink = ctx.createGain();
   sink.gain.value = 0;
   node.connect(sink);
   sink.connect(ctx.destination);
   let active = false;
   let startTime = 0;
+  let channelCount = 1;
   let chunks = [];
+  let extraChunks = [];
   let onChunk = null;
   node.onaudioprocess = (event) => {
     if (!active || event.playbackTime < startTime) return;
     const data = event.inputBuffer.getChannelData(0).slice(0);
     chunks.push(data);
+    if (channelCount === 2) extraChunks.push(event.inputBuffer.getChannelData(1).slice(0));
     if (onChunk) onChunk(data);
   };
-  return {
+  const recorder = {
     node,
-    start(time, chunkCallback) { chunks = []; onChunk = chunkCallback; startTime = time; active = true; },
-    stop() { active = false; return Promise.resolve(concatFloat32(chunks)); },
+    extraSamples: null,
+    start(time, chunkCallback, channels = 1) {
+      chunks = []; extraChunks = []; onChunk = chunkCallback; startTime = time; channelCount = channels; active = true;
+    },
+    stop() {
+      active = false;
+      recorder.extraSamples = extraChunks.length ? concatFloat32(extraChunks) : null;
+      return Promise.resolve(concatFloat32(chunks));
+    },
   };
+  return recorder;
 }
 
 async function ensureRecorder() {
@@ -4460,6 +4557,12 @@ $('#kidsPickFile').addEventListener('click', () => $('#kidsFileInput').click());
 $('#kidsFileInput').addEventListener('change', (event) => { kidsFileSelected(event.target.files[0]); event.target.value = ''; });
 $('#kidsFilePreview').addEventListener('click', kidsToggleSongPreview);
 $('#kidsSongChangeFile').addEventListener('click', kidsChangeSong);
+$('#kidsPickTab').addEventListener('click', kidsPickTab);
+$('#kidsConsentCheck').addEventListener('change', (event) => { $('#kidsConsentGo').disabled = !event.target.checked; });
+$('#kidsConsentGo').addEventListener('click', kidsConsentAccepted);
+$('#kidsTabDirect').addEventListener('click', () => { if (!kids.tab) kidsConnectTab(); });
+$('#kidsTabSpeakers').addEventListener('click', kidsDisconnectTab);
+$('#kidsSongChangeTab').addEventListener('click', kidsChangeSong);
 $('#kidsStopListen').addEventListener('click', kidsStopPlayback);
 $('#kidsMusicVol').addEventListener('input', (event) => kidsSetVolume('music', parseFloat(event.target.value)));
 $('#kidsVoiceVol').addEventListener('input', (event) => kidsSetVolume('voice', parseFloat(event.target.value)));
@@ -4701,10 +4804,11 @@ const kids = {
   playing: null,           // odtwarzane nagranie: { id, scheduled, longest, voiceGain, musicGain, tail }
   level: 0,
   countdownTimer: null,
+  tab: null,               // przechwycony dźwięk innej karty: { stream, source, merger }
   musicVolume: 0.7,
   voiceVolume: 1,
   song: null,              // podkład: { type: 'file', name, buffer }
-  songView: 'choose',      // 'choose' | 'record' | 'file'
+  songView: 'choose',      // 'choose' | 'record' | 'file' | 'tab'
   countdown: storedKidsCountdown(), // odliczanie 3-2-1 przed nagraniem (domyślnie włączone)
   recordTarget: 'voice',   // co nagrywamy: 'voice' (śpiew) albo 'backing' (podkład)
   seekDragging: false,     // dziecko przesuwa właśnie pasek przewijania
@@ -5171,6 +5275,7 @@ function enterStudioMode() {
   if (kids.isRecording || kids.countingDown) kidsStopRecording();
   kidsStopPlayback();
   kidsStopSongPlayback();
+  kidsDisconnectTab();
   kids.active = false;
   updateKidsEcho();
   rememberMode('studio');
@@ -5267,13 +5372,20 @@ function renderKidsSong() {
   $('#kidsSongChoose').hidden = kids.songView !== 'choose';
   $('#kidsSongRecord').hidden = kids.songView !== 'record';
   $('#kidsSongFile').hidden = kids.songView !== 'file';
+  $('#kidsSongTab').hidden = kids.songView !== 'tab';
+  // „Z karty” wymaga przechwytywania karty (komputer, Chrome/Edge); „Z głośników” działa wszędzie
+  const tabConnected = Boolean(kids.tab);
+  $('#kidsTabDirect').hidden = !tabCaptureSupported();
+  $('#kidsTabDirect').classList.toggle('active', tabConnected);
+  $('#kidsTabSpeakers').classList.toggle('active', !tabConnected);
+  $('#kidsTabStatus').textContent = t(tabConnected ? 'kids.tabConnected' : 'kids.tabSpeakersOn');
   if (kids.song && kids.song.type === 'file') $('#kidsFileName').textContent = kids.song.name;
   $('#kidsFilePreview').textContent = kids.songPlayback ? `■ ${t('kids.stopPreview')}` : `▶ ${t('kids.preview')}`;
 }
-/** Usuwanie echa w mikrofonie jest potrzebne, gdy podkład gra z aplikacji – mikrofon nie powinien go łapać z głośników */
+/** Usuwanie echa w mikrofonie jest potrzebne, gdy muzyka nagrywa się „cyfrowo” (plik lub dźwięk innej karty) */
 function updateKidsEcho() {
-  const backingPlaysFromApp = kids.active && Boolean(kids.song && kids.song.type === 'file');
-  return setMicEchoOverride(backingPlaysFromApp);
+  const digitalMusic = kids.active && Boolean((kids.song && kids.song.type === 'file') || kids.tab);
+  return setMicEchoOverride(digitalMusic);
 }
 function renderKidsVolumes() {
   for (const kind of ['music', 'voice']) {
@@ -5331,7 +5443,9 @@ async function kidsStartRecording(target = 'voice') {
   kids.countingDown = countdownSeconds > 0;
   // podkład z pliku zaczyna grać razem z nagraniem głosu
   if (target === 'voice' && kids.song && kids.song.type === 'file') kidsPlaySong(kids.recordStartAt);
-  audio.recorder.start(kids.recordStartAt, () => {});
+  // z podłączoną kartą: kanał 1 = mikrofon (głos), kanał 2 = muzyka z karty
+  const captureTab = target === 'voice' && Boolean(kids.tab);
+  audio.recorder.start(kids.recordStartAt, () => {}, captureTab ? 2 : 1);
   if (countdownSeconds > 0) {
     const element = $('#countdown');
     for (let i = 0; i < countdownSeconds; i++) {
@@ -5374,6 +5488,7 @@ async function kidsStopRecording() {
   renderKidsRecordButton();
   kidsStopSongPlayback();
   const recordedSamples = await audio.recorder.stop();
+  const musicSamples = audio.recorder.extraSamples;
   const sampleRate = audio.ctx.sampleRate;
   if (target === 'backing') {
     if (wasCountingDown || recordedSamples.length < sampleRate * 0.4) { toast(t('kids.tooShort'), 'warn'); return; }
@@ -5389,7 +5504,13 @@ async function kidsStopRecording() {
   const samples = recordedSamples.length > latencySamples ? recordedSamples.subarray(latencySamples) : new Float32Array(0);
   if (wasCountingDown || samples.length < sampleRate * 0.4) { toast(t('kids.tooShort'), 'warn'); return; }
   const finalVoice = normalizeKidsBuffer(samplesToBuffer(samples, sampleRate));
-  const music = fileSong ? sliceBuffer(fileSong.buffer, 0, Math.min(fileSong.buffer.length, samples.length)) : null;
+  let music = null;
+  if (fileSong) {
+    music = sliceBuffer(fileSong.buffer, 0, Math.min(fileSong.buffer.length, samples.length));
+  } else if (musicSamples && musicSamples.length) {
+    const musicBuffer = samplesToBuffer(musicSamples, sampleRate);
+    if (peakInRange(musicBuffer, 0, musicBuffer.length) > 0.0005) music = musicBuffer;
+  }
   const recording = { id: kids.nextId, name: t('kids.recordingName', { n: kids.nextId }), buffer: finalVoice, music, voice: kids.currentVoice };
   kids.nextId++;
   kids.recordings.unshift(recording);
@@ -5553,6 +5674,7 @@ async function kidsFileSelected(file) {
 function kidsChangeSong() {
   if (kids.isRecording) return;
   kidsStopSongPlayback();
+  kidsDisconnectTab();
   kids.song = null;
   kidsShowSongView('choose');
   updateKidsEcho();
@@ -5591,6 +5713,86 @@ function kidsToggleSongPreview() {
   if (kids.songPlayback) { kidsStopSongPlayback(); return; }
   kidsStopPlayback();
   kidsPlaySong();
+}
+
+/* ---------- Podkład z innej karty (funkcja eksperymentalna) ---------- */
+function tabCaptureSupported() {
+  return Boolean(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+}
+/** Za każdym razem najpierw okienko z instrukcją i informacją o prawach autorskich */
+function kidsPickTab() {
+  $('#kidsConsentCheck').checked = false;
+  $('#kidsConsentGo').disabled = true;
+  openModal('kidsTabConsent');
+}
+/** Po akceptacji: widok wyboru sposobu – „Z głośników” (domyślnie) albo „Z karty” */
+function kidsConsentAccepted() {
+  if (!$('#kidsConsentCheck').checked) return;
+  closeModal('kidsTabConsent');
+  kidsShowSongView('tab');
+}
+/**
+ * Przechwytuje dźwięk innej karty przeglądarki (użytkownik sam ją wybiera w oknie przeglądarki).
+ * Muzyka trafia do nagrania cyfrowo, na osobny kanał; mikrofon dostaje usuwanie echa,
+ * żeby nie łapał tej samej muzyki z głośników.
+ */
+async function kidsConnectTab() {
+  if (!tabCaptureSupported()) { toast(t('kids.tabUnsupported'), 'warn'); return; }
+  if (kids.isRecording) return;
+  const ctx = ensureAudio();
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getDisplayMedia({
+      video: true,                    // przeglądarki wymagają obrazu, ale używamy tylko dźwięku
+      audio: true,
+      preferCurrentTab: false,
+      selfBrowserSurface: 'exclude',  // nie proponuj karty z RockVoc – tylko inne karty
+      systemAudio: 'exclude',
+    });
+  } catch (error) {
+    toast(t('kids.tabCancelled'), 'warn');
+    return;
+  }
+  if (!stream.getAudioTracks().length) {
+    stream.getTracks().forEach((track) => track.stop());
+    toast(t('kids.tabNoAudio'), 'warn');
+    return;
+  }
+  try {
+    await ensureMic();
+    await ensureRecorder();
+  } catch (error) {
+    stream.getTracks().forEach((track) => track.stop());
+    toast(micErrorMessage(error), 'error');
+    return;
+  }
+  kidsDisconnectTab();
+  await setMicEchoOverride(true);
+  const source = ctx.createMediaStreamSource(stream);
+  // kanał 1 nagrania = mikrofon (głos), kanał 2 = dźwięk karty (muzyka)
+  const merger = ctx.createChannelMerger(2);
+  try { audio.micGain.disconnect(audio.recorder.node); } catch (error) { /* nie był podłączony */ }
+  audio.micGain.connect(merger, 0, 0);
+  source.connect(merger, 0, 1);
+  merger.connect(audio.recorder.node);
+  kids.tab = { stream, source, merger };
+  stream.getAudioTracks()[0].addEventListener('ended', kidsDisconnectTab);
+  renderKidsSong();
+  toast(t('kids.tabConnectedToast'));
+}
+function kidsDisconnectTab() {
+  const tab = kids.tab;
+  if (!tab) return;
+  kids.tab = null;
+  tab.source.disconnect();
+  tab.merger.disconnect();
+  if (audio.micGain) {
+    try { audio.micGain.disconnect(tab.merger); } catch (error) { /* już odłączony */ }
+    audio.micGain.connect(audio.recorder.node);
+  }
+  tab.stream.getTracks().forEach((track) => track.stop());
+  updateKidsEcho();
+  if (kids.active) renderKidsSong();
 }
 
 /* ---------- Wyjście: przytrzymanie przycisku ---------- */
