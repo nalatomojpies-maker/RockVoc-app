@@ -63,7 +63,8 @@ Poniższe darmowe hostingi zapewniają https automatycznie.
 3. Wejdź w **Settings → Pages**. W sekcji *Build and deployment* wybierz **Deploy from a branch**, gałąź `main`, folder `/ (root)`, a następnie **Save**.
 4. Po 1–2 minutach strona będzie dostępna pod adresem `https://TWOJA-NAZWA.github.io/NAZWA-REPOZYTORIUM/`.
 
-Oficjalna wersja RockVoc: **https://nalatomojpies-maker.github.io/RockVoc/** (po włączeniu GitHub Pages w repozytorium).
+Oficjalna wersja RockVoc: **https://nalatomojpies-maker.github.io/RockVoc-app/**
+Strona projektu: **https://nalatomojpies-maker.github.io/RockVoc-web/**
 
 ### Netlify (najszybciej, bez Gita)
 
