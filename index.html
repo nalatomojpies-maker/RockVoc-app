@@ -7,12 +7,18 @@
 <meta name="description" content="Darmowe studio do nagrywania wokalu w przeglądarce: ścieżki, efekty, przycinanie, eksport do MP3 i WAV.">
 <meta name="author" content="Bartek">
 <script>
-  // Ustaw motyw przed narysowaniem strony (bez mignięcia kolorów)
+  // Ustaw motyw i język przed narysowaniem strony (bez mignięcia)
   (function () {
     var theme = null;
-    try { theme = localStorage.getItem('rockvoc-theme'); } catch (error) { /* brak dostępu do pamięci */ }
+    var lang = null;
+    try {
+      theme = localStorage.getItem('rockvoc-theme');
+      lang = localStorage.getItem('rockvoc-lang');
+    } catch (error) { /* brak dostępu do pamięci */ }
     if (!theme) theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'jasny' : 'noc';
+    if (lang !== 'pl' && lang !== 'en') lang = /^pl\b/i.test(navigator.language || '') ? 'pl' : 'en';
     document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('lang', lang);
   })();
 </script>
 <style>
@@ -51,6 +57,7 @@
     --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     --side-shadow: rgba(0, 0, 0, 0.4);
     --lcd-inset: inset 0 2px 10px rgba(0, 0, 0, 0.6);
+    --tour-dim: rgba(3, 5, 9, 0.62);
     /* odcienie pochodne */
     --bar-bg: color-mix(in srgb, var(--bg2) 82%, transparent);
     --bar-bg2: color-mix(in srgb, var(--bg2) 60%, transparent);
@@ -80,18 +87,55 @@
     --cv-wave-edge: #ffffff;
     --cv-band-alpha: 0.32;
   }
-  :root[data-theme="jasny"] {
+  /* Wspólna baza wszystkich jasnych motywów – każdy jasny motyw podaje tylko swoją paletę */
+  :root[data-theme="jasny"], :root[data-theme="piasek"], :root[data-theme="niebo"],
+  :root[data-theme="lawenda"], :root[data-theme="mieta"] {
     color-scheme: light;
+    --border: rgba(15, 23, 42, 0.08);
+    --border2: rgba(15, 23, 42, 0.14);
+    --border3: rgba(15, 23, 42, 0.26);
+    --hover: rgba(15, 23, 42, 0.05);
+    --rec: #e11d48;
+    --ok: #059669;
+    --warn: #d97706;
+    --knob: #ffffff;
+    --lcd-text: var(--text);
+    --lcd-rec: #e11d48;
+    --lcd-glow: transparent;
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    --side-shadow: rgba(15, 23, 42, 0.08);
+    --lcd-inset: inset 0 1px 4px rgba(15, 23, 42, 0.12);
+    --ws-bg: var(--bg2);
+    --backdrop: rgba(30, 41, 59, 0.35);
+    --tour-dim: rgba(15, 23, 42, 0.45);
+    --scroll: var(--panel4);
+    --scroll-hover: var(--dim);
+    --track-empty: var(--panel4);
+    --lcd-bg1: var(--panel2);
+    --lcd-bg2: var(--panel3);
+    --ruler-bg: var(--panel2);
+    --cv-row-alt: rgba(15, 23, 42, 0.025);
+    --cv-line: rgba(15, 23, 42, 0.07);
+    --cv-grid: rgba(15, 23, 42, 0.05);
+    --cv-ruler1: var(--panel);
+    --cv-ruler2: var(--panel2);
+    --cv-tick: var(--dim);
+    --cv-tick-minor: var(--panel4);
+    --cv-label: var(--muted);
+    --cv-ruler-line: rgba(15, 23, 42, 0.1);
+    --cv-center: rgba(15, 23, 42, 0.15);
+    --cv-playhead: var(--text);
+    --cv-glow: var(--accent);
+    --cv-wave-edge: var(--text-strong);
+    --cv-band-alpha: 0.85;
+  }
+  :root[data-theme="jasny"] {
     --bg: #eef1f6;
     --bg2: #f7f8fb;
     --panel: #ffffff;
     --panel2: #f4f6fa;
     --panel3: #e9edf4;
     --panel4: #dbe1ec;
-    --border: rgba(15, 23, 42, 0.08);
-    --border2: rgba(15, 23, 42, 0.14);
-    --border3: rgba(15, 23, 42, 0.26);
-    --hover: rgba(15, 23, 42, 0.05);
     --text: #1b2333;
     --text2: #38425a;
     --text-strong: #0f172a;
@@ -100,38 +144,70 @@
     --accent: #6d4dff;
     --accent2: #0891b2;
     --grad: linear-gradient(135deg, #7c5cff 0%, #4f7dff 50%, #06b6d4 100%);
-    --rec: #e11d48;
-    --ok: #059669;
-    --warn: #d97706;
-    --knob: #ffffff;
-    --lcd-text: #1e293b;
-    --lcd-rec: #e11d48;
-    --lcd-glow: transparent;
-    --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-    --side-shadow: rgba(15, 23, 42, 0.08);
-    --lcd-inset: inset 0 1px 4px rgba(15, 23, 42, 0.12);
-    --ws-bg: #f9fafc;
-    --backdrop: rgba(30, 41, 59, 0.35);
-    --scroll: #c9d0dc;
-    --scroll-hover: #aab3c3;
-    --track-empty: #d5dbe6;
-    --lcd-bg1: #f1f4f9;
-    --lcd-bg2: #e4e9f2;
-    --ruler-bg: #f4f6fa;
-    --cv-row-alt: rgba(15, 23, 42, 0.025);
-    --cv-line: rgba(15, 23, 42, 0.07);
-    --cv-grid: rgba(15, 23, 42, 0.05);
-    --cv-ruler1: #fbfcfe;
-    --cv-ruler2: #f1f4f9;
-    --cv-tick: #b4bccb;
-    --cv-tick-minor: #d6dbe5;
-    --cv-label: #5f6b82;
-    --cv-ruler-line: rgba(15, 23, 42, 0.1);
-    --cv-center: rgba(15, 23, 42, 0.15);
-    --cv-playhead: #1b2333;
-    --cv-glow: var(--accent);
-    --cv-wave-edge: #0f172a;
-    --cv-band-alpha: 0.85;
+  }
+  :root[data-theme="piasek"] {
+    --bg: #f3ece1;
+    --bg2: #faf6f0;
+    --panel: #fffdf9;
+    --panel2: #f8f2e9;
+    --panel3: #efe5d7;
+    --panel4: #e2d4c1;
+    --text: #2d241b;
+    --text2: #4a3d30;
+    --text-strong: #1c150f;
+    --muted: #7a6a58;
+    --dim: #a8977f;
+    --accent: #d9622b;
+    --accent2: #b7791f;
+    --grad: linear-gradient(135deg, #e5484d 0%, #d9622b 50%, #e0a33a 100%);
+  }
+  :root[data-theme="niebo"] {
+    --bg: #e7f1fb;
+    --bg2: #f4f9fe;
+    --panel: #ffffff;
+    --panel2: #f0f7fd;
+    --panel3: #e0edf9;
+    --panel4: #cbdff2;
+    --text: #13283d;
+    --text2: #2d4660;
+    --text-strong: #0b1a2a;
+    --muted: #57708a;
+    --dim: #8aa1b8;
+    --accent: #1f78d1;
+    --accent2: #0e9fb5;
+    --grad: linear-gradient(135deg, #2563eb 0%, #1f78d1 50%, #06b6d4 100%);
+  }
+  :root[data-theme="lawenda"] {
+    --bg: #f2ecfa;
+    --bg2: #f9f6fd;
+    --panel: #ffffff;
+    --panel2: #f6f1fc;
+    --panel3: #ebe1f8;
+    --panel4: #dccdef;
+    --text: #2a1f3d;
+    --text2: #45385c;
+    --text-strong: #1b122b;
+    --muted: #6f6287;
+    --dim: #a093b6;
+    --accent: #9b4dca;
+    --accent2: #d9468f;
+    --grad: linear-gradient(135deg, #7c3aed 0%, #9b4dca 50%, #ec4899 100%);
+  }
+  :root[data-theme="mieta"] {
+    --bg: #e8f5ef;
+    --bg2: #f3faf6;
+    --panel: #ffffff;
+    --panel2: #eff8f3;
+    --panel3: #ddf0e6;
+    --panel4: #c6e3d4;
+    --text: #14302a;
+    --text2: #2c4a42;
+    --text-strong: #0b201b;
+    --muted: #587a6f;
+    --dim: #8cab9f;
+    --accent: #0f9f75;
+    --accent2: #2f8fb8;
+    --grad: linear-gradient(135deg, #059669 0%, #10b981 50%, #22d3ee 100%);
   }
   :root[data-theme="rock"] {
     --bg: #0c0909;
@@ -524,6 +600,32 @@
   .theme-item .theme-name { flex: 1; text-align: left; }
   .theme-item .theme-check { color: var(--accent); visibility: hidden; }
   .theme-item.active .theme-check { visibility: visible; }
+  .theme-group-title { font-size: 9.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); padding: 8px 8px 2px; }
+  .prefs { display: inline-flex; align-items: center; gap: 6px; }
+  .lang-switch { display: inline-flex; padding: 2px; border-radius: 9px; background: var(--panel2); border: 1px solid var(--border); }
+  .lang-switch button { padding: 4px 9px; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; border-radius: 7px;
+    background: transparent; border-color: transparent; color: var(--muted); }
+  .lang-switch button:hover { color: var(--text); background: var(--hover); border-color: transparent; }
+  .lang-switch button.active { background: var(--grad); color: #fff; }
+
+  /* ---------- Samouczek ---------- */
+  #tour { position: fixed; inset: 0; z-index: 70; display: none; }
+  #tour.open { display: block; }
+  .tour-spot { position: fixed; border-radius: 14px; pointer-events: none;
+    box-shadow: 0 0 0 9999px var(--tour-dim), 0 0 0 3px var(--accent), 0 0 26px color-mix(in srgb, var(--accent) 60%, transparent);
+    transition: left .3s ease, top .3s ease, width .3s ease, height .3s ease; }
+  .tour-card { position: fixed; width: min(360px, calc(100vw - 20px)); background: var(--panel); border: 1px solid var(--border2);
+    border-radius: 16px; padding: 18px 18px 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4); transition: left .3s ease, top .3s ease; }
+  .tour-step { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .tour-card h3 { margin: 0 0 6px; font-size: 16px; }
+  .tour-card p { margin: 0 0 14px; color: var(--text2); line-height: 1.55; }
+  .tour-actions { display: flex; align-items: center; gap: 8px; }
+  .tour-actions .spacer { flex: 1; }
+  .tour-dots { display: flex; gap: 5px; margin-bottom: 12px; }
+  .tour-dots span { width: 6px; height: 6px; border-radius: 3px; background: var(--panel4); transition: width .2s, background .2s; }
+  .tour-dots span.on { width: 18px; background: var(--accent); }
+  .hint-tour { margin-top: 10px; }
+  .help-tour { margin: 0 0 14px; }
   .zoom-btns { display: inline-flex; gap: 2px; }
   .zoom-btns button { padding: 3px; border-radius: 6px; background: transparent; border-color: transparent; color: var(--muted); }
   .zoom-btns button:hover { background: var(--panel3); color: var(--text); }
@@ -648,110 +750,115 @@
     <div class="logo"><svg class="ic"><use href="#i-wave"/></svg></div>
     <div>
       <div class="brand-name">Rock<b>Voc</b></div>
-      <div class="brand-sub">studio wokalne · nagrywaj · edytuj · eksportuj</div>
+      <div class="brand-sub" data-i18n="brand.sub"></div>
     </div>
   </div>
   <div class="top-actions">
-    <button id="btnNewProject" class="ghost" title="Zacznij od zera"><svg class="ic"><use href="#i-file-plus"/></svg>Nowy</button>
-    <button id="btnOpenProject" class="ghost" title="Otwórz zapisany projekt (.wokal)"><svg class="ic"><use href="#i-folder"/></svg>Otwórz</button>
-    <button id="btnSaveProject" class="ghost" title="Zapisz wszystkie ścieżki i ustawienia do pliku .wokal, aby wrócić do pracy później (Ctrl+S)"><svg class="ic"><use href="#i-save"/></svg>Zapisz</button>
+    <button id="btnNewProject" class="ghost" data-i18n-title="top.newTitle"><svg class="ic"><use href="#i-file-plus"/></svg><span data-i18n="top.new"></span></button>
+    <button id="btnOpenProject" class="ghost" data-i18n-title="top.openTitle"><svg class="ic"><use href="#i-folder"/></svg><span data-i18n="top.open"></span></button>
+    <button id="btnSaveProject" class="ghost" data-i18n-title="top.saveTitle"><svg class="ic"><use href="#i-save"/></svg><span data-i18n="top.save"></span></button>
     <span class="vsep"></span>
-    <button id="btnImport" title="Wczytaj plik audio (MP3, WAV, OGG, FLAC, M4A, WebM…) jako nową ścieżkę, np. podkład muzyczny"><svg class="ic"><use href="#i-upload"/></svg>Importuj audio</button>
-    <button id="btnExport" class="primary" title="Zapisz gotowy utwór do pliku (MP3, WAV…)"><svg class="ic"><use href="#i-download"/></svg>Eksportuj</button>
+    <button id="btnImport" data-i18n-title="top.importTitle"><svg class="ic"><use href="#i-upload"/></svg><span data-i18n="top.import"></span></button>
+    <button id="btnExport" class="primary" data-i18n-title="top.exportTitle"><svg class="ic"><use href="#i-download"/></svg><span data-i18n="top.export"></span></button>
     <span class="vsep"></span>
-    <div class="theme-picker">
-      <button id="btnTheme" class="ghost icon-only" title="Motyw kolorystyczny" aria-haspopup="true" aria-expanded="false"><svg class="ic"><use href="#i-palette"/></svg></button>
-      <div class="theme-menu" id="themeMenu" role="menu"></div>
-    </div>
-    <button id="btnSettings" class="ghost icon-only" title="Ustawienia: wybór mikrofonu i inne"><svg class="ic"><use href="#i-sliders"/></svg></button>
-    <button id="btnHelp" class="ghost icon-only" title="Pomoc – jak zacząć"><svg class="ic"><use href="#i-help"/></svg></button>
+    <span class="prefs" id="prefsGroup">
+      <span class="lang-switch" role="group" data-i18n-title="top.langTitle">
+        <button data-lang="pl">PL</button>
+        <button data-lang="en">EN</button>
+      </span>
+      <span class="theme-picker">
+        <button id="btnTheme" class="ghost icon-only" data-i18n-title="top.themeTitle" aria-haspopup="true" aria-expanded="false"><svg class="ic"><use href="#i-palette"/></svg></button>
+        <span class="theme-menu" id="themeMenu" role="menu"></span>
+      </span>
+      <button id="btnSettings" class="ghost icon-only" data-i18n-title="top.settingsTitle"><svg class="ic"><use href="#i-sliders"/></svg></button>
+      <button id="btnHelp" class="ghost icon-only" data-i18n-title="top.helpTitle"><svg class="ic"><use href="#i-help"/></svg></button>
+    </span>
   </div>
 </header>
 
 <section class="transport">
   <div class="deck">
-    <button id="btnHome" class="tbtn" title="Na początek (Home)"><svg class="ic"><use href="#i-skip-back"/></svg></button>
-    <button id="btnStop" class="tbtn" title="Stop – wraca do miejsca startu (Esc)"><svg class="ic"><use href="#i-stop"/></svg></button>
-    <button id="btnPlay" class="tbtn main" title="Odtwórz / pauza (Spacja)"><svg class="ic"><use href="#i-play"/></svg></button>
-    <button id="btnRecord" class="tbtn rec" title="Nagrywaj (R)"><svg class="ic"><use href="#i-record"/></svg></button>
-    <button id="btnLoop" class="tbtn toggle" title="Pętla – powtarzaj zaznaczony fragment (L)"><svg class="ic"><use href="#i-loop"/></svg></button>
+    <button id="btnHome" class="tbtn" data-i18n-title="tr.home"><svg class="ic"><use href="#i-skip-back"/></svg></button>
+    <button id="btnStop" class="tbtn" data-i18n-title="tr.stop"><svg class="ic"><use href="#i-stop"/></svg></button>
+    <button id="btnPlay" class="tbtn main" data-i18n-title="tr.play"><svg class="ic"><use href="#i-play"/></svg></button>
+    <button id="btnRecord" class="tbtn rec" data-i18n-title="tr.record"><svg class="ic"><use href="#i-record"/></svg></button>
+    <button id="btnLoop" class="tbtn toggle" data-i18n-title="tr.loop"><svg class="ic"><use href="#i-loop"/></svg></button>
     <div class="lcd">
       <div class="time" id="timeDisplay">0:00.0</div>
-      <div class="state-badge" id="transportState">GOTOWY</div>
+      <div class="state-badge" id="transportState"></div>
     </div>
   </div>
 
   <div class="card">
-    <div class="card-title"><svg class="ic"><use href="#i-timer"/></svg>Nagrywanie</div>
+    <div class="card-title"><svg class="ic"><use href="#i-timer"/></svg><span data-i18n="card.recording"></span></div>
     <div class="card-row">
-      <label class="chk" title="Przed nagraniem usłyszysz 4 uderzenia metronomu"><input type="checkbox" id="chkCountIn" checked>Odliczanie</label>
-      <label class="chk" title="Klikanie w rytm podczas odtwarzania i nagrywania (nie trafia do eksportu)"><input type="checkbox" id="chkMetronome">Metronom</label>
-      <span class="bpm"><input type="number" id="numBpm" min="40" max="240" value="100" title="Tempo w uderzeniach na minutę">BPM</span>
+      <label class="chk" data-i18n-title="rec.countInTitle"><input type="checkbox" id="chkCountIn" checked><span data-i18n="rec.countIn"></span></label>
+      <label class="chk" data-i18n-title="rec.metronomeTitle"><input type="checkbox" id="chkMetronome"><span data-i18n="rec.metronome"></span></label>
+      <span class="bpm"><input type="number" id="numBpm" min="40" max="240" value="100" data-i18n-title="rec.bpmTitle">BPM</span>
     </div>
   </div>
 
-  <div class="card">
-    <div class="card-title"><svg class="ic"><use href="#i-mic"/></svg>Mikrofon</div>
+  <div class="card" id="micCard">
+    <div class="card-title"><svg class="ic"><use href="#i-mic"/></svg><span data-i18n="card.mic"></span></div>
     <div class="card-row">
-      <button id="btnMic" title="Włącz mikrofon, aby sprawdzić poziom przed nagraniem"><svg class="ic"><use href="#i-mic"/></svg><span id="btnMicLabel">Włącz</span></button>
-      <div class="meter-wrap" title="Poziom mikrofonu – celuj w zielone i żółte, unikaj czerwonego">
+      <button id="btnMic" data-i18n-title="mic.title"><svg class="ic"><use href="#i-mic"/></svg><span id="btnMicLabel"></span></button>
+      <div class="meter-wrap" data-i18n-title="mic.meterTitle">
         <canvas class="meter" id="inputMeter" width="320" height="24"></canvas>
         <div class="meter-scale"><span>-60</span><span>-45</span><span>-30</span><span>-15</span><span>0 dB</span></div>
       </div>
-      <label class="mini-slider" title="Cyfrowe wzmocnienie sygnału z mikrofonu">Czułość<input type="range" id="rngMicGain" min="0.25" max="4" step="0.05" value="1"></label>
-      <label class="chk" title="Słyszysz swój głos w słuchawkach podczas nagrywania. Używaj TYLKO ze słuchawkami!"><input type="checkbox" id="chkMonitor"><svg class="ic"><use href="#i-headphones"/></svg>Odsłuch</label>
+      <label class="mini-slider" data-i18n-title="mic.gainTitle"><span data-i18n="mic.gain"></span><input type="range" id="rngMicGain" min="0.25" max="4" step="0.05" value="1"></label>
+      <label class="chk" data-i18n-title="mic.monitorTitle"><input type="checkbox" id="chkMonitor"><svg class="ic"><use href="#i-headphones"/></svg><span data-i18n="mic.monitor"></span></label>
     </div>
   </div>
-
 </section>
 
 <section class="toolbar">
   <div class="tgroup">
-    <span class="tcap">Narzędzie</span>
+    <span class="tcap" data-i18n="tb.tool"></span>
     <div class="tbtns">
-      <button id="toolSelect" class="toggle active" title="Przeciągnij po fali, aby zaznaczyć fragment"><svg class="ic"><use href="#i-select"/></svg>Zaznacz</button>
-      <button id="toolMove" class="toggle" title="Przeciągnij nagranie w lewo/prawo, aby przesunąć je w czasie"><svg class="ic"><use href="#i-move"/></svg>Przesuń</button>
+      <button id="toolSelect" class="toggle active" data-i18n-title="tb.selectTitle"><svg class="ic"><use href="#i-select"/></svg><span data-i18n="tb.select"></span></button>
+      <button id="toolMove" class="toggle" data-i18n-title="tb.moveTitle"><svg class="ic"><use href="#i-move"/></svg><span data-i18n="tb.move"></span></button>
     </div>
   </div>
   <div class="tgroup">
-    <span class="tcap">Historia</span>
+    <span class="tcap" data-i18n="tb.history"></span>
     <div class="tbtns">
-      <button id="btnUndo" class="icon-only" title="Cofnij (Ctrl+Z)"><svg class="ic"><use href="#i-undo"/></svg></button>
-      <button id="btnRedo" class="icon-only" title="Ponów (Ctrl+Y)"><svg class="ic"><use href="#i-redo"/></svg></button>
+      <button id="btnUndo" class="icon-only" data-i18n-title="tb.undoTitle"><svg class="ic"><use href="#i-undo"/></svg></button>
+      <button id="btnRedo" class="icon-only" data-i18n-title="tb.redoTitle"><svg class="ic"><use href="#i-redo"/></svg></button>
     </div>
   </div>
   <div class="tgroup">
-    <span class="tcap">Przycinanie</span>
+    <span class="tcap" data-i18n="tb.trimming"></span>
     <div class="tbtns">
-      <button id="btnTrim" title="Zostaw tylko zaznaczony fragment, resztę ścieżki utnij"><svg class="ic"><use href="#i-crop"/></svg>Przytnij</button>
-      <button id="btnDelete" class="danger" title="Wytnij zaznaczony fragment i zsuń resztę (Delete)"><svg class="ic"><use href="#i-trash"/></svg>Usuń</button>
-      <button id="btnSilence" title="Zamień zaznaczony fragment na ciszę (bez przesuwania reszty)"><svg class="ic"><use href="#i-mute"/></svg><span class="lbl">Wycisz</span></button>
-      <button id="btnTrimSilence" title="Automatycznie obetnij ciszę na początku i końcu ścieżki"><svg class="ic"><use href="#i-trim-silence"/></svg><span class="lbl">Obetnij ciszę</span></button>
+      <button id="btnTrim" data-i18n-title="tb.trimTitle"><svg class="ic"><use href="#i-crop"/></svg><span data-i18n="tb.trim"></span></button>
+      <button id="btnDelete" class="danger" data-i18n-title="tb.deleteTitle"><svg class="ic"><use href="#i-trash"/></svg><span data-i18n="tb.delete"></span></button>
+      <button id="btnSilence" data-i18n-title="tb.silenceTitle"><svg class="ic"><use href="#i-mute"/></svg><span class="lbl" data-i18n="tb.silence"></span></button>
+      <button id="btnTrimSilence" data-i18n-title="tb.trimSilenceTitle"><svg class="ic"><use href="#i-trim-silence"/></svg><span class="lbl" data-i18n="tb.trimSilence"></span></button>
     </div>
   </div>
   <div class="tgroup">
-    <span class="tcap">Płynna głośność</span>
+    <span class="tcap" data-i18n="tb.fades"></span>
     <div class="tbtns">
-      <button id="btnFadeIn" title="Powolne podgłaśnianie: na zaznaczeniu albo na początku ścieżki (gdy brak zaznaczenia)"><svg class="ic"><use href="#i-fade-in"/></svg>Podgłaśnianie</button>
-      <button id="btnFadeOut" title="Powolne wyciszanie: na zaznaczeniu albo na końcu ścieżki (gdy brak zaznaczenia)"><svg class="ic"><use href="#i-fade-out"/></svg>Wyciszanie</button>
-      <label class="inline-num" title="Długość podgłaśniania/wyciszania, gdy nic nie jest zaznaczone"><input type="number" id="numFade" min="0.1" max="60" step="0.5" value="3">s</label>
+      <button id="btnFadeIn" data-i18n-title="tb.fadeInTitle"><svg class="ic"><use href="#i-fade-in"/></svg><span data-i18n="tb.fadeIn"></span></button>
+      <button id="btnFadeOut" data-i18n-title="tb.fadeOutTitle"><svg class="ic"><use href="#i-fade-out"/></svg><span data-i18n="tb.fadeOut"></span></button>
+      <label class="inline-num" data-i18n-title="tb.fadeLengthTitle"><input type="number" id="numFade" min="0.1" max="60" step="0.5" value="3">s</label>
     </div>
   </div>
   <div class="tgroup">
-    <span class="tcap">Głośność i czystość</span>
+    <span class="tcap" data-i18n="tb.volume"></span>
     <div class="tbtns">
-      <button id="btnGainUp" title="Zrób głośniej o 3 dB (zaznaczenie lub cała ścieżka)"><svg class="ic"><use href="#i-vol-up"/></svg>+3 dB</button>
-      <button id="btnGainDown" title="Zrób ciszej o 3 dB (zaznaczenie lub cała ścieżka)"><svg class="ic"><use href="#i-vol-down"/></svg>−3 dB</button>
-      <button id="btnNormalize" title="Ustaw maksymalną bezpieczną głośność (zaznaczenie lub cała ścieżka)"><svg class="ic"><use href="#i-normalize"/></svg><span class="lbl">Normalizuj</span></button>
-      <button id="btnGate" title="Wycisza szum tła w przerwach między frazami (zaznaczenie lub cała ścieżka)"><svg class="ic"><use href="#i-sparkles"/></svg><span class="lbl">Odszumianie</span></button>
+      <button id="btnGainUp" data-i18n-title="tb.gainUpTitle"><svg class="ic"><use href="#i-vol-up"/></svg>+3 dB</button>
+      <button id="btnGainDown" data-i18n-title="tb.gainDownTitle"><svg class="ic"><use href="#i-vol-down"/></svg>−3 dB</button>
+      <button id="btnNormalize" data-i18n-title="tb.normalizeTitle"><svg class="ic"><use href="#i-normalize"/></svg><span class="lbl" data-i18n="tb.normalize"></span></button>
+      <button id="btnGate" data-i18n-title="tb.gateTitle"><svg class="ic"><use href="#i-sparkles"/></svg><span class="lbl" data-i18n="tb.gate"></span></button>
     </div>
   </div>
   <div class="tgroup">
-    <span class="tcap">Schowek</span>
+    <span class="tcap" data-i18n="tb.clipboard"></span>
     <div class="tbtns">
-      <button id="btnCopy" class="icon-only" title="Kopiuj zaznaczenie (Ctrl+C)"><svg class="ic"><use href="#i-copy"/></svg></button>
-      <button id="btnCut" class="icon-only" title="Wytnij zaznaczenie (Ctrl+X)"><svg class="ic"><use href="#i-scissors"/></svg></button>
-      <button id="btnPaste" class="icon-only" title="Wklej w miejscu znacznika odtwarzania na wybranej ścieżce (Ctrl+V)"><svg class="ic"><use href="#i-paste"/></svg></button>
+      <button id="btnCopy" class="icon-only" data-i18n-title="tb.copyTitle"><svg class="ic"><use href="#i-copy"/></svg></button>
+      <button id="btnCut" class="icon-only" data-i18n-title="tb.cutTitle"><svg class="ic"><use href="#i-scissors"/></svg></button>
+      <button id="btnPaste" class="icon-only" data-i18n-title="tb.pasteTitle"><svg class="ic"><use href="#i-paste"/></svg></button>
     </div>
   </div>
 </section>
@@ -761,15 +868,15 @@
     <div id="rows">
       <div id="headers">
         <div class="ruler-spacer">
-          <span>Ścieżki <span class="count" id="trackCount">0</span></span>
+          <span><span data-i18n="tracks.title"></span> <span class="count" id="trackCount">0</span></span>
           <span class="zoom-btns">
-            <button id="btnZoomOut" title="Pomniejsz (Ctrl + kółko myszy)"><svg class="ic"><use href="#i-zoom-out"/></svg></button>
-            <button id="btnZoomIn" title="Powiększ (Ctrl + kółko myszy)"><svg class="ic"><use href="#i-zoom-in"/></svg></button>
-            <button id="btnZoomFit" title="Pokaż cały projekt"><svg class="ic"><use href="#i-fit"/></svg></button>
+            <button id="btnZoomOut" data-i18n-title="tracks.zoomOut"><svg class="ic"><use href="#i-zoom-out"/></svg></button>
+            <button id="btnZoomIn" data-i18n-title="tracks.zoomIn"><svg class="ic"><use href="#i-zoom-in"/></svg></button>
+            <button id="btnZoomFit" data-i18n-title="tracks.zoomFit"><svg class="ic"><use href="#i-fit"/></svg></button>
           </span>
         </div>
         <div id="trackHeaderList"></div>
-        <div class="add-track-row"><button id="btnAddTrack"><svg class="ic"><use href="#i-plus"/></svg>Dodaj ścieżkę</button></div>
+        <div class="add-track-row"><button id="btnAddTrack"><svg class="ic"><use href="#i-plus"/></svg><span data-i18n="tracks.add"></span></button></div>
       </div>
       <div id="timeline">
         <div id="canvasWrap">
@@ -781,25 +888,26 @@
     <div id="emptyHint">
       <div class="hint-card">
         <div class="hint-icon"><svg class="ic"><use href="#i-mic"/></svg></div>
-        <h2>Zacznij swoje nagranie</h2>
-        <p>Nagraj wokal albo wczytaj podkład muzyczny.<br>Pliki audio możesz też po prostu przeciągnąć w to miejsce.</p>
+        <h2 data-i18n="empty.title"></h2>
+        <p data-i18n-html="empty.text"></p>
         <div class="hint-actions">
-          <button class="btn-rec" id="hintRecord"><svg class="ic"><use href="#i-record"/></svg>Nagraj wokal</button>
-          <button id="hintImport"><svg class="ic"><use href="#i-upload"/></svg>Wczytaj podkład</button>
+          <button class="btn-rec" id="hintRecord"><svg class="ic"><use href="#i-record"/></svg><span data-i18n="empty.record"></span></button>
+          <button id="hintImport"><svg class="ic"><use href="#i-upload"/></svg><span data-i18n="empty.import"></span></button>
         </div>
-        <div class="hint-tip"><svg class="ic"><use href="#i-headphones"/></svg>Śpiewasz do podkładu? Załóż słuchawki.</div>
+        <div class="hint-tip"><svg class="ic"><use href="#i-headphones"/></svg><span data-i18n="empty.tip"></span></div>
+        <button class="ghost hint-tour" id="hintTour"><svg class="ic"><use href="#i-help"/></svg><span data-i18n="tour.start"></span></button>
       </div>
     </div>
   </div>
   <aside id="fxPanel">
     <div id="fxContent"></div>
     <div class="fx-card" id="masterCard">
-      <h4><svg class="ic"><use href="#i-speaker"/></svg>Wyjście główne</h4>
+      <h4><svg class="ic"><use href="#i-speaker"/></svg><span data-i18n="master.title"></span></h4>
       <div class="master-row">
-        <label class="mini-slider" title="Głośność całego miksu">Głośność<input type="range" id="rngMaster" min="0" max="1.5" step="0.01" value="1"></label>
-        <label class="chk" title="Ogranicznik chroni przed przesterem: pilnuje, żeby całość nie przekroczyła maksymalnej głośności. Zalecane: włączony."><input type="checkbox" id="chkLimiter" checked>Ogranicznik</label>
+        <label class="mini-slider" data-i18n-title="master.volumeTitle"><span data-i18n="master.volume"></span><input type="range" id="rngMaster" min="0" max="1.5" step="0.01" value="1"></label>
+        <label class="chk" data-i18n-title="master.limiterTitle"><input type="checkbox" id="chkLimiter" checked><span data-i18n="master.limiter"></span></label>
       </div>
-      <div class="meter-wrap" title="Poziom wyjściowy całego miksu">
+      <div class="meter-wrap" data-i18n-title="master.meterTitle">
         <canvas class="meter wide" id="masterMeter" width="560" height="20"></canvas>
         <div class="meter-scale wide"><span>-60</span><span>-45</span><span>-30</span><span>-15</span><span>0 dB</span></div>
       </div>
@@ -808,52 +916,52 @@
 </main>
 
 <footer>
-  <div id="statusLeft">Wskazówka: przeciągnij myszą po fali, aby zaznaczyć fragment. Ctrl + kółko myszy = powiększenie.</div>
+  <div id="statusLeft"></div>
   <div id="statusRight"></div>
-  <a href="#about" id="lnkAbout">O programie / licencje</a>
+  <a href="#about" id="lnkAbout" data-i18n="footer.about"></a>
 </footer>
 
 <!-- Eksport -->
 <div class="modal" id="exportModal">
   <div class="modal-box">
-    <h2><span class="h-icon"><svg class="ic"><use href="#i-download"/></svg></span>Eksport do pliku</h2>
+    <h2><span class="h-icon"><svg class="ic"><use href="#i-download"/></svg></span><span data-i18n="exp.title"></span></h2>
     <div class="field">
-      <label for="expWhat">Co zapisać?</label>
+      <label for="expWhat" data-i18n="exp.what"></label>
       <select id="expWhat">
-        <option value="mix">Cały miks (wszystkie słyszalne ścieżki)</option>
-        <option value="track">Tylko wybraną ścieżkę (z efektami)</option>
-        <option value="trackRaw">Tylko wybraną ścieżkę (surowe nagranie, bez efektów)</option>
+        <option value="mix" data-i18n="exp.whatMix"></option>
+        <option value="track" data-i18n="exp.whatTrack"></option>
+        <option value="trackRaw" data-i18n="exp.whatTrackRaw"></option>
       </select>
     </div>
     <div class="field">
-      <label for="expRange">Zakres</label>
+      <label for="expRange" data-i18n="exp.range"></label>
       <select id="expRange">
-        <option value="all">Całość</option>
-        <option value="selection">Tylko zaznaczony fragment</option>
+        <option value="all" data-i18n="exp.rangeAll"></option>
+        <option value="selection" data-i18n="exp.rangeSelection"></option>
       </select>
     </div>
     <div class="field">
-      <label for="expFormat">Format</label>
+      <label for="expFormat" data-i18n="exp.format"></label>
       <select id="expFormat"></select>
     </div>
     <div class="field" id="bitrateField">
-      <label for="expBitrate">Jakość (kompresja)</label>
+      <label for="expBitrate" data-i18n="exp.quality"></label>
       <select id="expBitrate">
-        <option value="128000">128 kb/s – mniejszy plik</option>
-        <option value="192000" selected>192 kb/s – dobra jakość</option>
-        <option value="256000">256 kb/s – bardzo dobra</option>
-        <option value="320000">320 kb/s – najlepsza</option>
+        <option value="128000" data-i18n="exp.q128"></option>
+        <option value="192000" data-i18n="exp.q192" selected></option>
+        <option value="256000" data-i18n="exp.q256"></option>
+        <option value="320000" data-i18n="exp.q320"></option>
       </select>
     </div>
     <div class="field">
-      <label for="expName">Nazwa pliku</label>
-      <input type="text" id="expName" value="moje-nagranie" maxlength="80">
+      <label for="expName" data-i18n="exp.fileName"></label>
+      <input type="text" id="expName" value="" maxlength="80">
     </div>
     <p class="hint" id="expHint"></p>
     <div class="progress" id="expProgress"><div class="bar"></div></div>
     <div class="modal-actions">
-      <button data-close>Anuluj</button>
-      <button class="primary" id="expGo">Eksportuj</button>
+      <button data-close data-i18n="common.cancel"></button>
+      <button class="primary" id="expGo" data-i18n="exp.go"></button>
     </div>
   </div>
 </div>
@@ -861,92 +969,70 @@
 <!-- Ustawienia -->
 <div class="modal" id="settingsModal">
   <div class="modal-box">
-    <h2><span class="h-icon"><svg class="ic"><use href="#i-sliders"/></svg></span>Ustawienia</h2>
+    <h2><span class="h-icon"><svg class="ic"><use href="#i-sliders"/></svg></span><span data-i18n="set.title"></span></h2>
     <div class="field">
-      <label for="setDevice">Mikrofon</label>
-      <select id="setDevice"><option value="">Domyślny</option></select>
-      <span class="hint">Lista nazw pojawi się po pierwszym włączeniu mikrofonu.</span>
+      <label for="setDevice" data-i18n="set.device"></label>
+      <select id="setDevice"><option value="" data-i18n="set.defaultDevice"></option></select>
+      <span class="hint" data-i18n="set.deviceHint"></span>
     </div>
     <div class="field">
-      <label class="chk"><input type="checkbox" id="setNoise"> Redukcja szumów przeglądarki</label>
-      <label class="chk"><input type="checkbox" id="setEcho"> Usuwanie echa</label>
-      <label class="chk"><input type="checkbox" id="setAgc"> Automatyczna głośność mikrofonu</label>
-      <span class="hint">Do śpiewu najlepiej zostawić wyłączone – te funkcje są zrobione pod rozmowy i potrafią „zjadać” głos. Włącz redukcję szumów, jeśli nagrywasz w głośnym miejscu.</span>
+      <label class="chk"><input type="checkbox" id="setNoise"><span data-i18n="set.noise"></span></label>
+      <label class="chk"><input type="checkbox" id="setEcho"><span data-i18n="set.echo"></span></label>
+      <label class="chk"><input type="checkbox" id="setAgc"><span data-i18n="set.agc"></span></label>
+      <span class="hint" data-i18n="set.processingHint"></span>
     </div>
     <div class="field">
-      <label for="setLatencyMode">Korekta opóźnienia nagrania</label>
+      <label for="setLatencyMode" data-i18n="set.latency"></label>
       <select id="setLatencyMode">
-        <option value="auto">Automatyczna</option>
-        <option value="manual">Ręczna</option>
+        <option value="auto" data-i18n="set.latencyAuto"></option>
+        <option value="manual" data-i18n="set.latencyManual"></option>
       </select>
-      <label>Opóźnienie (ms): <input type="number" id="setLatencyMs" min="0" max="1000" step="1" value="0"></label>
-      <span class="hint" id="latencyInfo">Jeśli nagrany wokal jest „spóźniony” względem podkładu, zwiększ wartość.</span>
+      <label><span data-i18n="set.latencyMs"></span> <input type="number" id="setLatencyMs" min="0" max="1000" step="1" value="0"></label>
+      <span class="hint" id="latencyInfo"></span>
     </div>
     <div class="field">
-      <label for="setGate">Próg „Usuń szum w przerwach” (dB): <span id="setGateVal">-45</span></label>
+      <label for="setGate"><span data-i18n="set.gate"></span> <span id="setGateVal">-45</span></label>
       <input type="range" id="setGate" min="-70" max="-20" step="1" value="-45">
-      <span class="hint">Wyżej = mocniej wycina (ale może uciąć ciche końcówki słów).</span>
+      <span class="hint" data-i18n="set.gateHint"></span>
     </div>
     <div class="field">
-      <label for="setMetroVol">Głośność metronomu</label>
+      <label for="setMetroVol" data-i18n="set.metronomeVolume"></label>
       <input type="range" id="setMetroVol" min="0" max="1" step="0.05" value="0.6">
     </div>
-    <div class="modal-actions"><button class="primary" data-close>Gotowe</button></div>
+    <div class="modal-actions"><button class="primary" data-close data-i18n="common.done"></button></div>
   </div>
 </div>
 
 <!-- Pomoc -->
 <div class="modal" id="helpModal">
   <div class="modal-box help">
-    <h2><span class="h-icon"><svg class="ic"><use href="#i-help"/></svg></span>Jak zacząć</h2>
-    <ol>
-      <li><b>Podłącz słuchawki</b> (jeśli śpiewasz do podkładu – inaczej muzyka nagra się razem z głosem).</li>
-      <li>Opcjonalnie: <b>📂 Importuj audio</b> – wczytaj podkład muzyczny.</li>
-      <li>Kliknij <b>🎤 Włącz mikrofon</b> i zaśpiewaj próbnie. Pasek poziomu powinien być zielono-żółty. Czerwony = przester – odsuń się lub zmniejsz <b>Czułość</b>.</li>
-      <li>Kliknij <b>⏺</b> (lub klawisz <kbd>R</kbd>). Po odliczaniu 4-3-2-1 śpiewaj. Kliknij <b>⏹</b>, aby skończyć.</li>
-      <li>Wybierz efekt w panelu po prawej – np. <b>„Wokal naturalny”</b> – i ewentualnie dopasuj suwaki.</li>
-      <li>Popraw nagranie: zaznacz myszą fragment i użyj przycisków na pasku edycji.</li>
-      <li><b>💾 Eksportuj</b> – zapisz gotowy utwór jako WAV (lub mniejszy plik skompresowany).</li>
-    </ol>
-    <h3>Na którą ścieżkę nagrywa?</h3>
-    <ul>
-      <li>Na ścieżkę z czerwonym przyciskiem <b>● Nagr.</b>, a jeśli żadna nie ma go włączonego – na wybraną ścieżkę, o ile jest pusta. W innym wypadku powstaje nowa ścieżka.</li>
-      <li>Nagranie na ścieżkę, która ma już dźwięk, <b>zastępuje</b> fragment od miejsca znacznika (dogrywka/poprawka). Zawsze możesz to cofnąć.</li>
-    </ul>
-    <h3>Skróty klawiszowe</h3>
-    <ul>
-      <li><kbd>Spacja</kbd> odtwórz / pauza, <kbd>R</kbd> nagrywaj, <kbd>Esc</kbd> stop, <kbd>Home</kbd> na początek, <kbd>L</kbd> pętla</li>
-      <li><kbd>Ctrl+Z</kbd> cofnij, <kbd>Ctrl+Y</kbd> ponów, <kbd>Delete</kbd> usuń zaznaczone</li>
-      <li><kbd>Ctrl+C</kbd> / <kbd>Ctrl+X</kbd> / <kbd>Ctrl+V</kbd> kopiuj / wytnij / wklej</li>
-      <li><kbd>Ctrl</kbd> + kółko myszy – powiększenie, dwuklik na nagraniu – zaznacz całe</li>
-    </ul>
-    <h3>Słowniczek</h3>
-    <ul>
-      <li><b>Solo</b> – słychać tylko tę ścieżkę. <b>Wycisz (M)</b> – tej ścieżki nie słychać.</li>
-      <li><b>Panorama</b> – czy dźwięk jest bardziej z lewego, czy z prawego głośnika.</li>
-      <li><b>Kompresja</b> – wyrównuje głośność: ciche fragmenty są lepiej słyszalne, głośne nie „wybijają”.</li>
-      <li><b>Normalizuj</b> – podgłaśnia nagranie maksymalnie, ale bez przesteru.</li>
-      <li><b>Pogłos</b> – efekt pomieszczenia/sali. <b>Echo</b> – powtórzenia głosu.</li>
-    </ul>
-    <p class="hint">Wszystko działa lokalnie w przeglądarce – Twoje nagrania nigdy nie są wysyłane do internetu. Jedynie przy pierwszym eksporcie do MP3 pobierany jest koder z cdnjs.cloudflare.com. Pracę zapisuj przyciskiem <b>Zapisz projekt</b>.</p>
-    <h3 id="about">O programie</h3>
-    <p>RockVoc – studio wokalne © 2026 Bartek.<br>
-      Udostępnione na licencji <b>MIT</b> – możesz swobodnie używać, kopiować, zmieniać i rozpowszechniać program,
-      także komercyjnie, pod warunkiem zachowania informacji o autorze i treści licencji.</p>
-    <p><b>Wykorzystane oprogramowanie zewnętrzne:</b></p>
-    <ul>
-      <li><b>lamejs 1.2.1</b> – koder MP3 (port JavaScript projektu LAME), licencja
-        <a href="https://www.gnu.org/licenses/lgpl-3.0.html" target="_blank" rel="noopener">LGPL-3.0</a>.
-        Kod źródłowy: <a href="https://github.com/zhuker/lamejs" target="_blank" rel="noopener">github.com/zhuker/lamejs</a>.
-        Biblioteka jest używana bez zmian i wczytywana z cdnjs.cloudflare.com tylko podczas eksportu MP3.</li>
-    </ul>
-    <div class="modal-actions"><button class="primary" data-close>Zamknij</button></div>
+    <h2><span class="h-icon"><svg class="ic"><use href="#i-help"/></svg></span><span data-i18n="help.title"></span></h2>
+    <button class="help-tour" id="helpTour"><svg class="ic"><use href="#i-help"/></svg><span data-i18n="tour.start"></span></button>
+    <div data-i18n-html="help.body"></div>
+    <div class="modal-actions"><button class="primary" data-close data-i18n="common.close"></button></div>
   </div>
 </div>
 
 <div id="countdown"></div>
 <div id="toast"></div>
-<div id="dropOverlay"><svg class="ic"><use href="#i-upload"/></svg>Upuść plik audio, aby dodać go jako ścieżkę</div>
+<div id="dropOverlay"><svg class="ic"><use href="#i-upload"/></svg><span data-i18n="drop.text"></span></div>
+
+<!-- Samouczek -->
+<div id="tour" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+  <div class="tour-spot"></div>
+  <div class="tour-card">
+    <div class="tour-step" id="tourStep"></div>
+    <h3 id="tourTitle"></h3>
+    <p id="tourText"></p>
+    <div class="tour-dots" id="tourDots"></div>
+    <div class="tour-actions">
+      <button class="ghost" id="tourSkip"></button>
+      <span class="spacer"></span>
+      <button id="tourBack"></button>
+      <button class="primary" id="tourNext"></button>
+    </div>
+  </div>
+</div>
 <input type="file" id="fileImport" accept="audio/*,video/webm,.mp3,.wav,.ogg,.oga,.flac,.m4a,.aac,.webm,.opus" multiple hidden>
 <input type="file" id="fileProject" accept=".wokal" hidden>
 
@@ -975,15 +1061,15 @@ const DEFAULT_FX = {
 };
 
 const FX_PRESETS = {
-  none:      { label: 'Bez efektów (czysty)',          values: { lowCutOn: false, lowCutFreq: 80, bass: 0, mid: 0, treble: 0, compression: 0, reverb: 0, echo: 0, echoTime: 300 } },
-  natural:   { label: 'Wokal naturalny',              values: { lowCutOn: true, lowCutFreq: 80, bass: -1, mid: 1, treble: 2, compression: 35, reverb: 15, echo: 0, echoTime: 300 } },
-  pop:       { label: 'Wokal pop (jasny, z blaskiem)', values: { lowCutOn: true, lowCutFreq: 100, bass: -2, mid: 2, treble: 5, compression: 55, reverb: 22, echo: 8, echoTime: 250 } },
-  warm:      { label: 'Ciepły i bliski',              values: { lowCutOn: true, lowCutFreq: 70, bass: 2, mid: 0, treble: -1, compression: 40, reverb: 10, echo: 0, echoTime: 300 } },
-  radio:     { label: 'Radiowy / lektor',             values: { lowCutOn: true, lowCutFreq: 120, bass: -3, mid: 4, treble: 3, compression: 65, reverb: 4, echo: 0, echoTime: 300 } },
-  podcast:   { label: 'Mowa / podcast',               values: { lowCutOn: true, lowCutFreq: 90, bass: 0, mid: 2, treble: 1, compression: 60, reverb: 0, echo: 0, echoTime: 300 } },
-  hall:      { label: 'Sala koncertowa',              values: { lowCutOn: true, lowCutFreq: 80, bass: 0, mid: 0, treble: 1, compression: 30, reverb: 55, echo: 10, echoTime: 350 } },
-  echo:      { label: 'Echo (rap / pop)',             values: { lowCutOn: true, lowCutFreq: 90, bass: -1, mid: 2, treble: 2, compression: 50, reverb: 15, echo: 32, echoTime: 375 } },
-  telephone: { label: 'Telefon / megafon',            values: { lowCutOn: true, lowCutFreq: 450, bass: -12, mid: 9, treble: -12, compression: 60, reverb: 0, echo: 0, echoTime: 300 } },
+  none:      { values: { lowCutOn: false, lowCutFreq: 80, bass: 0, mid: 0, treble: 0, compression: 0, reverb: 0, echo: 0, echoTime: 300 } },
+  natural:   { values: { lowCutOn: true, lowCutFreq: 80, bass: -1, mid: 1, treble: 2, compression: 35, reverb: 15, echo: 0, echoTime: 300 } },
+  pop:       { values: { lowCutOn: true, lowCutFreq: 100, bass: -2, mid: 2, treble: 5, compression: 55, reverb: 22, echo: 8, echoTime: 250 } },
+  warm:      { values: { lowCutOn: true, lowCutFreq: 70, bass: 2, mid: 0, treble: -1, compression: 40, reverb: 10, echo: 0, echoTime: 300 } },
+  radio:     { values: { lowCutOn: true, lowCutFreq: 120, bass: -3, mid: 4, treble: 3, compression: 65, reverb: 4, echo: 0, echoTime: 300 } },
+  podcast:   { values: { lowCutOn: true, lowCutFreq: 90, bass: 0, mid: 2, treble: 1, compression: 60, reverb: 0, echo: 0, echoTime: 300 } },
+  hall:      { values: { lowCutOn: true, lowCutFreq: 80, bass: 0, mid: 0, treble: 1, compression: 30, reverb: 55, echo: 10, echoTime: 350 } },
+  echo:      { values: { lowCutOn: true, lowCutFreq: 90, bass: -1, mid: 2, treble: 2, compression: 50, reverb: 15, echo: 32, echoTime: 375 } },
+  telephone: { values: { lowCutOn: true, lowCutFreq: 450, bass: -12, mid: 9, treble: -12, compression: 60, reverb: 0, echo: 0, echoTime: 300 } },
 };
 
 const state = {
@@ -1033,6 +1119,435 @@ let countdownTimers = [];
 const meterState = { input: { peakHold: 0, clipUntil: 0 }, master: { peakHold: 0, clipUntil: 0 } };
 
 const $ = (selector) => document.querySelector(selector);
+
+/* ================================================================
+   TŁUMACZENIA (PL / EN)
+   ================================================================ */
+const LANG_STORAGE_KEY = 'rockvoc-lang';
+const SUPPORTED_LANGS = ['pl', 'en'];
+
+const HELP_BODY_PL = `
+    <ol>
+      <li><b>Podłącz słuchawki</b>, jeśli śpiewasz do podkładu. Inaczej muzyka nagra się razem z głosem.</li>
+      <li>Opcjonalnie kliknij <b>Importuj audio</b> i wczytaj podkład muzyczny.</li>
+      <li>W karcie <b>Mikrofon</b> kliknij <b>Włącz</b> i zaśpiewaj próbnie. Pasek poziomu powinien być zielono-żółty. Czerwony oznacza przester – odsuń się albo zmniejsz <b>Czułość</b>.</li>
+      <li>Kliknij czerwony przycisk nagrywania (lub klawisz <kbd>R</kbd>). Po odliczaniu 4-3-2-1 śpiewaj. Przycisk Stop kończy nagranie.</li>
+      <li>W panelu po prawej wybierz brzmienie, np. <b>„Wokal naturalny”</b>, i ewentualnie dopasuj suwaki.</li>
+      <li>Popraw nagranie: zaznacz myszą fragment i użyj przycisków na pasku edycji.</li>
+      <li>Kliknij <b>Eksportuj</b> i zapisz gotowy utwór jako MP3 lub WAV.</li>
+    </ol>
+    <h3>Na którą ścieżkę nagrywa?</h3>
+    <ul>
+      <li>Na ścieżkę z czerwonym przyciskiem <b>● Nagr.</b>. Jeśli żadna go nie ma – na wybraną ścieżkę, o ile jest pusta. W innym wypadku powstaje nowa ścieżka.</li>
+      <li>Nagranie na ścieżkę, która ma już dźwięk, <b>zastępuje</b> fragment od miejsca znacznika (poprawka). Zawsze możesz to cofnąć.</li>
+    </ul>
+    <h3>Skróty klawiszowe</h3>
+    <ul>
+      <li><kbd>Spacja</kbd> odtwórz / pauza, <kbd>R</kbd> nagrywaj, <kbd>Esc</kbd> stop, <kbd>Home</kbd> na początek, <kbd>L</kbd> pętla</li>
+      <li><kbd>Ctrl+Z</kbd> cofnij, <kbd>Ctrl+Y</kbd> ponów, <kbd>Delete</kbd> usuń zaznaczone, <kbd>Ctrl+S</kbd> zapisz projekt</li>
+      <li><kbd>Ctrl+C</kbd> / <kbd>Ctrl+X</kbd> / <kbd>Ctrl+V</kbd> kopiuj / wytnij / wklej</li>
+      <li><kbd>Ctrl</kbd> + kółko myszy – powiększenie, dwuklik na nagraniu – zaznacz całe</li>
+    </ul>
+    <h3>Słowniczek</h3>
+    <ul>
+      <li><b>Solo</b> – słychać tylko tę ścieżkę. <b>Wycisz</b> – tej ścieżki nie słychać.</li>
+      <li><b>Panorama</b> – czy dźwięk jest bardziej w lewym, czy w prawym głośniku.</li>
+      <li><b>Kompresja</b> – wyrównuje głośność: ciche fragmenty są lepiej słyszalne, głośne nie „wybijają”.</li>
+      <li><b>Normalizuj</b> – podgłaśnia nagranie maksymalnie, ale bez przesteru.</li>
+      <li><b>Pogłos</b> – efekt pomieszczenia lub sali. <b>Echo</b> – powtórzenia głosu.</li>
+    </ul>
+    <p class="hint">Wszystko działa lokalnie w przeglądarce – Twoje nagrania nigdy nie są wysyłane do internetu. Jedynie przy pierwszym eksporcie do MP3 pobierany jest koder z cdnjs.cloudflare.com. Pracę zapisuj przyciskiem <b>Zapisz</b>.</p>
+    <h3 id="about">O programie</h3>
+    <p>RockVoc – studio wokalne © 2026 Bartek.<br>
+      Udostępnione na licencji <b>MIT</b> – możesz swobodnie używać, kopiować, zmieniać i rozpowszechniać program,
+      także komercyjnie, pod warunkiem zachowania informacji o autorze i treści licencji.</p>
+    <p><b>Wykorzystane oprogramowanie zewnętrzne:</b></p>
+    <ul>
+      <li><b>lamejs 1.2.1</b> – koder MP3 (port JavaScript projektu LAME), licencja
+        <a href="https://www.gnu.org/licenses/lgpl-3.0.html" target="_blank" rel="noopener">LGPL-3.0</a>.
+        Kod źródłowy: <a href="https://github.com/zhuker/lamejs" target="_blank" rel="noopener">github.com/zhuker/lamejs</a>.
+        Biblioteka jest używana bez zmian i wczytywana z cdnjs.cloudflare.com tylko podczas eksportu MP3.</li>
+    </ul>`;
+
+const HELP_BODY_EN = `
+    <ol>
+      <li><b>Plug in headphones</b> if you sing along to a backing track. Otherwise the music gets recorded together with your voice.</li>
+      <li>Optionally click <b>Import audio</b> and load a backing track.</li>
+      <li>In the <b>Microphone</b> card click <b>Turn on</b> and sing a test line. The level bar should stay green-yellow. Red means clipping – move back or lower the <b>Gain</b>.</li>
+      <li>Click the red record button (or press <kbd>R</kbd>). After the 4-3-2-1 count-in, sing. The Stop button ends the take.</li>
+      <li>Pick a sound in the right panel, e.g. <b>“Natural vocal”</b>, and fine-tune the sliders if you like.</li>
+      <li>Fix the take: drag over a part of the waveform to select it and use the edit toolbar.</li>
+      <li>Click <b>Export</b> and save the finished song as MP3 or WAV.</li>
+    </ol>
+    <h3>Which track does it record to?</h3>
+    <ul>
+      <li>To the track with the red <b>● Rec</b> button on. If none has it – to the selected track, as long as it is empty. Otherwise a new track is created.</li>
+      <li>Recording onto a track that already has sound <b>replaces</b> the part from the playhead onward (a punch-in). You can always undo it.</li>
+    </ul>
+    <h3>Keyboard shortcuts</h3>
+    <ul>
+      <li><kbd>Space</kbd> play / pause, <kbd>R</kbd> record, <kbd>Esc</kbd> stop, <kbd>Home</kbd> go to start, <kbd>L</kbd> loop</li>
+      <li><kbd>Ctrl+Z</kbd> undo, <kbd>Ctrl+Y</kbd> redo, <kbd>Delete</kbd> delete selection, <kbd>Ctrl+S</kbd> save project</li>
+      <li><kbd>Ctrl+C</kbd> / <kbd>Ctrl+X</kbd> / <kbd>Ctrl+V</kbd> copy / cut / paste</li>
+      <li><kbd>Ctrl</kbd> + mouse wheel – zoom, double-click a clip – select all of it</li>
+    </ul>
+    <h3>Glossary</h3>
+    <ul>
+      <li><b>Solo</b> – only this track is heard. <b>Mute</b> – this track is silent.</li>
+      <li><b>Pan</b> – whether the sound comes more from the left or the right speaker.</li>
+      <li><b>Compression</b> – evens out the volume: quiet parts become clearer, loud parts don't jump out.</li>
+      <li><b>Normalize</b> – makes the recording as loud as possible without clipping.</li>
+      <li><b>Reverb</b> – the sound of a room or hall. <b>Echo</b> – repeats of the voice.</li>
+    </ul>
+    <p class="hint">Everything runs locally in your browser – your recordings are never uploaded anywhere. Only the first MP3 export downloads an encoder from cdnjs.cloudflare.com. Save your work with the <b>Save</b> button.</p>
+    <h3 id="about">About</h3>
+    <p>RockVoc – vocal studio © 2026 Bartek.<br>
+      Released under the <b>MIT</b> license – you may freely use, copy, modify and distribute the program,
+      including commercially, as long as the author notice and the license text are kept.</p>
+    <p><b>Third-party software:</b></p>
+    <ul>
+      <li><b>lamejs 1.2.1</b> – MP3 encoder (a JavaScript port of LAME), license
+        <a href="https://www.gnu.org/licenses/lgpl-3.0.html" target="_blank" rel="noopener">LGPL-3.0</a>.
+        Source code: <a href="https://github.com/zhuker/lamejs" target="_blank" rel="noopener">github.com/zhuker/lamejs</a>.
+        The library is used unmodified and loaded from cdnjs.cloudflare.com only during MP3 export.</li>
+    </ul>`;
+
+const I18N = {
+  pl: {
+    'app.title': 'RockVoc - studio wokalne',
+    'brand.sub': 'studio wokalne · nagrywaj · edytuj · eksportuj',
+    'top.new': 'Nowy', 'top.newTitle': 'Zacznij od zera',
+    'top.open': 'Otwórz', 'top.openTitle': 'Otwórz zapisany projekt (.wokal)',
+    'top.save': 'Zapisz', 'top.saveTitle': 'Zapisz wszystkie ścieżki i ustawienia do pliku .wokal, aby wrócić do pracy później (Ctrl+S)',
+    'top.import': 'Importuj audio', 'top.importTitle': 'Wczytaj plik audio (MP3, WAV, OGG, FLAC, M4A, WebM…) jako nową ścieżkę, np. podkład muzyczny',
+    'top.export': 'Eksportuj', 'top.exportTitle': 'Zapisz gotowy utwór do pliku (MP3, WAV…)',
+    'top.langTitle': 'Język / Language',
+    'top.themeTitle': 'Motyw kolorystyczny',
+    'top.settingsTitle': 'Ustawienia: wybór mikrofonu i inne',
+    'top.helpTitle': 'Pomoc – jak zacząć',
+    'tr.home': 'Na początek (Home)', 'tr.stop': 'Stop – wraca do miejsca startu (Esc)', 'tr.play': 'Odtwórz / pauza (Spacja)',
+    'tr.record': 'Nagrywaj (R)', 'tr.loop': 'Pętla – powtarzaj zaznaczony fragment (L)',
+    'state.ready': 'GOTOWY', 'state.playing': 'ODTWARZANIE', 'state.recording': 'NAGRYWANIE',
+    'card.recording': 'Nagrywanie', 'card.mic': 'Mikrofon',
+    'rec.countIn': 'Odliczanie', 'rec.countInTitle': 'Przed nagraniem usłyszysz 4 uderzenia metronomu',
+    'rec.metronome': 'Metronom', 'rec.metronomeTitle': 'Klikanie w rytm podczas odtwarzania i nagrywania (nie trafia do eksportu)',
+    'rec.bpmTitle': 'Tempo w uderzeniach na minutę',
+    'mic.on': 'Włącz', 'mic.active': 'Włączony', 'mic.title': 'Włącz mikrofon, aby sprawdzić poziom przed nagraniem',
+    'mic.meterTitle': 'Poziom mikrofonu – celuj w zielone i żółte, unikaj czerwonego',
+    'mic.gain': 'Czułość', 'mic.gainTitle': 'Cyfrowe wzmocnienie sygnału z mikrofonu',
+    'mic.monitor': 'Odsłuch', 'mic.monitorTitle': 'Słyszysz swój głos w słuchawkach podczas nagrywania. Używaj TYLKO ze słuchawkami!',
+    'tb.tool': 'Narzędzie', 'tb.select': 'Zaznacz', 'tb.selectTitle': 'Przeciągnij po fali, aby zaznaczyć fragment',
+    'tb.move': 'Przesuń', 'tb.moveTitle': 'Przeciągnij nagranie w lewo/prawo, aby przesunąć je w czasie',
+    'tb.history': 'Historia', 'tb.undoTitle': 'Cofnij (Ctrl+Z)', 'tb.redoTitle': 'Ponów (Ctrl+Y)',
+    'tb.trimming': 'Przycinanie', 'tb.trim': 'Przytnij', 'tb.trimTitle': 'Zostaw tylko zaznaczony fragment, resztę ścieżki utnij',
+    'tb.delete': 'Usuń', 'tb.deleteTitle': 'Wytnij zaznaczony fragment i zsuń resztę (Delete)',
+    'tb.silence': 'Wycisz', 'tb.silenceTitle': 'Zamień zaznaczony fragment na ciszę (bez przesuwania reszty)',
+    'tb.trimSilence': 'Obetnij ciszę', 'tb.trimSilenceTitle': 'Automatycznie obetnij ciszę na początku i końcu ścieżki',
+    'tb.fades': 'Płynna głośność', 'tb.fadeIn': 'Podgłaśnianie', 'tb.fadeInTitle': 'Powolne podgłaśnianie: na zaznaczeniu albo na początku ścieżki (gdy brak zaznaczenia)',
+    'tb.fadeOut': 'Wyciszanie', 'tb.fadeOutTitle': 'Powolne wyciszanie: na zaznaczeniu albo na końcu ścieżki (gdy brak zaznaczenia)',
+    'tb.fadeLengthTitle': 'Długość podgłaśniania/wyciszania, gdy nic nie jest zaznaczone',
+    'tb.volume': 'Głośność i czystość', 'tb.gainUpTitle': 'Zrób głośniej o 3 dB (zaznaczenie lub cała ścieżka)',
+    'tb.gainDownTitle': 'Zrób ciszej o 3 dB (zaznaczenie lub cała ścieżka)',
+    'tb.normalize': 'Normalizuj', 'tb.normalizeTitle': 'Ustaw maksymalną bezpieczną głośność (zaznaczenie lub cała ścieżka)',
+    'tb.gate': 'Odszumianie', 'tb.gateTitle': 'Wycisza szum tła w przerwach między frazami (zaznaczenie lub cała ścieżka)',
+    'tb.clipboard': 'Schowek', 'tb.copyTitle': 'Kopiuj zaznaczenie (Ctrl+C)', 'tb.cutTitle': 'Wytnij zaznaczenie (Ctrl+X)',
+    'tb.pasteTitle': 'Wklej w miejscu znacznika odtwarzania na wybranej ścieżce (Ctrl+V)',
+    'tracks.title': 'Ścieżki', 'tracks.add': 'Dodaj ścieżkę',
+    'tracks.zoomOut': 'Pomniejsz (Ctrl + kółko myszy)', 'tracks.zoomIn': 'Powiększ (Ctrl + kółko myszy)', 'tracks.zoomFit': 'Pokaż cały projekt',
+    'empty.title': 'Zacznij swoje nagranie',
+    'empty.text': 'Nagraj wokal albo wczytaj podkład muzyczny.<br>Pliki audio możesz też po prostu przeciągnąć w to miejsce.',
+    'empty.record': 'Nagraj wokal', 'empty.import': 'Wczytaj podkład', 'empty.tip': 'Śpiewasz do podkładu? Załóż słuchawki.',
+    'master.title': 'Wyjście główne', 'master.volume': 'Głośność', 'master.volumeTitle': 'Głośność całego miksu',
+    'master.limiter': 'Ogranicznik', 'master.limiterTitle': 'Ogranicznik chroni przed przesterem: pilnuje, żeby całość nie przekroczyła maksymalnej głośności. Zalecane: włączony.',
+    'master.meterTitle': 'Poziom wyjściowy całego miksu',
+    'footer.about': 'O programie / licencje',
+    'status.tip': 'Wskazówka: przeciągnij myszą po fali, aby zaznaczyć fragment. Ctrl + kółko myszy = powiększenie.',
+    'status.selection': 'Zaznaczenie: {start} – {end} ({length} s)', 'status.length': 'Długość projektu: {length}',
+    'status.clipping': '⚠ Przester mikrofonu! Zmniejsz „Czułość” albo odsuń się od mikrofonu.',
+    'exp.title': 'Eksport do pliku', 'exp.what': 'Co zapisać?', 'exp.whatMix': 'Cały miks (wszystkie słyszalne ścieżki)',
+    'exp.whatTrack': 'Tylko wybraną ścieżkę (z efektami)', 'exp.whatTrackRaw': 'Tylko wybraną ścieżkę (surowe nagranie, bez efektów)',
+    'exp.range': 'Zakres', 'exp.rangeAll': 'Całość', 'exp.rangeSelection': 'Tylko zaznaczony fragment',
+    'exp.format': 'Format', 'exp.quality': 'Jakość (kompresja)',
+    'exp.q128': '128 kb/s – mniejszy plik', 'exp.q192': '192 kb/s – dobra jakość', 'exp.q256': '256 kb/s – bardzo dobra', 'exp.q320': '320 kb/s – najlepsza',
+    'exp.fileName': 'Nazwa pliku', 'exp.defaultName': 'moje-nagranie', 'exp.go': 'Eksportuj',
+    'fmt.mp3': 'MP3 – najpopularniejszy, działa wszędzie', 'fmt.wav16': 'WAV 16-bit – jakość CD, najbardziej uniwersalny',
+    'fmt.wav24': 'WAV 24-bit – studyjna jakość', 'fmt.wav32': 'WAV 32-bit float – do dalszej obróbki',
+    'fmt.m4a': 'M4A / AAC – mały plik, działa na telefonach', 'fmt.webm': 'WebM (Opus) – mały plik', 'fmt.ogg': 'OGG (Opus) – mały plik',
+    'exp.hintWav': 'WAV to plik bez strat jakości – można go otworzyć w każdym programie.',
+    'exp.hintMp3': 'MP3 otworzysz na każdym telefonie, komputerze i w serwisach. Przy pierwszym eksporcie MP3 pobierany jest koder (potrzebny internet).',
+    'exp.hintCompressed': 'Pliki skompresowane są kodowane w czasie rzeczywistym – eksport potrwa tyle, ile trwa nagranie.',
+    'set.title': 'Ustawienia', 'set.device': 'Mikrofon', 'set.defaultDevice': 'Domyślny', 'set.deviceN': 'Mikrofon {n}',
+    'set.deviceHint': 'Lista nazw pojawi się po pierwszym włączeniu mikrofonu.',
+    'set.noise': 'Redukcja szumów przeglądarki', 'set.echo': 'Usuwanie echa', 'set.agc': 'Automatyczna głośność mikrofonu',
+    'set.processingHint': 'Do śpiewu najlepiej zostawić wyłączone – te funkcje są zrobione pod rozmowy i potrafią „zjadać” głos. Włącz redukcję szumów, jeśli nagrywasz w głośnym miejscu.',
+    'set.latency': 'Korekta opóźnienia nagrania', 'set.latencyAuto': 'Automatyczna', 'set.latencyManual': 'Ręczna', 'set.latencyMs': 'Opóźnienie (ms):',
+    'set.latencyInfo': 'Wykryte automatycznie: ok. {ms} ms. Jeśli nagrany wokal jest „spóźniony” względem podkładu, ustaw ręcznie większą wartość.',
+    'set.gate': 'Próg odszumiania (dB):', 'set.gateHint': 'Wyżej = mocniej wycina (ale może uciąć ciche końcówki słów).',
+    'set.metronomeVolume': 'Głośność metronomu',
+    'common.cancel': 'Anuluj', 'common.done': 'Gotowe', 'common.close': 'Zamknij',
+    'help.title': 'Jak zacząć', 'help.body': HELP_BODY_PL,
+    'drop.text': 'Upuść plik audio, aby dodać go jako ścieżkę',
+    'theme.menuTitle': 'Motyw kolorystyczny', 'theme.groupDark': 'Ciemne', 'theme.groupLight': 'Jasne',
+    'theme.noc': 'Noc', 'theme.rock': 'Rock', 'theme.ocean': 'Ocean', 'theme.szmaragd': 'Szmaragd', 'theme.zachod': 'Zachód słońca',
+    'theme.jasny': 'Jasny', 'theme.piasek': 'Piasek', 'theme.niebo': 'Niebo', 'theme.lawenda': 'Lawenda', 'theme.mieta': 'Mięta',
+    'preset.none': 'Bez efektów (czysty)', 'preset.natural': 'Wokal naturalny', 'preset.pop': 'Wokal pop (jasny, z blaskiem)',
+    'preset.warm': 'Ciepły i bliski', 'preset.radio': 'Radiowy / lektor', 'preset.podcast': 'Mowa / podcast',
+    'preset.hall': 'Sala koncertowa', 'preset.echo': 'Echo (rap / pop)', 'preset.telephone': 'Telefon / megafon',
+    'fx.title': 'Efekty', 'fx.noTrack': 'Wybierz ścieżkę, aby ustawić efekty',
+    'fx.hint': 'Efekty słychać od razu podczas odtwarzania. Nie zmieniają oryginalnego nagrania, a trafiają do eksportu.',
+    'fx.presets': 'Gotowe brzmienia', 'fx.custom': '✎ Własne ustawienia (zmienione ręcznie)',
+    'fx.clarity': 'Czystość', 'fx.lowCut': 'Filtr dudnień', 'fx.lowCutHint': 'Usuwa buczenie, stuki i „dmuchanie” w mikrofon.',
+    'fx.lowCutFreq': 'Częstotliwość filtra',
+    'fx.tone': 'Barwa', 'fx.bass': 'Bas (dół)', 'fx.bassHint': 'Więcej = pełniej, mniej = mniej „dudni”.',
+    'fx.mid': 'Środek (wyrazistość)', 'fx.midHint': 'Więcej = głos bardziej „do przodu”.',
+    'fx.treble': 'Góra (blask)', 'fx.trebleHint': 'Więcej = jaśniej, mniej = cieplej.',
+    'fx.dynamics': 'Dynamika', 'fx.compression': 'Kompresja', 'fx.compressionHint': 'Wyrównuje głośność, więc ciche słowa lepiej słychać.',
+    'fx.space': 'Przestrzeń', 'fx.reverb': 'Pogłos', 'fx.reverbHint': 'Efekt pomieszczenia lub sali.',
+    'fx.echo': 'Echo', 'fx.echoHint': 'Powtórzenia głosu.', 'fx.echoTime': 'Odstęp echa', 'fx.reset': 'Wyzeruj efekty',
+    'th.nameTitle': 'Nazwa ścieżki – kliknij, aby zmienić', 'th.delete': 'Usuń ścieżkę',
+    'th.arm': 'Nagr.', 'th.armTitle': 'Nagrywaj na tę ścieżkę', 'th.mute': 'Wycisz', 'th.muteTitle': 'Wycisz tę ścieżkę',
+    'th.solo': 'Solo', 'th.soloTitle': 'Słuchaj tylko tej ścieżki', 'th.fxTitle': 'Pokaż efekty tej ścieżki',
+    'th.volume': 'Głośność', 'th.volumeTitle': 'Dwuklik = 100%', 'th.pan': 'Panorama', 'th.panTitle': 'Dwuklik = środek',
+    'pan.center': 'Środek', 'pan.left': 'L', 'pan.right': 'P',
+    'name.track': 'Ścieżka', 'name.vocal': 'Wokal',
+    'canvas.muted': ' (wyciszona)', 'canvas.recording': '● NAGRYWANIE',
+    'msg.stopRecordingFirst': 'Najpierw zatrzymaj nagrywanie.', 'msg.undone': 'Cofnięto', 'msg.redone': 'Ponowiono',
+    'msg.noMicApi': 'Przeglądarka nie udostępnia mikrofonu. Otwórz plik w Chrome/Edge/Firefox (lokalnie lub przez https).',
+    'msg.micOn': 'Mikrofon włączony – zaśpiewaj próbnie i obserwuj pasek poziomu.',
+    'msg.micDenied': 'Brak zgody na mikrofon. Kliknij ikonę kłódki/mikrofonu na pasku adresu i zezwól na dostęp.',
+    'msg.micNotFound': 'Nie znaleziono mikrofonu. Podłącz mikrofon i spróbuj ponownie.',
+    'msg.micUnavailable': 'Wybrany mikrofon jest niedostępny – wybierz inny w Ustawieniach.',
+    'msg.micFailed': 'Nie udało się włączyć mikrofonu: {error}',
+    'msg.recTooShort': 'Nagranie było zbyt krótkie – nic nie zapisano.',
+    'msg.recClipped': 'Nagranie jest przesterowane (za głośno). Rozważ ponowne nagranie z mniejszą czułością.',
+    'msg.recQuiet': 'Nagranie jest bardzo ciche. Użyj „Normalizuj” albo zwiększ czułość mikrofonu.',
+    'msg.recDone': 'Nagrano! Odsłuchaj klawiszem Spacja.',
+    'msg.selectTrack': 'Wybierz ścieżkę (kliknij ją).', 'msg.trackEmpty': 'Ta ścieżka jest pusta.',
+    'msg.selectFirst': 'Najpierw zaznacz fragment: przeciągnij myszą po fali dźwiękowej.',
+    'msg.trimmed': 'Zostawiono tylko zaznaczony fragment.', 'msg.deleted': 'Usunięto fragment.', 'msg.silenced': 'Fragment wyciszony.',
+    'msg.fadeIn': 'Dodano powolne podgłośnienie.', 'msg.fadeOut': 'Dodano powolne wyciszenie.',
+    'msg.gainClipWarn': 'Uwaga: po podgłośnieniu część dźwięku może przesterować. Lepiej użyć „Normalizuj”.',
+    'msg.louder': 'Głośniej o 3 dB.', 'msg.quieter': 'Ciszej o 3 dB.',
+    'msg.normalizeSilence': 'Ten fragment to cisza – nie ma czego normalizować.', 'msg.normalized': 'Znormalizowano ({db} dB).',
+    'msg.gated': 'Szum w przerwach został wyciszony. Jeśli ucięło końcówki słów – cofnij i obniż próg w Ustawieniach.',
+    'msg.onlySilence': 'Ścieżka zawiera tylko ciszę.', 'msg.noEdgeSilence': 'Na brzegach nie ma ciszy do obcięcia.',
+    'msg.silenceTrimmed': 'Obcięto ciszę na brzegach.',
+    'msg.copied': 'Skopiowano fragment. Ustaw znacznik i kliknij „Wklej”.', 'msg.cut': 'Wycięto fragment do schowka.',
+    'msg.clipboardEmpty': 'Schowek jest pusty – najpierw skopiuj fragment.', 'msg.pasteTarget': 'Wybierz ścieżkę, na którą chcesz wkleić.',
+    'msg.pasted': 'Wklejono.',
+    'msg.loading': 'Wczytywanie: {name}…', 'msg.imported': 'Dodano: {name} ({duration})',
+    'msg.importFailed': 'Nie udało się wczytać „{name}”. Ten format nie jest obsługiwany przez przeglądarkę.',
+    'msg.nothingToExport': 'Nie ma czego eksportować – najpierw nagraj lub zaimportuj dźwięk.',
+    'msg.exportPickTrack': 'Wybierz ścieżkę z nagraniem (kliknij ją), aby wyeksportować tylko ją.',
+    'msg.exportNoSelection': 'Nie ma zaznaczenia – wybierz zakres „Całość” albo zaznacz fragment.',
+    'msg.exportEmpty': 'Zakres eksportu jest pusty.',
+    'msg.exported': 'Zapisano plik {file} ({size} MB) – sprawdź folder Pobrane.', 'msg.exportFailed': 'Eksport nie powiódł się: {error}',
+    'msg.encodingError': 'Błąd kodowania', 'msg.lameBroken': 'koder MP3 nie załadował się poprawnie',
+    'msg.lameDownload': 'nie udało się pobrać kodera MP3 – sprawdź połączenie z internetem albo wybierz WAV lub M4A',
+    'msg.projectEmpty': 'Projekt jest pusty.',
+    'msg.projectSaved': 'Projekt zapisany ({size} MB). Otworzysz go przyciskiem „Otwórz”.',
+    'msg.notProject': 'to nie jest plik projektu RockVoc', 'msg.corrupted': 'plik jest uszkodzony', 'msg.noTrackList': 'brak listy ścieżek',
+    'msg.projectOpened': 'Otwarto projekt: {name}', 'msg.projectOpenFailed': 'Nie udało się otworzyć projektu: {error}',
+    'msg.confirmNew': 'Zacząć nowy projekt? Niezapisane zmiany przepadną (możesz je jeszcze cofnąć przyciskiem Cofnij).',
+    'msg.loopOn': 'Pętla włączona – zaznacz fragment, który ma się powtarzać.',
+    'msg.monitorOn': 'Odsłuch włączony – używaj słuchawek, inaczej powstanie pisk (sprzężenie)!',
+    'tour.start': 'Pokaż samouczek', 'tour.step': 'Krok {n} z {total}',
+    'tour.next': 'Dalej', 'tour.back': 'Wstecz', 'tour.skip': 'Pomiń', 'tour.done': 'Zaczynamy!',
+    'tour.welcome.title': 'Witaj w RockVoc! 🎸',
+    'tour.welcome.text': 'To studio do nagrywania wokalu w przeglądarce. W kilku krokach pokażę, gdzie co jest. Możesz w każdej chwili pominąć samouczek i wrócić do niego z okna Pomoc.',
+    'tour.import.title': 'Podkład muzyczny',
+    'tour.import.text': 'Tu wczytasz podkład (MP3, WAV i inne). Pojawi się jako osobna ścieżka. Plik możesz też po prostu przeciągnąć na okno programu.',
+    'tour.mic.title': 'Mikrofon',
+    'tour.mic.text': 'Kliknij „Włącz” i zaśpiewaj próbnie. Pasek powinien być zielono-żółty – czerwony oznacza przester. „Czułość” podgłaśnia cichy mikrofon, a „Odsłuch” pozwala słyszeć się w słuchawkach.',
+    'tour.record.title': 'Nagrywanie',
+    'tour.record.text': 'Czerwony przycisk (lub klawisz R) zaczyna nagranie. Najpierw usłyszysz odliczanie 4-3-2-1. Stop kończy nagranie, a Spacja odtwarza.',
+    'tour.tracks.title': 'Ścieżki',
+    'tour.tracks.text': 'Każde nagranie i podkład to osobna ścieżka z własną głośnością i panoramą. „Wycisz” i „Solo” pomagają odsłuchać wybrane ścieżki, a „● Nagr.” wskazuje, gdzie trafi nowe nagranie.',
+    'tour.edit.title': 'Edycja',
+    'tour.edit.text': 'Przeciągnij myszą po fali, aby zaznaczyć fragment. Potem użyj tych przycisków: przytnij, usuń, wycisz, płynnie podgłośnij lub wycisz, znormalizuj. Pomyłkę cofniesz Ctrl+Z.',
+    'tour.fx.title': 'Efekty',
+    'tour.fx.text': 'Wybierz gotowe brzmienie, np. „Wokal naturalny”, i ewentualnie dopasuj suwaki. Efekty słychać od razu, a oryginalne nagranie pozostaje nietknięte.',
+    'tour.export.title': 'Eksport',
+    'tour.export.text': 'Gotowy utwór zapiszesz tutaj jako MP3 lub WAV. Żeby wrócić do pracy później, użyj „Zapisz” – zapisuje cały projekt ze ścieżkami.',
+    'tour.finish.title': 'Gotowe!',
+    'tour.finish.text': 'Tu zmienisz język i motyw kolorystyczny, znajdziesz ustawienia mikrofonu i pomoc ze skrótami klawiszowymi. Miłego nagrywania!',
+  },
+  en: {
+    'app.title': 'RockVoc - vocal studio',
+    'brand.sub': 'vocal studio · record · edit · export',
+    'top.new': 'New', 'top.newTitle': 'Start from scratch',
+    'top.open': 'Open', 'top.openTitle': 'Open a saved project (.wokal)',
+    'top.save': 'Save', 'top.saveTitle': 'Save all tracks and settings to a .wokal file to continue later (Ctrl+S)',
+    'top.import': 'Import audio', 'top.importTitle': 'Load an audio file (MP3, WAV, OGG, FLAC, M4A, WebM…) as a new track, e.g. a backing track',
+    'top.export': 'Export', 'top.exportTitle': 'Save the finished song to a file (MP3, WAV…)',
+    'top.langTitle': 'Język / Language',
+    'top.themeTitle': 'Color theme',
+    'top.settingsTitle': 'Settings: microphone and more',
+    'top.helpTitle': 'Help – getting started',
+    'tr.home': 'Go to start (Home)', 'tr.stop': 'Stop – returns to where playback started (Esc)', 'tr.play': 'Play / pause (Space)',
+    'tr.record': 'Record (R)', 'tr.loop': 'Loop – repeat the selected part (L)',
+    'state.ready': 'READY', 'state.playing': 'PLAYING', 'state.recording': 'RECORDING',
+    'card.recording': 'Recording', 'card.mic': 'Microphone',
+    'rec.countIn': 'Count-in', 'rec.countInTitle': 'You will hear 4 metronome clicks before recording starts',
+    'rec.metronome': 'Metronome', 'rec.metronomeTitle': 'Clicks in time while playing and recording (not included in the export)',
+    'rec.bpmTitle': 'Tempo in beats per minute',
+    'mic.on': 'Turn on', 'mic.active': 'On', 'mic.title': 'Turn on the microphone to check the level before recording',
+    'mic.meterTitle': 'Microphone level – aim for green and yellow, avoid red',
+    'mic.gain': 'Gain', 'mic.gainTitle': 'Digital boost of the microphone signal',
+    'mic.monitor': 'Monitor', 'mic.monitorTitle': 'Hear your own voice in headphones while recording. Use ONLY with headphones!',
+    'tb.tool': 'Tool', 'tb.select': 'Select', 'tb.selectTitle': 'Drag over the waveform to select a part',
+    'tb.move': 'Move', 'tb.moveTitle': 'Drag a clip left/right to move it in time',
+    'tb.history': 'History', 'tb.undoTitle': 'Undo (Ctrl+Z)', 'tb.redoTitle': 'Redo (Ctrl+Y)',
+    'tb.trimming': 'Trimming', 'tb.trim': 'Trim', 'tb.trimTitle': 'Keep only the selected part and cut away the rest of the track',
+    'tb.delete': 'Delete', 'tb.deleteTitle': 'Remove the selected part and close the gap (Delete)',
+    'tb.silence': 'Silence', 'tb.silenceTitle': 'Replace the selected part with silence (nothing moves)',
+    'tb.trimSilence': 'Cut silence', 'tb.trimSilenceTitle': 'Automatically cut silence at the start and end of the track',
+    'tb.fades': 'Fades', 'tb.fadeIn': 'Fade in', 'tb.fadeInTitle': 'Gradual fade-in: on the selection, or at the start of the track when nothing is selected',
+    'tb.fadeOut': 'Fade out', 'tb.fadeOutTitle': 'Gradual fade-out: on the selection, or at the end of the track when nothing is selected',
+    'tb.fadeLengthTitle': 'Fade length when nothing is selected',
+    'tb.volume': 'Volume & cleanup', 'tb.gainUpTitle': 'Make it 3 dB louder (selection or whole track)',
+    'tb.gainDownTitle': 'Make it 3 dB quieter (selection or whole track)',
+    'tb.normalize': 'Normalize', 'tb.normalizeTitle': 'Set the maximum safe loudness (selection or whole track)',
+    'tb.gate': 'Denoise', 'tb.gateTitle': 'Silences background noise in the gaps between phrases (selection or whole track)',
+    'tb.clipboard': 'Clipboard', 'tb.copyTitle': 'Copy selection (Ctrl+C)', 'tb.cutTitle': 'Cut selection (Ctrl+X)',
+    'tb.pasteTitle': 'Paste at the playhead on the selected track (Ctrl+V)',
+    'tracks.title': 'Tracks', 'tracks.add': 'Add track',
+    'tracks.zoomOut': 'Zoom out (Ctrl + mouse wheel)', 'tracks.zoomIn': 'Zoom in (Ctrl + mouse wheel)', 'tracks.zoomFit': 'Show the whole project',
+    'empty.title': 'Start your recording',
+    'empty.text': 'Record vocals or load a backing track.<br>You can also simply drag audio files here.',
+    'empty.record': 'Record vocals', 'empty.import': 'Load backing track', 'empty.tip': 'Singing to a backing track? Put on headphones.',
+    'master.title': 'Main output', 'master.volume': 'Volume', 'master.volumeTitle': 'Volume of the whole mix',
+    'master.limiter': 'Limiter', 'master.limiterTitle': 'The limiter protects against clipping: it keeps the mix below the maximum level. Recommended: on.',
+    'master.meterTitle': 'Output level of the whole mix',
+    'footer.about': 'About / licenses',
+    'status.tip': 'Tip: drag over the waveform to select a part. Ctrl + mouse wheel = zoom.',
+    'status.selection': 'Selection: {start} – {end} ({length} s)', 'status.length': 'Project length: {length}',
+    'status.clipping': '⚠ Microphone clipping! Lower the “Gain” or move away from the microphone.',
+    'exp.title': 'Export to file', 'exp.what': 'What to save?', 'exp.whatMix': 'The whole mix (all audible tracks)',
+    'exp.whatTrack': 'Only the selected track (with effects)', 'exp.whatTrackRaw': 'Only the selected track (raw recording, no effects)',
+    'exp.range': 'Range', 'exp.rangeAll': 'Everything', 'exp.rangeSelection': 'Only the selected part',
+    'exp.format': 'Format', 'exp.quality': 'Quality (compression)',
+    'exp.q128': '128 kb/s – smaller file', 'exp.q192': '192 kb/s – good quality', 'exp.q256': '256 kb/s – very good', 'exp.q320': '320 kb/s – best',
+    'exp.fileName': 'File name', 'exp.defaultName': 'my-recording', 'exp.go': 'Export',
+    'fmt.mp3': 'MP3 – the most popular, plays everywhere', 'fmt.wav16': 'WAV 16-bit – CD quality, most compatible',
+    'fmt.wav24': 'WAV 24-bit – studio quality', 'fmt.wav32': 'WAV 32-bit float – for further processing',
+    'fmt.m4a': 'M4A / AAC – small file, plays on phones', 'fmt.webm': 'WebM (Opus) – small file', 'fmt.ogg': 'OGG (Opus) – small file',
+    'exp.hintWav': 'WAV is a lossless file – it opens in any program.',
+    'exp.hintMp3': 'MP3 plays on any phone, computer and online service. The first MP3 export downloads an encoder (internet needed).',
+    'exp.hintCompressed': 'Compressed files are encoded in real time – the export takes as long as the recording.',
+    'set.title': 'Settings', 'set.device': 'Microphone', 'set.defaultDevice': 'Default', 'set.deviceN': 'Microphone {n}',
+    'set.deviceHint': 'Device names appear after you turn the microphone on for the first time.',
+    'set.noise': 'Browser noise suppression', 'set.echo': 'Echo cancellation', 'set.agc': 'Automatic microphone gain',
+    'set.processingHint': 'For singing it is best to leave these off – they are made for calls and can “eat” your voice. Turn on noise suppression if you record in a noisy place.',
+    'set.latency': 'Recording latency correction', 'set.latencyAuto': 'Automatic', 'set.latencyManual': 'Manual', 'set.latencyMs': 'Latency (ms):',
+    'set.latencyInfo': 'Detected automatically: about {ms} ms. If the recorded vocal is “late” against the backing track, set a larger value manually.',
+    'set.gate': 'Denoise threshold (dB):', 'set.gateHint': 'Higher = cuts more (but may clip quiet word endings).',
+    'set.metronomeVolume': 'Metronome volume',
+    'common.cancel': 'Cancel', 'common.done': 'Done', 'common.close': 'Close',
+    'help.title': 'Getting started', 'help.body': HELP_BODY_EN,
+    'drop.text': 'Drop an audio file to add it as a track',
+    'theme.menuTitle': 'Color theme', 'theme.groupDark': 'Dark', 'theme.groupLight': 'Light',
+    'theme.noc': 'Night', 'theme.rock': 'Rock', 'theme.ocean': 'Ocean', 'theme.szmaragd': 'Emerald', 'theme.zachod': 'Sunset',
+    'theme.jasny': 'Light', 'theme.piasek': 'Sand', 'theme.niebo': 'Sky', 'theme.lawenda': 'Lavender', 'theme.mieta': 'Mint',
+    'preset.none': 'No effects (clean)', 'preset.natural': 'Natural vocal', 'preset.pop': 'Pop vocal (bright, shiny)',
+    'preset.warm': 'Warm and close', 'preset.radio': 'Radio / voice-over', 'preset.podcast': 'Speech / podcast',
+    'preset.hall': 'Concert hall', 'preset.echo': 'Echo (rap / pop)', 'preset.telephone': 'Telephone / megaphone',
+    'fx.title': 'Effects', 'fx.noTrack': 'Select a track to set its effects',
+    'fx.hint': 'You hear effects instantly during playback. They don\'t change the original recording and are included in the export.',
+    'fx.presets': 'Ready-made sounds', 'fx.custom': '✎ Custom settings (changed manually)',
+    'fx.clarity': 'Clarity', 'fx.lowCut': 'Rumble filter', 'fx.lowCutHint': 'Removes hum, bumps and breath pops on the microphone.',
+    'fx.lowCutFreq': 'Filter frequency',
+    'fx.tone': 'Tone', 'fx.bass': 'Bass (low)', 'fx.bassHint': 'More = fuller, less = less boomy.',
+    'fx.mid': 'Mid (presence)', 'fx.midHint': 'More = the voice sits more “up front”.',
+    'fx.treble': 'Treble (air)', 'fx.trebleHint': 'More = brighter, less = warmer.',
+    'fx.dynamics': 'Dynamics', 'fx.compression': 'Compression', 'fx.compressionHint': 'Evens out the volume, so quiet words are easier to hear.',
+    'fx.space': 'Space', 'fx.reverb': 'Reverb', 'fx.reverbHint': 'The sound of a room or hall.',
+    'fx.echo': 'Echo', 'fx.echoHint': 'Repeats of the voice.', 'fx.echoTime': 'Echo spacing', 'fx.reset': 'Reset effects',
+    'th.nameTitle': 'Track name – click to change', 'th.delete': 'Delete track',
+    'th.arm': 'Rec', 'th.armTitle': 'Record to this track', 'th.mute': 'Mute', 'th.muteTitle': 'Mute this track',
+    'th.solo': 'Solo', 'th.soloTitle': 'Listen to this track only', 'th.fxTitle': 'Show this track\'s effects',
+    'th.volume': 'Volume', 'th.volumeTitle': 'Double-click = 100%', 'th.pan': 'Pan', 'th.panTitle': 'Double-click = center',
+    'pan.center': 'Center', 'pan.left': 'L', 'pan.right': 'R',
+    'name.track': 'Track', 'name.vocal': 'Vocal',
+    'canvas.muted': ' (muted)', 'canvas.recording': '● RECORDING',
+    'msg.stopRecordingFirst': 'Stop the recording first.', 'msg.undone': 'Undone', 'msg.redone': 'Redone',
+    'msg.noMicApi': 'This browser does not provide microphone access. Open the file in Chrome/Edge/Firefox (locally or over https).',
+    'msg.micOn': 'Microphone on – sing a test line and watch the level bar.',
+    'msg.micDenied': 'Microphone permission denied. Click the lock/microphone icon in the address bar and allow access.',
+    'msg.micNotFound': 'No microphone found. Connect a microphone and try again.',
+    'msg.micUnavailable': 'The selected microphone is unavailable – choose another one in Settings.',
+    'msg.micFailed': 'Could not turn on the microphone: {error}',
+    'msg.recTooShort': 'The recording was too short – nothing was saved.',
+    'msg.recClipped': 'The recording is clipped (too loud). Consider recording again with lower gain.',
+    'msg.recQuiet': 'The recording is very quiet. Use “Normalize” or raise the microphone gain.',
+    'msg.recDone': 'Recorded! Press Space to listen.',
+    'msg.selectTrack': 'Select a track (click it).', 'msg.trackEmpty': 'This track is empty.',
+    'msg.selectFirst': 'Select a part first: drag over the waveform.',
+    'msg.trimmed': 'Kept only the selected part.', 'msg.deleted': 'Part deleted.', 'msg.silenced': 'Part silenced.',
+    'msg.fadeIn': 'Fade-in added.', 'msg.fadeOut': 'Fade-out added.',
+    'msg.gainClipWarn': 'Careful: after boosting, some of the sound may clip. “Normalize” is the safer choice.',
+    'msg.louder': '3 dB louder.', 'msg.quieter': '3 dB quieter.',
+    'msg.normalizeSilence': 'This part is silent – nothing to normalize.', 'msg.normalized': 'Normalized ({db} dB).',
+    'msg.gated': 'Noise in the gaps was silenced. If word endings got cut – undo and lower the threshold in Settings.',
+    'msg.onlySilence': 'The track contains only silence.', 'msg.noEdgeSilence': 'There is no silence at the edges to cut.',
+    'msg.silenceTrimmed': 'Silence at the edges was cut.',
+    'msg.copied': 'Part copied. Place the playhead and click “Paste”.', 'msg.cut': 'Part cut to the clipboard.',
+    'msg.clipboardEmpty': 'The clipboard is empty – copy a part first.', 'msg.pasteTarget': 'Select the track you want to paste into.',
+    'msg.pasted': 'Pasted.',
+    'msg.loading': 'Loading: {name}…', 'msg.imported': 'Added: {name} ({duration})',
+    'msg.importFailed': 'Could not load “{name}”. The browser does not support this format.',
+    'msg.nothingToExport': 'Nothing to export – record or import some audio first.',
+    'msg.exportPickTrack': 'Select a track with a recording (click it) to export only that track.',
+    'msg.exportNoSelection': 'Nothing is selected – choose the “Everything” range or select a part.',
+    'msg.exportEmpty': 'The export range is empty.',
+    'msg.exported': 'Saved {file} ({size} MB) – check your Downloads folder.', 'msg.exportFailed': 'Export failed: {error}',
+    'msg.encodingError': 'Encoding error', 'msg.lameBroken': 'the MP3 encoder did not load correctly',
+    'msg.lameDownload': 'could not download the MP3 encoder – check your internet connection or choose WAV or M4A',
+    'msg.projectEmpty': 'The project is empty.',
+    'msg.projectSaved': 'Project saved ({size} MB). Open it again with the “Open” button.',
+    'msg.notProject': 'this is not a RockVoc project file', 'msg.corrupted': 'the file is damaged', 'msg.noTrackList': 'the track list is missing',
+    'msg.projectOpened': 'Project opened: {name}', 'msg.projectOpenFailed': 'Could not open the project: {error}',
+    'msg.confirmNew': 'Start a new project? Unsaved changes will be lost (you can still bring them back with Undo).',
+    'msg.loopOn': 'Loop on – select the part you want to repeat.',
+    'msg.monitorOn': 'Monitoring on – use headphones, or you will get a squeal (feedback)!',
+    'tour.start': 'Show tutorial', 'tour.step': 'Step {n} of {total}',
+    'tour.next': 'Next', 'tour.back': 'Back', 'tour.skip': 'Skip', 'tour.done': 'Let\'s go!',
+    'tour.welcome.title': 'Welcome to RockVoc! 🎸',
+    'tour.welcome.text': 'This is a vocal recording studio in your browser. In a few steps I\'ll show you where everything is. You can skip the tutorial at any time and come back to it from the Help window.',
+    'tour.import.title': 'Backing track',
+    'tour.import.text': 'Load a backing track here (MP3, WAV and more). It appears as a separate track. You can also simply drag the file onto the window.',
+    'tour.mic.title': 'Microphone',
+    'tour.mic.text': 'Click “Turn on” and sing a test line. The bar should stay green-yellow – red means clipping. “Gain” boosts a quiet microphone and “Monitor” lets you hear yourself in headphones.',
+    'tour.record.title': 'Recording',
+    'tour.record.text': 'The red button (or the R key) starts recording. First you\'ll hear a 4-3-2-1 count-in. Stop ends the take and Space plays it back.',
+    'tour.tracks.title': 'Tracks',
+    'tour.tracks.text': 'Every recording and backing track is a separate track with its own volume and pan. “Mute” and “Solo” help you listen to selected tracks, and “● Rec” shows where the next take will go.',
+    'tour.edit.title': 'Editing',
+    'tour.edit.text': 'Drag over the waveform to select a part. Then use these buttons: trim, delete, silence, fade in or out, normalize. Ctrl+Z undoes any mistake.',
+    'tour.fx.title': 'Effects',
+    'tour.fx.text': 'Pick a ready-made sound, e.g. “Natural vocal”, and fine-tune the sliders if you like. You hear effects instantly and the original recording stays untouched.',
+    'tour.export.title': 'Export',
+    'tour.export.text': 'Save the finished song here as MP3 or WAV. To continue working later, use “Save” – it stores the whole project with all tracks.',
+    'tour.finish.title': 'All set!',
+    'tour.finish.text': 'Here you can switch the language and color theme, open microphone settings and find help with keyboard shortcuts. Happy recording!',
+  },
+};
+
+let currentLang = SUPPORTED_LANGS.includes(document.documentElement.lang) ? document.documentElement.lang : 'pl';
+
+/** Zwraca tekst w bieżącym języku; {nazwa} w tekście zastępuje wartościami z params */
+function t(key, params) {
+  const table = I18N[currentLang] || I18N.pl;
+  let text = key in table ? table[key] : (key in I18N.pl ? I18N.pl[key] : key);
+  if (params) text = text.replace(/\{(\w+)\}/g, (match, name) => (name in params ? String(params[name]) : match));
+  return text;
+}
+
+function applyStaticTranslations() {
+  document.querySelectorAll('[data-i18n]').forEach((element) => { element.textContent = t(element.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach((element) => { element.innerHTML = t(element.dataset.i18nHtml); });
+  document.querySelectorAll('[data-i18n-title]').forEach((element) => { element.title = t(element.dataset.i18nTitle); });
+}
 
 /* ================================================================
    POMOCNICZE
@@ -1377,7 +1892,7 @@ function projectDuration() {
 }
 
 function addTrack(name) {
-  const track = createTrack(name || `Ścieżka ${nextTrackId}`);
+  const track = createTrack(name || `${t('name.track')} ${nextTrackId}`);
   state.tracks.push(track);
   state.selectedTrackId = track.id;
   return track;
@@ -1390,7 +1905,7 @@ function selectTrack(id) {
   drawWaves();
 }
 function deleteTrack(id) {
-  if (state.isRecording) { toast('Najpierw zatrzymaj nagrywanie.', 'warn'); return; }
+  if (state.isRecording) { toast(t('msg.stopRecordingFirst'), 'warn'); return; }
   haltPlayback();
   pushUndo();
   state.tracks = state.tracks.filter((track) => track.id !== id);
@@ -1425,14 +1940,14 @@ function undo() {
   haltPlayback();
   redoStack.push(takeSnapshot());
   restoreSnapshot(undoStack.pop());
-  toast('Cofnięto');
+  toast(t('msg.undone'));
 }
 function redo() {
   if (state.isRecording || !redoStack.length) return;
   haltPlayback();
   undoStack.push(takeSnapshot());
   restoreSnapshot(redoStack.pop());
-  toast('Ponowiono');
+  toast(t('msg.redone'));
 }
 function updateUndoButtons() {
   $('#btnUndo').disabled = !undoStack.length;
@@ -1609,7 +2124,7 @@ registerProcessor('vocal-recorder', VocalRecorderProcessor);
 async function ensureMic() {
   if (audio.micStream) return;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    throw new Error('Przeglądarka nie udostępnia mikrofonu. Otwórz plik w Chrome/Edge/Firefox (lokalnie lub przez https).');
+    throw new Error(t('msg.noMicApi'));
   }
   const ctx = ensureAudio();
   const constraints = {
@@ -1634,7 +2149,7 @@ async function ensureMic() {
   audio.micGain.connect(audio.monitorGain);
   audio.monitorGain.connect(ctx.destination);
   if (audio.recorder) audio.micGain.connect(audio.recorder.node);
-  $('#btnMicLabel').textContent = 'Włączony';
+  $('#btnMicLabel').textContent = t('mic.active');
   $('#btnMic').classList.add('active');
   refreshDeviceList();
   updateLatencyInfo();
@@ -1647,22 +2162,22 @@ function releaseMic() {
   audio.micGain.disconnect();
   audio.monitorGain.disconnect();
   audio.micStream = audio.micSource = audio.micGain = audio.micAnalyser = audio.monitorGain = null;
-  $('#btnMicLabel').textContent = 'Włącz';
+  $('#btnMicLabel').textContent = t('mic.on');
   $('#btnMic').classList.remove('active');
 }
 
 async function toggleMic() {
   if (state.isRecording) return;
   if (audio.micStream) { releaseMic(); return; }
-  try { await ensureMic(); toast('Mikrofon włączony – zaśpiewaj próbnie i obserwuj pasek poziomu.'); }
+  try { await ensureMic(); toast(t('msg.micOn')); }
   catch (error) { toast(micErrorMessage(error), 'error'); }
 }
 
 function micErrorMessage(error) {
-  if (error && error.name === 'NotAllowedError') return 'Brak zgody na mikrofon. Kliknij ikonę kłódki/mikrofonu na pasku adresu i zezwól na dostęp.';
-  if (error && error.name === 'NotFoundError') return 'Nie znaleziono mikrofonu. Podłącz mikrofon i spróbuj ponownie.';
-  if (error && error.name === 'OverconstrainedError') return 'Wybrany mikrofon jest niedostępny – wybierz inny w Ustawieniach.';
-  return 'Nie udało się włączyć mikrofonu: ' + (error && error.message ? error.message : error);
+  if (error && error.name === 'NotAllowedError') return t('msg.micDenied');
+  if (error && error.name === 'NotFoundError') return t('msg.micNotFound');
+  if (error && error.name === 'OverconstrainedError') return t('msg.micUnavailable');
+  return t('msg.micFailed', { error: error && error.message ? error.message : error });
 }
 
 async function refreshDeviceList() {
@@ -1670,9 +2185,9 @@ async function refreshDeviceList() {
   const devices = await navigator.mediaDevices.enumerateDevices();
   const select = $('#setDevice');
   const inputs = devices.filter((device) => device.kind === 'audioinput');
-  select.innerHTML = '<option value="">Domyślny</option>' + inputs
+  select.innerHTML = `<option value="">${escapeHtml(t('set.defaultDevice'))}</option>` + inputs
     .filter((device) => device.deviceId && device.deviceId !== 'default')
-    .map((device, index) => `<option value="${escapeHtml(device.deviceId)}">${escapeHtml(device.label || 'Mikrofon ' + (index + 1))}</option>`)
+    .map((device, index) => `<option value="${escapeHtml(device.deviceId)}">${escapeHtml(device.label || t('set.deviceN', { n: index + 1 }))}</option>`)
     .join('');
   select.value = settings.deviceId;
 }
@@ -1763,7 +2278,7 @@ function latencySeconds() {
 }
 function updateLatencyInfo() {
   const autoMs = Math.round(autoLatencySeconds() * 1000);
-  $('#latencyInfo').textContent = `Wykryte automatycznie: ok. ${autoMs} ms. Jeśli nagrany wokal jest „spóźniony” względem podkładu, ustaw ręcznie większą wartość.`;
+  $('#latencyInfo').textContent = t('set.latencyInfo', { ms: autoMs });
 }
 
 function pickRecordTarget() {
@@ -1772,7 +2287,7 @@ function pickRecordTarget() {
   const selected = selectedTrack();
   if (selected && !selected.buffer) return selected;
   const vocalCount = state.tracks.length + 1;
-  return addTrack(`Wokal ${vocalCount}`);
+  return addTrack(`${t('name.vocal')} ${vocalCount}`);
 }
 
 async function startRecording() {
@@ -1856,7 +2371,7 @@ async function stopRecording() {
   const track = getTrack(finished.trackId);
   if (!track || usable.length < sampleRate * 0.1) {
     restoreSnapshot(finished.snapshot);
-    toast('Nagranie było zbyt krótkie – nic nie zapisano.', 'warn');
+    toast(t('msg.recTooShort'), 'warn');
     updateTransportUI();
     return;
   }
@@ -1867,9 +2382,9 @@ async function stopRecording() {
   updateTransportUI();
   renderAll();
   const peak = peakInRange(recorded, 0, recorded.length);
-  if (peak >= 0.99) toast('Nagranie jest przesterowane (za głośno). Rozważ ponowne nagranie z mniejszą czułością.', 'warn');
-  else if (peak < 0.05) toast('Nagranie jest bardzo ciche. Użyj „Normalizuj” albo zwiększ czułość mikrofonu.', 'warn');
-  else toast('Nagrano! Odsłuchaj klawiszem Spacja.');
+  if (peak >= 0.99) toast(t('msg.recClipped'), 'warn');
+  else if (peak < 0.05) toast(t('msg.recQuiet'), 'warn');
+  else toast(t('msg.recDone'));
 }
 
 /** Wstawia nagranie na ścieżkę; istniejący materiał w tym miejscu zostaje zastąpiony (z krótkim przenikaniem) */
@@ -1910,10 +2425,10 @@ function getEditTarget() {
   return selectedTrack();
 }
 function guardEdit() {
-  if (state.isRecording) { toast('Najpierw zatrzymaj nagrywanie.', 'warn'); return null; }
+  if (state.isRecording) { toast(t('msg.stopRecordingFirst'), 'warn'); return null; }
   const track = getEditTarget();
-  if (!track) { toast('Wybierz ścieżkę (kliknij ją).', 'warn'); return null; }
-  if (!track.buffer) { toast('Ta ścieżka jest pusta.', 'warn'); return null; }
+  if (!track) { toast(t('msg.selectTrack'), 'warn'); return null; }
+  if (!track.buffer) { toast(t('msg.trackEmpty'), 'warn'); return null; }
   haltPlayback();
   return track;
 }
@@ -1928,7 +2443,7 @@ function selectionSamples(track) {
 }
 function requireSelection(track) {
   const range = selectionSamples(track);
-  if (!range) toast('Najpierw zaznacz fragment: przeciągnij myszą po fali dźwiękowej.', 'warn');
+  if (!range) toast(t('msg.selectFirst'), 'warn');
   return range;
 }
 function rangeOrWhole(track) {
@@ -1947,7 +2462,7 @@ function cmdTrim() {
   track.offset += range.start / sampleRate;
   setTrackBuffer(track, sliceBuffer(track.buffer, range.start, range.end));
   state.selection = null;
-  finishEdit('Zostawiono tylko zaznaczony fragment.');
+  finishEdit(t('msg.trimmed'));
 }
 function cmdDelete() {
   const track = guardEdit(); if (!track) return;
@@ -1958,14 +2473,14 @@ function cmdDelete() {
   setTrackBuffer(track, concatParts([sliceBuffer(buffer, 0, range.start), sliceBuffer(buffer, range.end, buffer.length)], buffer.sampleRate));
   state.selection = null;
   state.playhead = startSeconds;
-  finishEdit('Usunięto fragment.');
+  finishEdit(t('msg.deleted'));
 }
 function cmdSilence() {
   const track = guardEdit(); if (!track) return;
   const range = requireSelection(track); if (!range) return;
   pushUndo();
   setTrackBuffer(track, applyGainShape(track.buffer, range.start, range.end, () => 0));
-  finishEdit('Fragment wyciszony.');
+  finishEdit(t('msg.silenced'));
 }
 function fadeRange(track, atEnd) {
   const selected = selectionSamples(track);
@@ -1979,42 +2494,42 @@ function cmdFadeIn() {
   const range = fadeRange(track, false);
   pushUndo();
   setTrackBuffer(track, applyGainShape(track.buffer, range.start, range.end, (k) => k * k));
-  finishEdit('Dodano powolne podgłośnienie.');
+  finishEdit(t('msg.fadeIn'));
 }
 function cmdFadeOut() {
   const track = guardEdit(); if (!track) return;
   const range = fadeRange(track, true);
   pushUndo();
   setTrackBuffer(track, applyGainShape(track.buffer, range.start, range.end, (k) => (1 - k) * (1 - k)));
-  finishEdit('Dodano powolne wyciszenie.');
+  finishEdit(t('msg.fadeOut'));
 }
 function cmdGain(db) {
   const track = guardEdit(); if (!track) return;
   const range = rangeOrWhole(track);
   const gain = dbToGain(db);
   if (db > 0 && peakInRange(track.buffer, range.start, range.end) * gain > 1) {
-    toast('Uwaga: po podgłośnieniu część dźwięku może przesterować. Lepiej użyć „Normalizuj”.', 'warn');
+    toast(t('msg.gainClipWarn'), 'warn');
   }
   pushUndo();
   setTrackBuffer(track, applyGainShape(track.buffer, range.start, range.end, () => gain));
-  finishEdit(db > 0 ? 'Głośniej o 3 dB.' : 'Ciszej o 3 dB.');
+  finishEdit(t(db > 0 ? 'msg.louder' : 'msg.quieter'));
 }
 function cmdNormalize() {
   const track = guardEdit(); if (!track) return;
   const range = rangeOrWhole(track);
   const peak = peakInRange(track.buffer, range.start, range.end);
-  if (peak < 1e-5) { toast('Ten fragment to cisza – nie ma czego normalizować.', 'warn'); return; }
+  if (peak < 1e-5) { toast(t('msg.normalizeSilence'), 'warn'); return; }
   const gain = dbToGain(-1) / peak;
   pushUndo();
   setTrackBuffer(track, applyGainShape(track.buffer, range.start, range.end, () => gain));
-  finishEdit(`Znormalizowano (${gain >= 1 ? '+' : ''}${(20 * Math.log10(gain)).toFixed(1)} dB).`);
+  finishEdit(t('msg.normalized', { db: `${gain >= 1 ? '+' : ''}${(20 * Math.log10(gain)).toFixed(1)}` }));
 }
 function cmdGate() {
   const track = guardEdit(); if (!track) return;
   const range = rangeOrWhole(track);
   pushUndo();
   setTrackBuffer(track, applyNoiseGate(track.buffer, range.start, range.end, settings.gateThresholdDb));
-  finishEdit('Szum w przerwach został wyciszony. Jeśli ucięło końcówki słów – cofnij i obniż próg w Ustawieniach.');
+  finishEdit(t('msg.gated'));
 }
 function cmdTrimSilence() {
   const track = guardEdit(); if (!track) return;
@@ -2028,32 +2543,32 @@ function cmdTrimSilence() {
   for (let i = buffer.length - 1; i >= 0 && last < 0; i--) {
     for (let c = 0; c < buffer.numberOfChannels; c++) if (Math.abs(buffer.getChannelData(c)[i]) > threshold) { last = i; break; }
   }
-  if (first < 0) { toast('Ścieżka zawiera tylko ciszę.', 'warn'); return; }
+  if (first < 0) { toast(t('msg.onlySilence'), 'warn'); return; }
   const padding = Math.round(buffer.sampleRate * 0.05);
   const start = Math.max(0, first - padding);
   const end = Math.min(buffer.length, last + padding);
-  if (start === 0 && end === buffer.length) { toast('Na brzegach nie ma ciszy do obcięcia.'); return; }
+  if (start === 0 && end === buffer.length) { toast(t('msg.noEdgeSilence')); return; }
   pushUndo();
   track.offset += start / buffer.sampleRate;
   setTrackBuffer(track, sliceBuffer(buffer, start, end));
   state.selection = null;
-  finishEdit('Obcięto ciszę na brzegach.');
+  finishEdit(t('msg.silenceTrimmed'));
 }
 function cmdCopy(silent) {
   const track = guardEdit(); if (!track) return false;
   const range = requireSelection(track); if (!range) return false;
   clipboard = sliceBuffer(track.buffer, range.start, range.end);
-  if (!silent) toast('Skopiowano fragment. Ustaw znacznik i kliknij „Wklej”.');
+  if (!silent) toast(t('msg.copied'));
   return true;
 }
 function cmdCut() {
-  if (cmdCopy(true)) { cmdDelete(); toast('Wycięto fragment do schowka.'); }
+  if (cmdCopy(true)) { cmdDelete(); toast(t('msg.cut')); }
 }
 function cmdPaste() {
-  if (state.isRecording) { toast('Najpierw zatrzymaj nagrywanie.', 'warn'); return; }
-  if (!clipboard) { toast('Schowek jest pusty – najpierw skopiuj fragment.', 'warn'); return; }
+  if (state.isRecording) { toast(t('msg.stopRecordingFirst'), 'warn'); return; }
+  if (!clipboard) { toast(t('msg.clipboardEmpty'), 'warn'); return; }
   const track = selectedTrack();
-  if (!track) { toast('Wybierz ścieżkę, na którą chcesz wkleić.', 'warn'); return; }
+  if (!track) { toast(t('msg.pasteTarget'), 'warn'); return; }
   haltPlayback();
   pushUndo();
   const position = state.playhead;
@@ -2073,7 +2588,7 @@ function cmdPaste() {
       setTrackBuffer(track, concatParts([sliceBuffer(buffer, 0, relative), clipboard, sliceBuffer(buffer, relative, buffer.length)], sampleRate));
     }
   }
-  finishEdit('Wklejono.');
+  finishEdit(t('msg.pasted'));
 }
 
 /* ================================================================
@@ -2084,7 +2599,7 @@ async function importFiles(fileList) {
   for (const file of fileList) {
     if (file.name.toLowerCase().endsWith('.wokal')) { await loadProject(file); continue; }
     try {
-      toast(`Wczytywanie: ${file.name}…`);
+      toast(t('msg.loading', { name: file.name }));
       const data = await file.arrayBuffer();
       const buffer = await ctx.decodeAudioData(data);
       haltPlayback();
@@ -2097,17 +2612,17 @@ async function importFiles(fileList) {
       state.selectedTrackId = track.id;
       renderAll();
       zoomToFit();
-      toast(`Dodano: ${file.name} (${formatTime(buffer.duration)})`);
+      toast(t('msg.imported', { name: file.name, duration: formatTime(buffer.duration) }));
     } catch (error) {
-      toast(`Nie udało się wczytać „${file.name}”. Ten format nie jest obsługiwany przez przeglądarkę.`, 'error');
+      toast(t('msg.importFailed', { name: file.name }), 'error');
     }
   }
 }
 
 const COMPRESSED_FORMATS = [
-  { id: 'm4a', mime: 'audio/mp4;codecs=mp4a.40.2', ext: 'm4a', label: 'M4A / AAC – mały plik, działa na telefonach' },
-  { id: 'webm', mime: 'audio/webm;codecs=opus', ext: 'webm', label: 'WebM (Opus) – mały plik' },
-  { id: 'ogg', mime: 'audio/ogg;codecs=opus', ext: 'ogg', label: 'OGG (Opus) – mały plik' },
+  { id: 'm4a', mime: 'audio/mp4;codecs=mp4a.40.2', ext: 'm4a' },
+  { id: 'webm', mime: 'audio/webm;codecs=opus', ext: 'webm' },
+  { id: 'ogg', mime: 'audio/ogg;codecs=opus', ext: 'ogg' },
 ];
 const LAME_URL = 'https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js';
 const LAME_INTEGRITY = 'sha384-xuasJXVcyv3hZq0eYpelEkBC8l4yufatZXDsKuyCU2rqfhDCb+ftuE/mSfZAteiK';
@@ -2116,10 +2631,10 @@ let lameLoading = null;
 
 function availableFormats() {
   const formats = [
-    { id: 'mp3', ext: 'mp3', isMp3: true, label: 'MP3 – najpopularniejszy, działa wszędzie' },
-    { id: 'wav16', ext: 'wav', bits: 16, label: 'WAV 16-bit – jakość CD, najbardziej uniwersalny' },
-    { id: 'wav24', ext: 'wav', bits: 24, label: 'WAV 24-bit – studyjna jakość' },
-    { id: 'wav32', ext: 'wav', bits: 32, label: 'WAV 32-bit float – do dalszej obróbki' },
+    { id: 'mp3', ext: 'mp3', isMp3: true },
+    { id: 'wav16', ext: 'wav', bits: 16 },
+    { id: 'wav24', ext: 'wav', bits: 24 },
+    { id: 'wav32', ext: 'wav', bits: 32 },
   ];
   if (window.MediaRecorder) {
     for (const format of COMPRESSED_FORMATS) {
@@ -2130,24 +2645,27 @@ function availableFormats() {
 }
 
 function openExportModal() {
-  if (!state.tracks.some((track) => track.buffer)) { toast('Nie ma czego eksportować – najpierw nagraj lub zaimportuj dźwięk.', 'warn'); return; }
-  const select = $('#expFormat');
-  const previous = select.value;
-  select.innerHTML = availableFormats().map((format) => `<option value="${format.id}">${escapeHtml(format.label)}</option>`).join('');
-  if (previous && [...select.options].some((option) => option.value === previous)) select.value = previous;
+  if (!state.tracks.some((track) => track.buffer)) { toast(t('msg.nothingToExport'), 'warn'); return; }
+  fillFormatSelect();
   $('#expRange').value = state.selection ? $('#expRange').value : 'all';
   updateExportHint();
   $('#expProgress').className = 'progress';
   $('#expGo').disabled = false;
   openModal('exportModal');
 }
+function fillFormatSelect() {
+  const select = $('#expFormat');
+  const previous = select.value;
+  select.innerHTML = availableFormats().map((format) => `<option value="${format.id}">${escapeHtml(t(`fmt.${format.id}`))}</option>`).join('');
+  if (previous && [...select.options].some((option) => option.value === previous)) select.value = previous;
+}
 function updateExportHint() {
   const format = availableFormats().find((item) => item.id === $('#expFormat').value);
   const compressed = format && (format.mime || format.isMp3);
   $('#bitrateField').style.display = compressed ? '' : 'none';
-  let hint = 'WAV to plik bez strat jakości – można go otworzyć w każdym programie.';
-  if (format && format.isMp3) hint = 'MP3 otworzysz na każdym telefonie, komputerze i w serwisach. Przy pierwszym eksporcie MP3 pobierany jest koder (potrzebny internet).';
-  else if (format && format.mime) hint = 'Pliki skompresowane są kodowane w czasie rzeczywistym – eksport potrwa tyle, ile trwa nagranie.';
+  let hint = t('exp.hintWav');
+  if (format && format.isMp3) hint = t('exp.hintMp3');
+  else if (format && format.mime) hint = t('exp.hintCompressed');
   $('#expHint').textContent = hint;
 }
 
@@ -2239,7 +2757,7 @@ function encodeCompressed(buffer, mimeType, bitrate, onProgress) {
     const chunks = [];
     let progressTimer = null;
     recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
-    recorder.onerror = (event) => { clearInterval(progressTimer); encodeCtx.close(); reject(event.error || new Error('Błąd kodowania')); };
+    recorder.onerror = (event) => { clearInterval(progressTimer); encodeCtx.close(); reject(event.error || new Error(t('msg.encodingError'))); };
     recorder.onstop = () => {
       clearInterval(progressTimer);
       encodeCtx.close();
@@ -2263,11 +2781,11 @@ function loadLame() {
       script.src = LAME_URL;
       script.integrity = LAME_INTEGRITY;
       script.crossOrigin = 'anonymous';
-      script.onload = () => (window.lamejs ? resolve(window.lamejs) : reject(new Error('koder MP3 nie załadował się poprawnie')));
+      script.onload = () => (window.lamejs ? resolve(window.lamejs) : reject(new Error(t('msg.lameBroken'))));
       script.onerror = () => {
         script.remove();
         lameLoading = null;
-        reject(new Error('nie udało się pobrać kodera MP3 – sprawdź połączenie z internetem albo wybierz WAV lub M4A'));
+        reject(new Error(t('msg.lameDownload')));
       };
       document.head.appendChild(script);
     });
@@ -2319,13 +2837,13 @@ async function runExport() {
   let tracks = state.tracks;
   if (what !== 'mix') {
     const track = selectedTrack();
-    if (!track || !track.buffer) { toast('Wybierz ścieżkę z nagraniem (kliknij ją), aby wyeksportować tylko ją.', 'warn'); return; }
+    if (!track || !track.buffer) { toast(t('msg.exportPickTrack'), 'warn'); return; }
     tracks = [track];
   }
   let start = 0;
   let end;
   if (rangeMode === 'selection') {
-    if (!state.selection) { toast('Nie ma zaznaczenia – wybierz zakres „Całość” albo zaznacz fragment.', 'warn'); return; }
+    if (!state.selection) { toast(t('msg.exportNoSelection'), 'warn'); return; }
     start = state.selection.start;
     end = state.selection.end;
   } else {
@@ -2335,7 +2853,7 @@ async function runExport() {
     const hasTail = what !== 'trackRaw' && tracks.some((track) => track.buffer && (track.fx.reverb > 0 || track.fx.echo > 0));
     if (hasTail) end += 2.5;
   }
-  if (!(end > start)) { toast('Zakres eksportu jest pusty.', 'warn'); return; }
+  if (!(end > start)) { toast(t('msg.exportEmpty'), 'warn'); return; }
 
   haltPlayback();
   const progress = $('#expProgress');
@@ -2358,9 +2876,9 @@ async function runExport() {
     }
     downloadBlob(blob, `${name}.${format.ext}`);
     closeModal('exportModal');
-    toast(`Zapisano plik ${name}.${format.ext} (${(blob.size / 1048576).toFixed(1)} MB) – sprawdź folder Pobrane.`);
+    toast(t('msg.exported', { file: `${name}.${format.ext}`, size: (blob.size / 1048576).toFixed(1) }));
   } catch (error) {
-    toast('Eksport nie powiódł się: ' + (error && error.message ? error.message : error), 'error');
+    toast(t('msg.exportFailed', { error: error && error.message ? error.message : error }), 'error');
   } finally {
     progress.className = 'progress';
     $('#expGo').disabled = false;
@@ -2371,7 +2889,7 @@ async function runExport() {
    PROJEKT – ZAPIS I ODCZYT (.wokal)
    ================================================================ */
 function saveProject() {
-  if (!state.tracks.length) { toast('Projekt jest pusty.', 'warn'); return; }
+  if (!state.tracks.length) { toast(t('msg.projectEmpty'), 'warn'); return; }
   const meta = { app: 'StudioWokalne', version: 1, masterVolume: state.masterVolume, limiterOn: state.limiterOn, bpm: state.metronome.bpm, tracks: [] };
   const dataParts = [];
   let dataOffset = 0;
@@ -2398,7 +2916,7 @@ function saveProject() {
   view.setUint32(8, json.length, true);
   const blob = new Blob([header, json, new Uint8Array(padding), ...dataParts], { type: 'application/octet-stream' });
   downloadBlob(blob, 'projekt.wokal');
-  toast(`Projekt zapisany (${(blob.size / 1048576).toFixed(1)} MB). Otworzysz go przyciskiem „Otwórz projekt”.`);
+  toast(t('msg.projectSaved', { size: (blob.size / 1048576).toFixed(1) }));
 }
 
 function sanitizeFx(rawFx) {
@@ -2417,15 +2935,15 @@ async function loadProject(file) {
     const arrayBuffer = await file.arrayBuffer();
     const view = new DataView(arrayBuffer);
     const magic = String.fromCharCode(...new Uint8Array(arrayBuffer, 0, 8));
-    if (magic !== PROJECT_MAGIC) throw new Error('to nie jest plik projektu RockVoc');
+    if (magic !== PROJECT_MAGIC) throw new Error(t('msg.notProject'));
     const jsonLength = view.getUint32(8, true);
-    if (12 + jsonLength > arrayBuffer.byteLength) throw new Error('plik jest uszkodzony');
+    if (12 + jsonLength > arrayBuffer.byteLength) throw new Error(t('msg.corrupted'));
     const meta = JSON.parse(new TextDecoder().decode(new Uint8Array(arrayBuffer, 12, jsonLength)));
-    if (!meta || !Array.isArray(meta.tracks)) throw new Error('brak listy ścieżek');
+    if (!meta || !Array.isArray(meta.tracks)) throw new Error(t('msg.noTrackList'));
     const dataStart = 12 + jsonLength + ((4 - (jsonLength % 4)) % 4);
     const tracks = [];
     for (const entry of meta.tracks) {
-      const track = createTrack(String(entry.name || 'Ścieżka').slice(0, 60));
+      const track = createTrack(String(entry.name || t('name.track')).slice(0, 60));
       track.offset = Math.max(0, Number(entry.offset) || 0);
       track.volume = clamp(Number(entry.volume) || 0, 0, 1.5);
       track.pan = clamp(Number(entry.pan) || 0, -1, 1);
@@ -2439,7 +2957,7 @@ async function loadProject(file) {
       if (channels > 0 && length > 0) {
         const start = dataStart + (Number(entry.dataOffset) | 0);
         if (channels > 8 || sampleRate < 8000 || sampleRate > 192000 || start + channels * length * 4 > arrayBuffer.byteLength) {
-          throw new Error('plik jest uszkodzony');
+          throw new Error(t('msg.corrupted'));
         }
         let buffer = makeBuffer(channels, length, sampleRate);
         for (let c = 0; c < channels; c++) buffer.copyToChannel(new Float32Array(arrayBuffer, start + c * length * 4, length), c);
@@ -2462,21 +2980,21 @@ async function loadProject(file) {
     configureLimiter(audio.limiter, state.limiterOn);
     renderAll();
     zoomToFit();
-    toast(`Otwarto projekt: ${file.name}`);
+    toast(t('msg.projectOpened', { name: file.name }));
   } catch (error) {
-    toast('Nie udało się otworzyć projektu: ' + (error && error.message ? error.message : error), 'error');
+    toast(t('msg.projectOpenFailed', { error: error && error.message ? error.message : error }), 'error');
   }
 }
 
 function newProject() {
   if (state.isRecording) return;
-  if (state.tracks.some((track) => track.buffer) && !confirm('Zacząć nowy projekt? Niezapisane zmiany przepadną (możesz je jeszcze cofnąć przyciskiem Cofnij).')) return;
+  if (state.tracks.some((track) => track.buffer) && !confirm(t('msg.confirmNew'))) return;
   haltPlayback();
   pushUndo();
   state.tracks = [];
   state.selection = null;
   state.playhead = 0;
-  addTrack('Wokal 1');
+  addTrack(`${t('name.vocal')} 1`);
   renderAll();
 }
 
@@ -2544,13 +3062,18 @@ function mixColors(hex, targetHex, amount) {
 }
 
 /* ---------- Motywy kolorystyczne ---------- */
+// Nazwy motywów są w słowniku pod kluczem theme.<id>
 const THEMES = [
-  { id: 'noc', name: 'Noc', bg: '#0d1017', grad: 'linear-gradient(90deg,#8b6cff,#2dd4ee)' },
-  { id: 'jasny', name: 'Jasny', bg: '#f4f6fa', grad: 'linear-gradient(90deg,#7c5cff,#06b6d4)' },
-  { id: 'rock', name: 'Rock', bg: '#120d0d', grad: 'linear-gradient(90deg,#e11d48,#ffb02e)' },
-  { id: 'ocean', name: 'Ocean', bg: '#0a1622', grad: 'linear-gradient(90deg,#2f6bff,#2ee6c5)' },
-  { id: 'szmaragd', name: 'Szmaragd', bg: '#0b1712', grad: 'linear-gradient(90deg,#0ea371,#a3e635)' },
-  { id: 'zachod', name: 'Zachód słońca', bg: '#180e1b', grad: 'linear-gradient(90deg,#a855f7,#ffb347)' },
+  { id: 'noc', group: 'dark', bg: '#0d1017', grad: 'linear-gradient(90deg,#8b6cff,#2dd4ee)' },
+  { id: 'rock', group: 'dark', bg: '#120d0d', grad: 'linear-gradient(90deg,#e11d48,#ffb02e)' },
+  { id: 'ocean', group: 'dark', bg: '#0a1622', grad: 'linear-gradient(90deg,#2f6bff,#2ee6c5)' },
+  { id: 'szmaragd', group: 'dark', bg: '#0b1712', grad: 'linear-gradient(90deg,#0ea371,#a3e635)' },
+  { id: 'zachod', group: 'dark', bg: '#180e1b', grad: 'linear-gradient(90deg,#a855f7,#ffb347)' },
+  { id: 'jasny', group: 'light', bg: '#f4f6fa', grad: 'linear-gradient(90deg,#7c5cff,#06b6d4)' },
+  { id: 'piasek', group: 'light', bg: '#f8f2e9', grad: 'linear-gradient(90deg,#e5484d,#e0a33a)' },
+  { id: 'niebo', group: 'light', bg: '#f0f7fd', grad: 'linear-gradient(90deg,#2563eb,#06b6d4)' },
+  { id: 'lawenda', group: 'light', bg: '#f6f1fc', grad: 'linear-gradient(90deg,#7c3aed,#ec4899)' },
+  { id: 'mieta', group: 'light', bg: '#eff8f3', grad: 'linear-gradient(90deg,#059669,#22d3ee)' },
 ];
 const THEME_STORAGE_KEY = 'rockvoc-theme';
 const canvasTheme = {};
@@ -2596,12 +3119,16 @@ function applyTheme(id) {
 }
 function renderThemeMenu() {
   const active = currentTheme();
-  $('#themeMenu').innerHTML = '<div class="theme-menu-title">Motyw kolorystyczny</div>' + THEMES.map((theme) => `
+  const itemHtml = (theme) => `
     <button class="theme-item ${theme.id === active ? 'active' : ''}" data-theme-id="${theme.id}" role="menuitemradio" aria-checked="${theme.id === active}">
       <span class="swatch" style="background:${theme.bg};--sw-grad:${theme.grad}"></span>
-      <span class="theme-name">${escapeHtml(theme.name)}</span>
+      <span class="theme-name">${escapeHtml(t(`theme.${theme.id}`))}</span>
       <svg class="ic theme-check"><use href="#i-check"/></svg>
-    </button>`).join('');
+    </button>`;
+  const groupHtml = (group, titleKey) => `<div class="theme-group-title">${escapeHtml(t(titleKey))}</div>`
+    + THEMES.filter((theme) => theme.group === group).map(itemHtml).join('');
+  $('#themeMenu').innerHTML = `<div class="theme-menu-title">${escapeHtml(t('theme.menuTitle'))}</div>`
+    + groupHtml('dark', 'theme.groupDark') + groupHtml('light', 'theme.groupLight');
 }
 function setThemeMenuOpen(open) {
   $('#themeMenu').classList.toggle('open', open);
@@ -2714,7 +3241,7 @@ function drawClip(g, track, rowY) {
   g.fillRect(left, top, right - left, bandHeight);
   g.font = '600 11px "Segoe UI", sans-serif';
   g.fillStyle = dimmed && !canvasTheme.isLight ? '#a7adbb' : '#ffffff';
-  g.fillText(track.name + (dimmed ? ' (wyciszona)' : ''), Math.max(x0, 0) + 9, top + 13);
+  g.fillText(track.name + (dimmed ? t('canvas.muted') : ''), Math.max(x0, 0) + 9, top + 13);
   g.restore();
 
   // fala dźwiękowa
@@ -2834,7 +3361,7 @@ function drawLiveRecording(g) {
   g.stroke();
   g.font = '700 10.5px "Segoe UI", sans-serif';
   g.fillStyle = '#ffd3db';
-  if (x1 - x0 > 90) g.fillText('● NAGRYWANIE', Math.max(x0, 0) + 9, y + 13);
+  if (x1 - x0 > 90) g.fillText(t('canvas.recording'), Math.max(x0, 0) + 9, y + 13);
   g.fillStyle = '#ff8099';
   const half = height / 2 - 12;
   for (const item of recording.peaks) {
@@ -2908,7 +3435,7 @@ function animationFrame() {
   drawMeter($('#masterMeter'), audio.masterAnalyser, meterState.master);
   if (inputPeak >= 0.99 && performance.now() - lastClipWarning > 4000) {
     lastClipWarning = performance.now();
-    setStatus('⚠ Przester mikrofonu! Zmniejsz „Czułość” albo odsuń się od mikrofonu.', true);
+    setStatus(t('status.clipping'), true);
   }
   if (overlayDirty) { drawOverlay(); overlayDirty = false; }
   requestAnimationFrame(animationFrame);
@@ -2968,32 +3495,32 @@ function renderTrackHeaders() {
   $('#trackHeaderList').innerHTML = state.tracks.map((track) => `
     <div class="track-header ${track.id === state.selectedTrackId ? 'selected' : ''}" data-id="${track.id}" style="--tc:${track.color}">
       <div class="th-top">
-        <input type="text" class="name" value="${escapeHtml(track.name)}" maxlength="60" title="Nazwa ścieżki – kliknij, aby zmienić">
-        <button class="del" title="Usuń ścieżkę">${icon('x')}</button>
+        <input type="text" class="name" value="${escapeHtml(track.name)}" maxlength="60" title="${escapeHtml(t('th.nameTitle'))}">
+        <button class="del" title="${escapeHtml(t('th.delete'))}">${icon('x')}</button>
       </div>
       <div class="th-btns">
-        <button class="arm ${track.armed ? 'active' : ''}" title="Nagrywaj na tę ścieżkę">${icon('record')}Nagr.</button>
-        <button class="mute ${track.mute ? 'active' : ''}" title="Wycisz tę ścieżkę">${icon('mute')}Wycisz</button>
-        <button class="solo ${track.solo ? 'active' : ''}" title="Słuchaj tylko tej ścieżki">${icon('headphones')}Solo</button>
-        <button class="fxbtn" title="Pokaż efekty tej ścieżki">${icon('sliders')}FX</button>
+        <button class="arm ${track.armed ? 'active' : ''}" title="${escapeHtml(t('th.armTitle'))}">${icon('record')}${escapeHtml(t('th.arm'))}</button>
+        <button class="mute ${track.mute ? 'active' : ''}" title="${escapeHtml(t('th.muteTitle'))}">${icon('mute')}${escapeHtml(t('th.mute'))}</button>
+        <button class="solo ${track.solo ? 'active' : ''}" title="${escapeHtml(t('th.soloTitle'))}">${icon('headphones')}${escapeHtml(t('th.solo'))}</button>
+        <button class="fxbtn" title="${escapeHtml(t('th.fxTitle'))}">${icon('sliders')}FX</button>
       </div>
       <div class="th-sliders">
-        <label>Głośność</label><input type="range" class="vol" min="0" max="1.5" step="0.01" value="${track.volume}" title="Dwuklik = 100%"><span class="volval">${Math.round(track.volume * 100)}%</span>
-        <label>Panorama</label><input type="range" class="pan" min="-1" max="1" step="0.01" value="${track.pan}" title="Dwuklik = środek"><span class="panval">${panLabel(track.pan)}</span>
+        <label>${escapeHtml(t('th.volume'))}</label><input type="range" class="vol" min="0" max="1.5" step="0.01" value="${track.volume}" title="${escapeHtml(t('th.volumeTitle'))}"><span class="volval">${Math.round(track.volume * 100)}%</span>
+        <label>${escapeHtml(t('th.pan'))}</label><input type="range" class="pan" min="-1" max="1" step="0.01" value="${track.pan}" title="${escapeHtml(t('th.panTitle'))}"><span class="panval">${panLabel(track.pan)}</span>
       </div>
     </div>`).join('');
   updateRangeFills($('#trackHeaderList'));
 }
 function panLabel(pan) {
-  if (Math.abs(pan) < 0.02) return 'Środek';
-  return (pan < 0 ? 'L ' : 'P ') + Math.round(Math.abs(pan) * 100);
+  if (Math.abs(pan) < 0.02) return t('pan.center');
+  return (pan < 0 ? t('pan.left') : t('pan.right')) + ' ' + Math.round(Math.abs(pan) * 100);
 }
 
-function fxSlider(key, label, min, max, step, unit, hint) {
+function fxSlider(key, labelKey, min, max, step, unit, hintKey) {
   return `<div class="fx-row">
-    <div class="fx-label">${label}<span data-val="${key}"></span></div>
+    <div class="fx-label">${escapeHtml(t(labelKey))}<span data-val="${key}"></span></div>
     <input type="range" data-fx="${key}" min="${min}" max="${max}" step="${step}" data-unit="${unit}">
-    ${hint ? `<div class="hint">${hint}</div>` : ''}
+    ${hintKey ? `<div class="hint">${escapeHtml(t(hintKey))}</div>` : ''}
   </div>`;
 }
 function formatFxValue(key, value) {
@@ -3010,44 +3537,46 @@ function renderFxPanel() {
     panel.style.removeProperty('--tc');
     panel.innerHTML = `
       <div class="fx-head"><div class="fx-icon">${icon('sliders')}</div>
-        <div><h3>Efekty</h3><div class="sub">Wybierz ścieżkę, aby ustawić efekty</div></div></div>`;
+        <div><h3>${escapeHtml(t('fx.title'))}</h3><div class="sub">${escapeHtml(t('fx.noTrack'))}</div></div></div>`;
     return;
   }
   panel.style.setProperty('--tc', track.color);
-  const presets = Object.entries(FX_PRESETS).map(([key, preset]) =>
-    `<button class="preset" data-preset="${key}" title="${escapeHtml(preset.label)}"><span class="emo">${PRESET_ICONS[key] || '🎵'}</span>${escapeHtml(preset.label)}</button>`).join('');
+  const presets = Object.keys(FX_PRESETS).map((key) => {
+    const label = escapeHtml(t(`preset.${key}`));
+    return `<button class="preset" data-preset="${key}" title="${label}"><span class="emo">${PRESET_ICONS[key] || '🎵'}</span>${label}</button>`;
+  }).join('');
   panel.innerHTML = `
     <div class="fx-head"><div class="fx-icon">${icon('sliders')}</div>
-      <div><h3>Efekty</h3><div class="sub" title="${escapeHtml(track.name)}">${escapeHtml(track.name)}</div></div></div>
-    <div class="hint">Efekty słychać od razu podczas odtwarzania. Nie zmieniają oryginalnego nagrania, a trafiają do eksportu.</div>
+      <div><h3>${escapeHtml(t('fx.title'))}</h3><div class="sub" title="${escapeHtml(track.name)}">${escapeHtml(track.name)}</div></div></div>
+    <div class="hint">${escapeHtml(t('fx.hint'))}</div>
     <div class="fx-card">
-      <h4>${icon('sparkles')}Gotowe brzmienia</h4>
+      <h4>${icon('sparkles')}${escapeHtml(t('fx.presets'))}</h4>
       <div class="preset-grid">${presets}</div>
-      <div class="preset-custom" id="presetCustom">✎ Własne ustawienia (zmienione ręcznie)</div>
+      <div class="preset-custom" id="presetCustom">${escapeHtml(t('fx.custom'))}</div>
     </div>
     <div class="fx-card">
-      <h4>${icon('filter')}Czystość</h4>
-      <div class="fx-row"><label class="chk"><input type="checkbox" data-fx="lowCutOn">Filtr dudnień</label>
-        <div class="hint">Usuwa buczenie, stuki i „dmuchanie” w mikrofon.</div></div>
-      ${fxSlider('lowCutFreq', 'Częstotliwość filtra', 40, 500, 5, 'Hz', '')}
+      <h4>${icon('filter')}${escapeHtml(t('fx.clarity'))}</h4>
+      <div class="fx-row"><label class="chk"><input type="checkbox" data-fx="lowCutOn">${escapeHtml(t('fx.lowCut'))}</label>
+        <div class="hint">${escapeHtml(t('fx.lowCutHint'))}</div></div>
+      ${fxSlider('lowCutFreq', 'fx.lowCutFreq', 40, 500, 5, 'Hz', '')}
     </div>
     <div class="fx-card">
-      <h4>${icon('eq')}Barwa</h4>
-      ${fxSlider('bass', 'Bas (dół)', -12, 12, 1, 'dB', 'Więcej = pełniej, mniej = mniej „dudni”.')}
-      ${fxSlider('mid', 'Środek (wyrazistość)', -12, 12, 1, 'dB', 'Więcej = głos bardziej „do przodu”.')}
-      ${fxSlider('treble', 'Góra (blask)', -12, 12, 1, 'dB', 'Więcej = jaśniej, mniej = cieplej.')}
+      <h4>${icon('eq')}${escapeHtml(t('fx.tone'))}</h4>
+      ${fxSlider('bass', 'fx.bass', -12, 12, 1, 'dB', 'fx.bassHint')}
+      ${fxSlider('mid', 'fx.mid', -12, 12, 1, 'dB', 'fx.midHint')}
+      ${fxSlider('treble', 'fx.treble', -12, 12, 1, 'dB', 'fx.trebleHint')}
     </div>
     <div class="fx-card">
-      <h4>${icon('gauge')}Dynamika</h4>
-      ${fxSlider('compression', 'Kompresja', 0, 100, 1, '%', 'Wyrównuje głośność, więc ciche słowa lepiej słychać.')}
+      <h4>${icon('gauge')}${escapeHtml(t('fx.dynamics'))}</h4>
+      ${fxSlider('compression', 'fx.compression', 0, 100, 1, '%', 'fx.compressionHint')}
     </div>
     <div class="fx-card">
-      <h4>${icon('hall')}Przestrzeń</h4>
-      ${fxSlider('reverb', 'Pogłos', 0, 100, 1, '%', 'Efekt pomieszczenia lub sali.')}
-      ${fxSlider('echo', 'Echo', 0, 100, 1, '%', 'Powtórzenia głosu.')}
-      ${fxSlider('echoTime', 'Odstęp echa', 60, 1000, 5, 'ms', '')}
+      <h4>${icon('hall')}${escapeHtml(t('fx.space'))}</h4>
+      ${fxSlider('reverb', 'fx.reverb', 0, 100, 1, '%', 'fx.reverbHint')}
+      ${fxSlider('echo', 'fx.echo', 0, 100, 1, '%', 'fx.echoHint')}
+      ${fxSlider('echoTime', 'fx.echoTime', 60, 1000, 5, 'ms', '')}
     </div>
-    <div class="fx-actions"><button id="fxReset" class="ghost">${icon('reset')}Wyzeruj efekty</button></div>
+    <div class="fx-actions"><button id="fxReset" class="ghost">${icon('reset')}${escapeHtml(t('fx.reset'))}</button></div>
   `;
   panel.querySelectorAll('[data-fx]').forEach((input) => {
     const key = input.dataset.fx;
@@ -3114,7 +3643,7 @@ function updateTransportUI() {
   $('#timeDisplay').classList.toggle('recording', state.isRecording);
   const badge = $('#transportState');
   badge.className = 'state-badge' + (state.isRecording ? ' recording' : playing ? ' playing' : '');
-  badge.textContent = state.isRecording ? 'NAGRYWANIE' : playing ? 'ODTWARZANIE' : 'GOTOWY';
+  badge.textContent = t(state.isRecording ? 'state.recording' : playing ? 'state.playing' : 'state.ready');
 }
 function updateTimeDisplay() {
   $('#timeDisplay').textContent = formatTime(state.playhead);
@@ -3127,8 +3656,8 @@ function setStatus(text, isWarning) {
 function updateStatusRight() {
   const parts = [];
   const sel = state.selection;
-  if (sel) parts.push(`Zaznaczenie: ${formatTime(sel.start)} – ${formatTime(sel.end)} (${(sel.end - sel.start).toFixed(2)} s)`);
-  parts.push(`Długość projektu: ${formatTime(projectDuration())}`);
+  if (sel) parts.push(t('status.selection', { start: formatTime(sel.start), end: formatTime(sel.end), length: (sel.end - sel.start).toFixed(2) }));
+  parts.push(t('status.length', { length: formatTime(projectDuration()) }));
   if (audio.ctx) parts.push(`${audio.ctx.sampleRate} Hz`);
   $('#statusRight').textContent = parts.join('   •   ');
 }
@@ -3142,7 +3671,7 @@ function toggleLoop() {
   state.loop = !state.loop;
   updateTransportUI();
   overlayDirty = true;
-  if (state.loop && !state.selection) toast('Pętla włączona – zaznacz fragment, który ma się powtarzać.');
+  if (state.loop && !state.selection) toast(t('msg.loopOn'));
 }
 
 function openModal(id) { $('#' + id).classList.add('open'); }
@@ -3291,7 +3820,7 @@ headerList.addEventListener('change', (event) => {
   if (!event.target.classList.contains('name')) return;
   const track = getTrack(Number(event.target.closest('.track-header').dataset.id));
   if (!track) return;
-  track.name = event.target.value.trim().slice(0, 60) || 'Ścieżka';
+  track.name = event.target.value.trim().slice(0, 60) || t('name.track');
   renderFxPanel();
   drawWaves();
 });
@@ -3304,6 +3833,15 @@ $('#fxPanel').addEventListener('click', (event) => {
   if (presetButton) applyPreset(track, presetButton.dataset.preset);
   else if (event.target.closest('#fxReset')) applyPreset(track, 'none');
 });
+document.querySelectorAll('[data-lang]').forEach((button) => {
+  button.addEventListener('click', () => setLanguage(button.dataset.lang));
+});
+$('#tourNext').addEventListener('click', () => moveTour(1));
+$('#tourBack').addEventListener('click', () => moveTour(-1));
+$('#tourSkip').addEventListener('click', endTour);
+$('#helpTour').addEventListener('click', startTour);
+$('#hintTour').addEventListener('click', startTour);
+window.addEventListener('resize', positionTour);
 $('#themeMenu').addEventListener('click', (event) => {
   const item = event.target.closest('[data-theme-id]');
   if (!item) return;
@@ -3408,7 +3946,7 @@ $('#rngMicGain').addEventListener('input', (event) => {
 $('#chkMonitor').addEventListener('change', async (event) => {
   state.monitoring = event.target.checked;
   if (state.monitoring) {
-    toast('Odsłuch włączony – używaj słuchawek, inaczej powstanie pisk (sprzężenie)!', 'warn');
+    toast(t('msg.monitorOn'), 'warn');
     try { await ensureMic(); } catch (error) { toast(micErrorMessage(error), 'error'); }
   }
   if (audio.monitorGain) audio.monitorGain.gain.setTargetAtTime(state.monitoring ? 1 : 0, audio.ctx.currentTime, 0.02);
@@ -3445,6 +3983,12 @@ document.addEventListener('keydown', (event) => {
   const target = event.target;
   const typing = target.tagName === 'TEXTAREA' || target.tagName === 'SELECT'
     || (target.tagName === 'INPUT' && ['text', 'number'].includes(target.type));
+  if (isTourOpen()) {
+    if (event.key === 'Escape') { event.preventDefault(); endTour(); }
+    else if (event.key === 'ArrowRight') { event.preventDefault(); moveTour(1); }
+    else if (event.key === 'ArrowLeft') { event.preventDefault(); moveTour(-1); }
+    return; // pozostałe skróty są wyłączone podczas samouczka (Enter/Spacja działają na przyciskach dymka)
+  }
   if (event.key === 'Escape' && $('#themeMenu').classList.contains('open')) { setThemeMenuOpen(false); return; }
   if (event.key === 'Escape' && anyModalOpen()) { document.querySelectorAll('.modal.open').forEach((modal) => modal.classList.remove('open')); return; }
   if (typing || anyModalOpen()) return;
@@ -3488,13 +4032,150 @@ window.addEventListener('beforeunload', (event) => {
 });
 
 /* ================================================================
+   JĘZYK
+   ================================================================ */
+function setLanguage(lang) {
+  if (!SUPPORTED_LANGS.includes(lang)) return;
+  currentLang = lang;
+  try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (error) { /* brak dostępu do pamięci – język działa do zamknięcia karty */ }
+  applyLanguage();
+}
+function applyLanguage() {
+  document.documentElement.lang = currentLang;
+  document.title = t('app.title');
+  applyStaticTranslations();
+  document.querySelectorAll('[data-lang]').forEach((button) => {
+    const active = button.dataset.lang === currentLang;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  $('#btnMicLabel').textContent = t(audio.micStream ? 'mic.active' : 'mic.on');
+  const nameInput = $('#expName');
+  const isDefaultName = !nameInput.value || SUPPORTED_LANGS.some((lang) => I18N[lang]['exp.defaultName'] === nameInput.value);
+  if (isDefaultName) nameInput.value = t('exp.defaultName');
+  setStatus(t('status.tip'));
+  updateLatencyInfo();
+  renderThemeMenu();
+  if ($('#exportModal').classList.contains('open')) { fillFormatSelect(); updateExportHint(); }
+  if (audio.micStream) refreshDeviceList();
+  renderAll();
+  if (isTourOpen()) renderTourStep();
+}
+
+/* ================================================================
+   SAMOUCZEK
+   ================================================================ */
+const TOUR_STORAGE_KEY = 'rockvoc-tour-done';
+const TOUR_STEPS = [
+  { key: 'welcome', target: null },
+  { key: 'import', target: '#btnImport' },
+  { key: 'mic', target: '#micCard' },
+  { key: 'record', target: '#btnRecord' },
+  { key: 'tracks', target: '#headers' },
+  { key: 'edit', target: '.toolbar' },
+  { key: 'fx', target: '#fxContent' },
+  { key: 'export', target: '#btnExport' },
+  { key: 'finish', target: '#prefsGroup' },
+];
+let tourIndex = -1;
+
+function isTourOpen() { return tourIndex >= 0; }
+function tourAlreadySeen() {
+  try { return localStorage.getItem(TOUR_STORAGE_KEY) === '1'; } catch (error) { return true; }
+}
+function startTour() {
+  if (state.isRecording) return;
+  haltPlayback();
+  setThemeMenuOpen(false);
+  document.querySelectorAll('.modal.open').forEach((modal) => modal.classList.remove('open'));
+  tourIndex = 0;
+  $('#tour').classList.add('open');
+  renderTourStep();
+}
+function endTour() {
+  tourIndex = -1;
+  $('#tour').classList.remove('open');
+  try { localStorage.setItem(TOUR_STORAGE_KEY, '1'); } catch (error) { /* brak dostępu do pamięci */ }
+}
+function moveTour(delta) {
+  const next = tourIndex + delta;
+  if (next < 0) return;
+  if (next >= TOUR_STEPS.length) { endTour(); return; }
+  tourIndex = next;
+  renderTourStep();
+}
+function renderTourStep() {
+  const step = TOUR_STEPS[tourIndex];
+  const isFirst = tourIndex === 0;
+  const isLast = tourIndex === TOUR_STEPS.length - 1;
+  $('#tourStep').textContent = t('tour.step', { n: tourIndex + 1, total: TOUR_STEPS.length });
+  $('#tourTitle').textContent = t(`tour.${step.key}.title`);
+  $('#tourText').textContent = t(`tour.${step.key}.text`);
+  $('#tourDots').innerHTML = TOUR_STEPS.map((item, index) => `<span class="${index === tourIndex ? 'on' : ''}"></span>`).join('');
+  $('#tourBack').textContent = t('tour.back');
+  $('#tourBack').style.visibility = isFirst ? 'hidden' : 'visible';
+  $('#tourNext').textContent = isLast ? t('tour.done') : t('tour.next');
+  $('#tourSkip').textContent = t('tour.skip');
+  $('#tourSkip').style.visibility = isLast ? 'hidden' : 'visible';
+  positionTour();
+  $('#tourNext').focus();
+}
+/** Podświetla element kroku i ustawia dymek obok niego, w granicach okna */
+function positionTour() {
+  if (!isTourOpen()) return;
+  const step = TOUR_STEPS[tourIndex];
+  const spot = $('.tour-spot');
+  const card = $('.tour-card');
+  const viewportWidth = window.innerWidth;
+  const viewportHeight = window.innerHeight;
+  const margin = 12;
+  const gap = 14;
+  const padding = 6;
+  const cardWidth = card.offsetWidth;
+  const cardHeight = card.offsetHeight;
+  const target = step.target ? document.querySelector(step.target) : null;
+  const setBox = (element, left, top, width, height) => {
+    element.style.left = `${left}px`;
+    element.style.top = `${top}px`;
+    if (width !== undefined) { element.style.width = `${width}px`; element.style.height = `${height}px`; }
+  };
+  if (!target) {
+    setBox(spot, viewportWidth / 2, viewportHeight / 2, 0, 0);
+    setBox(card, (viewportWidth - cardWidth) / 2, (viewportHeight - cardHeight) / 2);
+    return;
+  }
+  const rect = target.getBoundingClientRect();
+  const left = Math.max(rect.left, 0);
+  const top = Math.max(rect.top, 0);
+  const right = Math.min(rect.right, viewportWidth);
+  const bottom = Math.min(rect.bottom, viewportHeight);
+  setBox(spot, left - padding, top - padding, right - left + padding * 2, bottom - top + padding * 2);
+  const centeredLeft = left + (right - left) / 2 - cardWidth / 2;
+  let cardLeft;
+  let cardTop;
+  if (bottom + gap + cardHeight <= viewportHeight - margin) {
+    cardTop = bottom + gap;
+    cardLeft = centeredLeft;
+  } else if (top - gap - cardHeight >= margin) {
+    cardTop = top - gap - cardHeight;
+    cardLeft = centeredLeft;
+  } else {
+    cardTop = top;
+    cardLeft = left - gap - cardWidth >= margin ? left - gap - cardWidth : right + gap;
+  }
+  setBox(card,
+    clamp(cardLeft, margin, viewportWidth - cardWidth - margin),
+    clamp(cardTop, margin, viewportHeight - cardHeight - margin));
+}
+
+/* ================================================================
    START
    ================================================================ */
 readCanvasTheme();
-renderThemeMenu();
-addTrack('Wokal 1');
-renderAll();
+addTrack(`${t('name.vocal')} 1`);
+applyLanguage();
 requestAnimationFrame(animationFrame);
+if (!tourAlreadySeen()) setTimeout(startTour, 500);
 </script>
 </body>
 </html>

@@ -1,5 +1,7 @@
 # 🎸 RockVoc – studio wokalne
 
+**Polski** | [English](README.en.md)
+
 Darmowe studio nagraniowe w przeglądarce, przygotowane z myślą o osobach bez doświadczenia.
 Nagrywasz wokal do podkładu, poprawiasz go, dodajesz efekty i zapisujesz gotowy utwór, np. jako MP3.
 Program nie wymaga instalacji ani zakładania konta.
@@ -13,13 +15,15 @@ Program nie wymaga instalacji ani zakładania konta.
 - **Import:** MP3, WAV, OGG, FLAC, M4A, WebM (także przez przeciągnięcie pliku na okno).
 - **Eksport:** MP3, WAV (16/24/32-bit), M4A / WebM. Można zapisać cały miks, pojedynczą ścieżkę albo tylko zaznaczony fragment.
 - **Projekty:** zapis i odczyt pliku `.wokal`, żeby wrócić do pracy później.
-- **6 motywów kolorystycznych:** Noc, Jasny, Rock, Ocean, Szmaragd i Zachód słońca. Wybór zapamiętuje się w przeglądarce.
+- **10 motywów kolorystycznych:** ciemne (Noc, Rock, Ocean, Szmaragd, Zachód słońca) i jasne (Jasny, Piasek, Niebo, Lawenda, Mięta). Wybór zapamiętuje się w przeglądarce.
+- **Samouczek:** krótka wycieczka po programie przy pierwszym uruchomieniu. Można ją włączyć ponownie w oknie Pomoc.
+- **Dwa języki:** polski i angielski, z przełącznikiem PL / EN w górnym pasku.
 
 ## Jak uruchomić
 
 1. Otwórz `index.html` w przeglądarce **Chrome**, **Edge** lub **Firefox**.
 2. Pozwól na dostęp do mikrofonu, gdy przeglądarka o to zapyta.
-3. Kliknij **❓ Pomoc** w programie. Znajdziesz tam instrukcję krok po kroku.
+3. Przy pierwszym uruchomieniu samouczek pokaże, gdzie co jest. Szczegółową instrukcję znajdziesz w oknie **Pomoc** (ikona ze znakiem zapytania).
 
 > Zalecamy słuchawki. Bez nich podkład nagra się razem z głosem.
 
