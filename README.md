@@ -1,0 +1,55 @@
+# 🎸 RockVoc – studio wokalne
+
+Darmowe studio nagraniowe w przeglądarce, przygotowane z myślą o osobach bez doświadczenia.
+Nagrywasz wokal do podkładu, poprawiasz go, dodajesz efekty i zapisujesz gotowy utwór, np. jako MP3.
+Program nie wymaga instalacji ani zakładania konta.
+
+## Możliwości
+
+- **Nagrywanie:** wybór mikrofonu, miernik poziomu z ostrzeżeniem o przesterze, odsłuch w słuchawkach, odliczanie 4-3-2-1, metronom, dogrywanie poprawek w środku nagrania.
+- **Wiele ścieżek:** każda ma głośność, panoramę, wyciszenie i solo. Nagrania przesuwasz w czasie myszą.
+- **Efekty z gotowymi ustawieniami** („Wokal naturalny”, „Radiowy”, „Sala koncertowa”, „Echo” i inne): filtr dudnień, korektor (bas, środek, góra), kompresja, pogłos, echo.
+- **Edycja:** przycinanie, usuwanie i wyciszanie fragmentów, powolne podgłaśnianie i wyciszanie, normalizacja, usuwanie szumu w przerwach, kopiuj / wytnij / wklej, cofnij / ponów.
+- **Import:** MP3, WAV, OGG, FLAC, M4A, WebM (także przez przeciągnięcie pliku na okno).
+- **Eksport:** MP3, WAV (16/24/32-bit), M4A / WebM. Można zapisać cały miks, pojedynczą ścieżkę albo tylko zaznaczony fragment.
+- **Projekty:** zapis i odczyt pliku `.wokal`, żeby wrócić do pracy później.
+
+## Jak uruchomić
+
+1. Otwórz `index.html` w przeglądarce **Chrome**, **Edge** lub **Firefox**.
+2. Pozwól na dostęp do mikrofonu, gdy przeglądarka o to zapyta.
+3. Kliknij **❓ Pomoc** w programie. Znajdziesz tam instrukcję krok po kroku.
+
+> Zalecamy słuchawki. Bez nich podkład nagra się razem z głosem.
+
+## Prywatność
+
+Program działa w całości w Twojej przeglądarce. Nagrania **nigdy nie są wysyłane** do żadnego serwera.
+Jedynie przy pierwszym eksporcie do MP3 przeglądarka pobiera koder MP3 z `cdnjs.cloudflare.com`.
+
+## Publikacja w internecie
+
+Mikrofon działa w przeglądarce **tylko na stronach z adresem `https://`**.
+Poniższe darmowe hostingi zapewniają https automatycznie.
+
+### GitHub Pages
+
+1. Załóż konto na [github.com](https://github.com) i utwórz nowe **publiczne** repozytorium, np. `studio-wokalne`.
+2. Kliknij **Add file → Upload files** i wgraj wszystkie pliki z tego folderu.
+3. Wejdź w **Settings → Pages**. W sekcji *Build and deployment* wybierz **Deploy from a branch**, gałąź `main`, folder `/ (root)`, a następnie **Save**.
+4. Po 1–2 minutach strona będzie dostępna pod adresem `https://TWOJA-NAZWA.github.io/NAZWA-REPOZYTORIUM/`.
+
+Oficjalna wersja RockVoc: **https://nalatomojpies-maker.github.io/RockVoc/** (po włączeniu GitHub Pages w repozytorium).
+
+### Netlify (najszybciej, bez Gita)
+
+1. Wejdź na [app.netlify.com/drop](https://app.netlify.com/drop) i zaloguj się.
+2. Przeciągnij cały folder z programem na stronę.
+3. Gotowe. Netlify poda adres `https://…netlify.app`, który możesz zmienić w ustawieniach.
+
+## Licencja
+
+Kod RockVoc: © 2026 Bartek, licencja [MIT](LICENSE).
+Możesz go swobodnie używać, zmieniać i rozpowszechniać, także komercyjnie. Warunek: zachowaj informację o autorze i treść licencji.
+
+Oprogramowanie zewnętrzne (koder MP3 **lamejs**, licencja LGPL-3.0) opisuje plik [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
