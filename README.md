@@ -13,6 +13,7 @@ Program nie wymaga instalacji ani zakładania konta.
 - **Import:** MP3, WAV, OGG, FLAC, M4A, WebM (także przez przeciągnięcie pliku na okno).
 - **Eksport:** MP3, WAV (16/24/32-bit), M4A / WebM. Można zapisać cały miks, pojedynczą ścieżkę albo tylko zaznaczony fragment.
 - **Projekty:** zapis i odczyt pliku `.wokal`, żeby wrócić do pracy później.
+- **6 motywów kolorystycznych:** Noc, Jasny, Rock, Ocean, Szmaragd i Zachód słońca. Wybór zapamiętuje się w przeglądarce.
 
 ## Jak uruchomić
 
