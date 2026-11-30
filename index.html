@@ -6,6 +6,34 @@
 <title>RockVoc - studio wokalne</title>
 <meta name="description" content="Darmowe studio do nagrywania wokalu w przeglądarce: ścieżki, efekty, przycinanie, eksport do MP3 i WAV.">
 <meta name="author" content="Bartek">
+<!-- Wersja strony – podbijana automatycznie przy każdym commicie (hak .git/hooks/pre-commit) -->
+<meta name="rockvoc-version" content="20261130-151734">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<script>
+  // Zawsze najnowsza wersja: jeśli strona przyszła z pamięci podręcznej przeglądarki,
+  // sprawdzamy na serwerze, czy nie ma nowszej, i wtedy raz przeładowujemy ją spod nowego adresu.
+  (function () {
+    if (location.protocol === 'file:' || !window.fetch) return;
+    var navigation = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+    if (navigation && navigation.transferSize > 0) return; // strona właśnie przyszła z serwera – jest aktualna
+    var currentVersion = document.querySelector('meta[name="rockvoc-version"]').content;
+    fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' })
+      .then(function (response) { return response.ok ? response.text() : ''; })
+      .then(function (text) {
+        var match = text.match(/<meta name="rockvoc-version" content="([^"]+)">/);
+        if (!match || match[1] === currentVersion) return;
+        var reloadKey = 'rockvoc-reloaded-' + match[1];
+        try {
+          if (sessionStorage.getItem(reloadKey)) return; // ochrona przed zapętleniem
+          sessionStorage.setItem(reloadKey, '1');
+        } catch (error) { return; }
+        location.replace(location.pathname + '?v=' + encodeURIComponent(match[1]) + location.hash);
+      })
+      .catch(function () { /* brak sieci – zostaje wersja z pamięci podręcznej */ });
+  })();
+</script>
 <script>
   // Ustaw motyw i język przed narysowaniem strony (bez mignięcia)
   (function () {
