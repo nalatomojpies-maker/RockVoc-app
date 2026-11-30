@@ -15,7 +15,7 @@
       theme = localStorage.getItem('rockvoc-theme');
       lang = localStorage.getItem('rockvoc-lang');
     } catch (error) { /* brak dostępu do pamięci */ }
-    if (!theme) theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'jasny' : 'noc';
+    if (!theme) theme = 'piasek'; // motyw domyślny studia
     if (lang !== 'pl' && lang !== 'en') lang = /^pl\b/i.test(navigator.language || '') ? 'pl' : 'en';
     document.documentElement.setAttribute('data-theme', theme);
     document.documentElement.setAttribute('lang', lang);
@@ -303,6 +303,7 @@
     --cv-playhead: #fff0f8;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; height: 100%; color: var(--text);
     font: 13px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
   body {
@@ -608,6 +609,286 @@
   .lang-switch button:hover { color: var(--text); background: var(--hover); border-color: transparent; }
   .lang-switch button.active { background: var(--grad); color: #fff; }
 
+  /* ---------- Ekran wyboru trybu ---------- */
+  #modePicker { position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; padding: 20px;
+    background: radial-gradient(900px 500px at 20% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%),
+                radial-gradient(800px 500px at 100% 100%, color-mix(in srgb, var(--accent2) 16%, transparent), transparent 60%), var(--bg);
+    overflow-y: auto; }
+  #modePicker.open { display: flex; }
+  .mode-box { width: min(880px, 100%); text-align: center; }
+  .mode-box .logo { width: 64px; height: 64px; border-radius: 18px; margin: 0 auto 14px; }
+  .mode-box .logo svg.ic { width: 34px; height: 34px; }
+  .mode-box h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: -0.02em; }
+  .mode-box .mode-sub { color: var(--muted); margin: 0 0 26px; font-size: 15px; }
+  .mode-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+  .mode-card { position: relative; flex-direction: column; gap: 10px; padding: 30px 24px 26px; border-radius: 24px; white-space: normal;
+    background: var(--panel); border: 2px solid var(--border2); box-shadow: var(--shadow); transition: transform .15s, border-color .15s, box-shadow .15s; }
+  .mode-card:hover { transform: translateY(-3px); border-color: var(--accent); background: var(--panel); box-shadow: 0 16px 40px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .mode-card .mode-emoji { font-size: 64px; line-height: 1; }
+  .mode-card .mode-name { font-size: 22px; font-weight: 800; color: var(--text); }
+  .mode-card .mode-desc { font-size: 14px; color: var(--muted); line-height: 1.5; max-width: 320px; }
+  .mode-card.kids-card { background: linear-gradient(135deg, #ffe3ef, #dff1ff 55%, #e6fbe2); border-color: #ffb3cf; }
+  .mode-card.kids-card .mode-name { color: #2b2d42; }
+  .mode-card.kids-card .mode-desc { color: #565a7a; }
+  .mode-card .mode-last { position: absolute; top: 14px; right: 14px; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px;
+    background: var(--grad); color: #fff; display: none; }
+  .mode-card.last .mode-last { display: inline-block; }
+  .mode-lang { margin-top: 26px; display: flex; justify-content: center; }
+  .mode-license { margin: 22px auto 0; max-width: 620px; font-size: 13px; line-height: 1.55; color: var(--muted); }
+  .kids-license { max-width: 900px; margin: 0 auto; padding: 0 22px 26px; text-align: center; font-size: 14px; line-height: 1.55; color: var(--k-muted); }
+
+  /* ---------- Tryb dziecięcy (własna, kolorowa paleta niezależna od motywu) ---------- */
+  /* Style trybu dziecięcego: Kolorowy (domyślny), Dziewczynka (różowy), Chłopiec (niebieski) */
+  #kids {
+    --k-accent: #ff5d8f; --k-accent2: #ffa94d;
+    --k-text: #2b2d42; --k-muted: #6b6f8f; --k-dim: #8a8fb0;
+    --k-border: #e6e1f0; --k-hover: #fff5fa; --k-hover-border: #ffb3cf;
+    --k-soft: #f1ecf7; --k-selected: #fff5f9; --k-mic: #ffe7f0;
+    --k-shadow: rgba(120, 90, 160, 0.14);
+    --k-bg: radial-gradient(700px 400px at 0% 0%, #ffd1e3, transparent 70%), radial-gradient(700px 450px at 100% 0%, #c9e8ff, transparent 70%),
+            radial-gradient(800px 500px at 50% 100%, #d7f7cf, transparent 70%), #fff8fb;
+  }
+  #kids[data-kids-style="girl"] {
+    --k-accent: #ef4f9a; --k-accent2: #c36be0;
+    --k-text: #3d1f36; --k-muted: #7d5873; --k-dim: #b08aa6;
+    --k-border: #f5d3e5; --k-hover: #fff0f7; --k-hover-border: #f7a8cf;
+    --k-soft: #fbe3f0; --k-selected: #fff0f7; --k-mic: #ffdcee;
+    --k-shadow: rgba(200, 80, 140, 0.16);
+    --k-bg: radial-gradient(700px 420px at 0% 0%, #ffc4df, transparent 70%), radial-gradient(700px 450px at 100% 0%, #f0cdff, transparent 70%),
+            radial-gradient(800px 500px at 50% 100%, #ffd9ec, transparent 70%), #fff4fa;
+  }
+  #kids[data-kids-style="boy"] {
+    --k-accent: #2f80ed; --k-accent2: #00b4d8;
+    --k-text: #1d2b45; --k-muted: #56688a; --k-dim: #8a9bba;
+    --k-border: #d4e3f5; --k-hover: #f0f7ff; --k-hover-border: #9cc6f5;
+    --k-soft: #e2edfb; --k-selected: #eef6ff; --k-mic: #dbeaff;
+    --k-shadow: rgba(60, 110, 190, 0.16);
+    --k-bg: radial-gradient(700px 420px at 0% 0%, #c2dfff, transparent 70%), radial-gradient(700px 450px at 100% 0%, #bdf1ff, transparent 70%),
+            radial-gradient(800px 500px at 50% 100%, #d4e8ff, transparent 70%), #f3f8ff;
+  }
+  #kids .kids-style-switch { display: inline-flex; gap: 2px; background: #ffffff; border: 2px solid var(--k-border); border-radius: 14px; padding: 3px; }
+  #kids .kids-style-switch button { font-size: 14px; padding: 7px 12px; border-radius: 10px; border-color: transparent; background: transparent; color: var(--k-muted); gap: 6px; }
+  #kids .kids-style-switch button:hover { background: var(--k-hover); }
+  #kids .kids-style-switch button.active { background: linear-gradient(135deg, var(--k-accent), var(--k-accent2)); color: #ffffff; }
+  #kids { position: fixed; inset: 0; z-index: 35; display: none; overflow-y: auto; color: var(--k-text); color-scheme: light;
+    font-family: "Segoe UI", system-ui, sans-serif; font-size: 17px;
+    background: var(--k-bg); }
+  #kids.open { display: block; }
+  #kids button { font-size: 17px; border-radius: 18px; color: var(--k-text); background: #ffffff; border: 2px solid var(--k-border); font-weight: 700; }
+  #kids button:hover { background: var(--k-hover); border-color: var(--k-hover-border); }
+  .kids-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 22px; flex-wrap: wrap; }
+  .kids-logo { display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 900; letter-spacing: -0.01em; }
+  .kids-logo .kids-logo-icon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; font-size: 30px;
+    background: linear-gradient(135deg, var(--k-accent), var(--k-accent2)); box-shadow: 0 8px 20px color-mix(in srgb, var(--k-accent) 35%, transparent); }
+  .kids-logo small { display: block; font-size: 14px; font-weight: 700; color: var(--k-accent); letter-spacing: .02em; }
+  .kids-top-actions { display: flex; align-items: center; gap: 10px; }
+  #kids .lang-switch { background: #ffffff; border: 2px solid var(--k-border); border-radius: 14px; padding: 3px; }
+  #kids .lang-switch button { font-size: 14px; padding: 7px 12px; border-radius: 10px; border-color: transparent; background: transparent; color: var(--k-muted); }
+  #kids .lang-switch button.active { background: linear-gradient(135deg, var(--k-accent), var(--k-accent2)); color: #ffffff; }
+  #kids .kids-round { width: 54px; height: 54px; padding: 0; border-radius: 50%; font-size: 24px; }
+  #kids .kids-exit { position: relative; overflow: hidden; padding: 12px 18px; font-size: 15px; user-select: none; touch-action: none; }
+  .kids-exit .hold-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: color-mix(in srgb, var(--k-accent) 30%, transparent); pointer-events: none; }
+  .kids-exit.holding .hold-fill { width: 100%; transition: width 3s linear; }
+  .kids-exit .kids-exit-label { position: relative; }
+  .kids-main { display: grid; gap: 20px; padding: 6px 22px 28px; max-width: 1700px; margin: 0 auto; align-items: start;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas: "song stage voices" "song stage library"; }
+  #kidsSongCard { grid-area: song; }
+  #kidsStageCard { grid-area: stage; }
+  #kidsVoicesCard { grid-area: voices; }
+  #kidsLibraryCard { grid-area: library; }
+  @media (max-width: 1400px) {
+    .kids-main { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "song stage" "voices library"; }
+  }
+  @media (max-width: 900px) {
+    .kids-main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "song" "voices" "library"; }
+  }
+  .kids-card { background: rgba(255, 255, 255, 0.9); border: 3px solid #ffffff; border-radius: 30px; padding: 20px 22px;
+    box-shadow: 0 12px 34px var(--k-shadow); }
+  .kids-card h2 { margin: 0 0 14px; font-size: 24px; font-weight: 900; display: flex; align-items: center; gap: 10px; }
+  .kids-card .kids-hint { font-size: 14.5px; color: var(--k-muted); margin: 10px 0 0; line-height: 1.45; }
+  .kids-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  #kids .kids-tabs button { padding: 9px 16px; font-size: 15px; }
+  #kids .kids-tabs button.active { background: var(--k-text); color: #fff; border-color: var(--k-text); }
+
+  .kids-stage { text-align: center; }
+  .kids-mic { --lvl: 0; position: relative; width: 190px; height: 190px; margin: 8px auto 18px; }
+  .kids-mic .kids-mic-glow { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--k-accent) 45%, transparent), transparent 70%);
+    transform: scale(calc(0.85 + var(--lvl) * 0.7)); transition: transform .08s linear; }
+  .kids-mic .kids-mic-face { position: absolute; inset: 28px; border-radius: 50%; background: linear-gradient(135deg, #ffffff, var(--k-mic));
+    display: grid; place-items: center; font-size: 70px; box-shadow: 0 10px 30px color-mix(in srgb, var(--k-accent) 30%, transparent); }
+  .kids-bars { display: flex; justify-content: center; align-items: flex-end; gap: 6px; height: 46px; margin-bottom: 14px; }
+  .kids-bars span { width: 12px; border-radius: 8px; height: 8px; background: linear-gradient(180deg, var(--k-accent), var(--k-accent2)); transition: height .08s linear; }
+  #kids .kids-rec-btn { width: 200px; height: 200px; border-radius: 50%; border: 8px solid #ffffff; font-size: 26px; font-weight: 900; letter-spacing: .04em;
+    color: #fff; background: radial-gradient(circle at 35% 30%, #ff7b8f, #e8233f); box-shadow: 0 16px 40px rgba(232, 35, 63, 0.45); flex-direction: column; gap: 4px; }
+  #kids .kids-rec-btn:hover { filter: brightness(1.06); background: radial-gradient(circle at 35% 30%, #ff7b8f, #e8233f); border-color: #ffffff; }
+  #kids .kids-rec-btn .kids-rec-icon { font-size: 44px; line-height: 1; }
+  #kids .kids-rec-btn.recording { background: radial-gradient(circle at 35% 30%, #5a5f7a, var(--k-text)); animation: kidsPulse 1.2s infinite; }
+  #kids .kids-rec-btn.waiting { background: radial-gradient(circle at 35% 30%, #ffc078, #ff922b); }
+  @keyframes kidsPulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--k-accent) 60%, transparent); } 70% { box-shadow: 0 0 0 26px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+  .kids-timer { font: 800 34px/1 "Cascadia Mono", Consolas, monospace; margin-top: 16px; color: var(--k-text); }
+  .kids-status { font-size: 18px; font-weight: 700; color: var(--k-muted); margin-top: 8px; }
+
+  .kids-voices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  #kids .kids-voice { flex-direction: column; gap: 6px; padding: 16px 6px 12px; border-radius: 24px; border: 3px solid transparent;
+    background: var(--voice-bg, #fff); font-size: 15px; transition: transform .12s, border-color .12s; }
+  #kids .kids-voice:hover { transform: translateY(-3px) rotate(-1deg); border-color: rgba(43, 45, 66, 0.25); background: var(--voice-bg, #fff); }
+  #kids .kids-voice.active { border-color: var(--k-text); box-shadow: 0 8px 20px rgba(43, 45, 66, 0.2); }
+  .kids-voice .kids-voice-emoji { font-size: 42px; line-height: 1; }
+
+  .kids-library { display: flex; flex-direction: column; gap: 10px; }
+  .kids-empty { text-align: center; color: var(--k-dim); font-weight: 700; padding: 24px 10px; font-size: 17px; }
+  .kids-rec { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 22px; background: #fff; border: 3px solid var(--k-soft); cursor: pointer; }
+  .kids-rec.selected { border-color: var(--k-accent); background: var(--k-selected); }
+  #kids .kids-rec .kids-play { width: 58px; height: 58px; padding: 0; border-radius: 50%; font-size: 24px; background: var(--k-accent); color: #fff; border-color: var(--k-accent); flex: none; }
+  #kids .kids-rec .kids-play.playing { background: var(--k-text); border-color: var(--k-text); }
+  .kids-rec-info { flex: 1; min-width: 0; }
+  .kids-rec-name { font-weight: 800; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kids-rec-meta { font-size: 14px; color: var(--k-dim); font-weight: 600; }
+  #kids .kids-rec .kids-small { width: 50px; height: 50px; padding: 0; font-size: 22px; border-radius: 16px; flex: none; }
+  @media (max-width: 600px) {
+    .kids-voices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  /* Wybór źródła piosenki */
+  .kids-question { margin: 0 0 12px; font-size: 19px; font-weight: 800; }
+  #kids .kids-source { flex-direction: column; gap: 4px; padding: 18px 10px 16px; border-radius: 24px; white-space: normal; text-align: center; }
+  .kids-source .kids-source-emoji { font-size: 46px; line-height: 1.1; }
+  .kids-source .kids-source-name { font-size: 19px; font-weight: 900; }
+  .kids-source small { font-size: 13px; font-weight: 600; color: var(--k-muted); }
+  .kids-file-box { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 20px; background: var(--k-soft);
+    font-weight: 800; font-size: 17px; word-break: break-word; }
+  .kids-file-box .kids-file-emoji { font-size: 32px; }
+  .kids-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+  #kids .kids-row button { padding: 10px 16px; font-size: 15px; }
+  /* Nagrywanie podkładu */
+  #kids .kids-source-wide { width: 100%; display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center;
+    column-gap: 14px; row-gap: 2px; padding: 16px; text-align: left; }
+  .kids-source-wide .kids-source-emoji { grid-row: span 2; }
+  .kids-load-label { margin: 16px 0 8px; font-weight: 900; font-size: 16px; color: var(--k-muted); }
+  .kids-hint-top { margin: 0 0 12px !important; }
+  .kids-backing { display: flex; align-items: center; gap: 18px; justify-content: center; padding: 6px 0; }
+  #kids .kids-backing-rec { width: 130px; height: 130px; border-radius: 50%; flex-direction: column; gap: 2px; font-size: 17px; font-weight: 900;
+    color: #fff; border: 6px solid #fff; background: radial-gradient(circle at 35% 30%, #ff7b8f, #e8233f); box-shadow: 0 10px 28px rgba(232, 35, 63, 0.4); }
+  #kids .kids-backing-rec:hover { filter: brightness(1.06); background: radial-gradient(circle at 35% 30%, #ff7b8f, #e8233f); border-color: #fff; }
+  #kids .kids-backing-rec.recording { background: radial-gradient(circle at 35% 30%, #5a5f7a, #2b2d42); animation: kidsPulse 1.2s infinite; }
+  #kids .kids-backing-rec.waiting { background: radial-gradient(circle at 35% 30%, #ffc078, #ff922b); }
+  .kids-backing-icon { font-size: 30px; line-height: 1; }
+  .kids-backing-timer { font: 800 28px/1 "Cascadia Mono", Consolas, monospace; }
+
+  /* Przełącznik odliczania obok mikrofonu */
+  .kids-mic-wrap { position: relative; width: fit-content; margin: 0 auto; }
+  #kids .kids-countdown-toggle { position: absolute; left: calc(100% + 4px); top: 50%; transform: translateY(-50%);
+    width: 74px; height: 74px; padding: 0; border-radius: 50%; flex-direction: column; gap: 0; font-size: 12px; }
+  .kids-countdown-toggle .kids-cd-clock { font-size: 28px; line-height: 1; }
+  .kids-countdown-toggle .kids-cd-label { font-weight: 900; color: var(--k-muted); }
+  .kids-countdown-toggle .kids-cd-check { position: absolute; top: -4px; right: -4px; width: 28px; height: 28px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 15px; font-weight: 900; color: #fff; background: #2fb35a; border: 3px solid #fff; }
+  #kids .kids-countdown-toggle.on { border-color: #2fb35a; }
+  #kids .kids-countdown-toggle:not(.on) { opacity: .6; }
+  .kids-countdown-toggle:not(.on) .kids-cd-clock { filter: grayscale(1); }
+  .kids-countdown-toggle:not(.on) .kids-cd-check { display: none; }
+
+  /* Pasek przewijania nagrania */
+  .kids-rec { flex-wrap: wrap; }
+  .kids-seek-row { flex-basis: 100%; display: flex; align-items: center; gap: 10px; padding: 2px 4px 2px; }
+  .kids-seek-row input[type=range] { flex: 1; min-width: 0; height: 30px; --rc: var(--k-accent); }
+  #kids .kids-seek-row input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 6px;
+    background: linear-gradient(to right, var(--k-accent) 0, var(--k-accent) var(--fill), var(--k-soft) var(--fill), var(--k-soft) 100%); }
+  #kids .kids-seek-row input[type=range]::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -7px; background: #fff; border: 5px solid var(--k-accent); }
+  #kids .kids-seek-row input[type=range]::-moz-range-track { height: 10px; border-radius: 6px; background: var(--k-soft); }
+  #kids .kids-seek-row input[type=range]::-moz-range-progress { height: 10px; border-radius: 6px; background: var(--k-accent); }
+  .kids-seek-time { font: 700 13px/1 "Cascadia Mono", Consolas, monospace; color: var(--k-muted); white-space: nowrap; }
+
+  /* Duże pionowe suwaki obok przycisku nagrywania */
+  .kids-rec-row { display: flex; align-items: center; justify-content: center; gap: 18px; }
+  .kids-slider { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 76px; }
+  .kids-slider-emoji { font-size: 26px; line-height: 1; }
+  .kids-slider-label { font-weight: 900; font-size: 15px; }
+  .kids-slider-value { font-weight: 800; font-size: 14px; color: var(--k-muted); font-variant-numeric: tabular-nums; }
+  .kids-slider-track { position: relative; width: 60px; height: 170px; }
+  .kids-slider-track input[type=range] { position: absolute; left: 50%; top: 50%; width: 170px; height: 44px;
+    transform: translate(-50%, -50%) rotate(-90deg); --rc: var(--k-accent); }
+  #kids .kids-slider-track input[type=range]::-webkit-slider-runnable-track { height: 18px; border-radius: 10px;
+    background: linear-gradient(to right, var(--k-accent) 0, var(--k-accent2) var(--fill), var(--k-soft) var(--fill), var(--k-soft) 100%); }
+  #kids .kids-slider-track input[type=range]::-webkit-slider-thumb { width: 40px; height: 40px; margin-top: -11px; background: #ffffff;
+    border: 6px solid var(--k-accent); box-shadow: 0 4px 12px var(--k-shadow); }
+  #kids .kids-slider-track input[type=range]::-moz-range-track { height: 18px; border-radius: 10px; background: var(--k-soft); }
+  #kids .kids-slider-track input[type=range]::-moz-range-progress { height: 18px; border-radius: 10px; background: var(--k-accent); }
+  #kids .kids-slider-track input[type=range]::-moz-range-thumb { width: 30px; height: 30px; background: #ffffff; border: 6px solid var(--k-accent); }
+  #kids .kids-stop-listen { margin-top: 14px; padding: 12px 22px; font-size: 17px; background: var(--k-text); color: #fff; border-color: var(--k-text); }
+  #kids .kids-stop-listen:hover { background: var(--k-text); filter: brightness(1.2); }
+
+  /* ---------- Telefony i wąskie ekrany ---------- */
+  @media (max-width: 760px) {
+    /* tryb dziecięcy */
+    .kids-top { padding: 10px 12px; }
+    .kids-logo { font-size: 20px; }
+    .kids-logo .kids-logo-icon { width: 42px; height: 42px; font-size: 24px; }
+    .kids-top-actions { flex-wrap: wrap; gap: 6px; }
+    #kids .kids-style-switch button span, #kids .kids-exit .kids-exit-label span { display: none; }
+    #kids .kids-round { width: 44px; height: 44px; font-size: 20px; }
+    #kids .kids-exit { padding: 10px 14px; }
+    .kids-main { padding: 4px 10px 20px; gap: 14px; }
+    .kids-card { padding: 16px 14px; border-radius: 24px; }
+    .kids-card h2 { font-size: 20px; }
+    .kids-mic { width: 130px; height: 130px; margin: 0 auto 10px; }
+    #kids .kids-countdown-toggle { width: 62px; height: 62px; }
+    .kids-countdown-toggle .kids-cd-clock { font-size: 22px; }
+    #kids .kids-backing-rec { width: 110px; height: 110px; }
+    .kids-mic .kids-mic-face { inset: 20px; font-size: 48px; }
+    #kids .kids-rec-btn { width: 150px; height: 150px; font-size: 21px; border-width: 6px; }
+    #kids .kids-rec-btn .kids-rec-icon { font-size: 34px; }
+    .kids-rec-row { gap: 8px; }
+    .kids-slider { width: 58px; }
+    .kids-slider-track { height: 140px; width: 50px; }
+    .kids-slider-track input[type=range] { width: 140px; }
+    .kids-voices { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    #kids .kids-voice { padding: 12px 4px 10px; font-size: 13px; }
+    .kids-voice .kids-voice-emoji { font-size: 34px; }
+    #kids .kids-rec .kids-play { width: 48px; height: 48px; }
+    #kids .kids-rec .kids-small { width: 42px; height: 42px; font-size: 18px; }
+    /* ekran wyboru trybu */
+    .mode-box h1 { font-size: 24px; }
+    .mode-card { padding: 22px 16px 20px; }
+    .mode-card .mode-emoji { font-size: 48px; }
+    /* studio – na telefonie strona przewija się w pionie, sekcje nie mogą się kurczyć */
+    body { overflow: auto; display: block; }
+    .topbar { padding: 8px 10px; }
+    .brand-sub, .top-actions button > span[data-i18n], #btnKids > span[data-i18n], .vsep { display: none; }
+    .top-actions { gap: 2px; }
+    .transport { padding: 8px 10px; gap: 8px; }
+    .deck { width: 100%; justify-content: center; padding: 8px; gap: 6px; }
+    .tbtn { width: 36px; height: 36px; }
+    .tbtn.main, .tbtn.rec { width: 46px; height: 46px; }
+    .lcd { min-width: 0; padding: 4px 10px; }
+    .time { font-size: 20px; }
+    .card { width: 100%; }
+    .toolbar { flex-wrap: nowrap; overflow-x: auto; padding: 6px 10px 8px; }
+    .tgroup { flex: none; }
+    main { flex-direction: column; flex: none; }
+    #workspace { flex: none; height: 62vh; min-height: 320px; }
+    #headers { width: 150px; }
+    .track-header { padding: 6px 6px 6px 10px; }
+    .th-btns button { padding: 3px 5px; font-size: 0; gap: 0; }
+    .th-btns button svg.ic { width: 14px; height: 14px; }
+    .th-sliders { grid-template-columns: 1fr 34px; }
+    .th-sliders label { display: none; }
+    #canvasWrap { left: 150px; }
+    #emptyHint { left: 150px; top: 120px; }
+    .hint-card { padding: 18px 16px; }
+    #fxPanel { width: 100%; border-left: none; border-top: 1px solid var(--border); overflow: visible; padding-bottom: 14px; }
+    #masterCard { position: static; border-radius: 14px; border-bottom: 1px solid var(--border); }
+    footer { flex-wrap: wrap; }
+  }
+  @media (max-width: 380px) {
+    .kids-voices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  #tour.kids-tour .tour-card { width: min(440px, calc(100vw - 20px)); border-radius: 24px; padding: 22px; font-size: 17px; }
+  #tour.kids-tour .tour-card h3 { font-size: 22px; }
+  #tour.kids-tour .tour-card p { font-size: 17px; }
+  #tour.kids-tour .tour-actions button { font-size: 16px; padding: 10px 16px; border-radius: 14px; }
+
   /* ---------- Samouczek ---------- */
   #tour { position: fixed; inset: 0; z-index: 70; display: none; }
   #tour.open { display: block; }
@@ -761,6 +1042,7 @@
     <button id="btnImport" data-i18n-title="top.importTitle"><svg class="ic"><use href="#i-upload"/></svg><span data-i18n="top.import"></span></button>
     <button id="btnExport" class="primary" data-i18n-title="top.exportTitle"><svg class="ic"><use href="#i-download"/></svg><span data-i18n="top.export"></span></button>
     <span class="vsep"></span>
+    <button id="btnKids" class="ghost" data-i18n-title="top.kidsTitle"><span>🧸</span><span data-i18n="top.kids"></span></button>
     <span class="prefs" id="prefsGroup">
       <span class="lang-switch" role="group" data-i18n-title="top.langTitle">
         <button data-lang="pl">PL</button>
@@ -921,6 +1203,124 @@
   <a href="#about" id="lnkAbout" data-i18n="footer.about"></a>
 </footer>
 
+<!-- Wybór trybu (po uruchomieniu) -->
+<div id="modePicker" role="dialog" aria-modal="true" aria-labelledby="modeTitle">
+  <div class="mode-box">
+    <div class="logo"><svg class="ic"><use href="#i-wave"/></svg></div>
+    <h1 id="modeTitle" data-i18n="mode.title"></h1>
+    <p class="mode-sub" data-i18n="mode.subtitle"></p>
+    <div class="mode-cards">
+      <button class="mode-card" data-mode="studio">
+        <span class="mode-last" data-i18n="mode.last"></span>
+        <span class="mode-emoji">🎛️</span>
+        <span class="mode-name" data-i18n="mode.studio"></span>
+        <span class="mode-desc" data-i18n="mode.studioDesc"></span>
+      </button>
+      <button class="mode-card kids-card" data-mode="kids">
+        <span class="mode-last" data-i18n="mode.last"></span>
+        <span class="mode-emoji">🧸</span>
+        <span class="mode-name" data-i18n="mode.kids"></span>
+        <span class="mode-desc" data-i18n="mode.kidsDesc"></span>
+      </button>
+    </div>
+    <div class="mode-lang">
+      <span class="lang-switch" role="group" data-i18n-title="top.langTitle">
+        <button data-lang="pl">PL</button>
+        <button data-lang="en">EN</button>
+      </span>
+    </div>
+    <p class="mode-license" data-i18n-html="app.licenseInfo"></p>
+  </div>
+</div>
+
+<!-- Tryb dziecięcy -->
+<div id="kids">
+  <header class="kids-top">
+    <div class="kids-logo">
+      <span class="kids-logo-icon">🎤</span>
+      <span>RockVoc <small data-i18n="kids.subtitle"></small></span>
+    </div>
+    <div class="kids-top-actions">
+      <span class="kids-style-switch" role="group" data-i18n-title="kids.styleTitle">
+        <button data-style-id="colorful">🌈 <span data-i18n="kids.styleColorful"></span></button>
+        <button data-style-id="girl">👧 <span data-i18n="kids.styleGirl"></span></button>
+        <button data-style-id="boy">👦 <span data-i18n="kids.styleBoy"></span></button>
+      </span>
+      <span class="lang-switch" role="group" data-i18n-title="top.langTitle">
+        <button data-lang="pl">PL</button>
+        <button data-lang="en">EN</button>
+      </span>
+      <button class="kids-round" id="kidsHelp" data-i18n-title="kids.helpTitle">❓</button>
+      <button class="kids-exit" id="kidsExit" data-i18n-title="kids.exitTitle"><span class="hold-fill"></span><span class="kids-exit-label">🔒 <span data-i18n="kids.exit"></span></span></button>
+    </div>
+  </header>
+  <div class="kids-main">
+      <section class="kids-card" id="kidsSongCard">
+        <h2>🎵 <span data-i18n="kids.songTitle"></span></h2>
+        <div id="kidsSongChoose">
+          <p class="kids-question" data-i18n="kids.songQuestion"></p>
+          <button class="kids-source kids-source-wide" id="kidsPickRecord"><span class="kids-source-emoji">🎙️</span><span class="kids-source-name" data-i18n="kids.recordBacking"></span><small data-i18n="kids.recordBackingHint"></small></button>
+          <p class="kids-load-label" data-i18n="kids.loadLabel"></p>
+          <button class="kids-source kids-source-wide" id="kidsPickFile"><span class="kids-source-emoji">📁</span><span class="kids-source-name" data-i18n="kids.fromFile"></span><small data-i18n="kids.fromFileHint"></small></button>
+          <p class="kids-hint" data-i18n="kids.noSongHint"></p>
+        </div>
+        <div id="kidsSongRecord" hidden>
+          <p class="kids-hint kids-hint-top" data-i18n="kids.backingHint"></p>
+          <div class="kids-backing">
+            <button class="kids-backing-rec" id="kidsBackingRec"><span class="kids-backing-icon" id="kidsBackingIcon">●</span><span id="kidsBackingLabel"></span></button>
+            <div class="kids-backing-timer" id="kidsBackingTimer">0:00</div>
+          </div>
+          <div class="kids-row"><button id="kidsSongChangeRec">↩ <span data-i18n="kids.changeSong"></span></button></div>
+        </div>
+        <div id="kidsSongFile" hidden>
+          <div class="kids-file-box"><span class="kids-file-emoji">🎶</span><span id="kidsFileName"></span></div>
+          <div class="kids-row">
+            <button id="kidsFilePreview"></button>
+            <button id="kidsSongChangeFile">↩ <span data-i18n="kids.changeSong"></span></button>
+          </div>
+          <p class="kids-hint" data-i18n="kids.fileHint"></p>
+        </div>
+      </section>
+      <section class="kids-card kids-stage" id="kidsStageCard">
+        <div class="kids-mic-wrap">
+          <div class="kids-mic" id="kidsMic"><div class="kids-mic-glow"></div><div class="kids-mic-face">🎤</div></div>
+          <button class="kids-countdown-toggle on" id="kidsCountdownToggle" aria-pressed="true" data-i18n-title="kids.countdownTitle">
+            <span class="kids-cd-clock">⏱️</span><span class="kids-cd-check">✔</span><span class="kids-cd-label">3-2-1</span>
+          </button>
+        </div>
+        <div class="kids-bars" id="kidsBars"></div>
+        <div class="kids-rec-row">
+          <div class="kids-slider" data-i18n-title="kids.musicTitle">
+            <span class="kids-slider-emoji">🎵</span>
+            <span class="kids-slider-label" data-i18n="kids.music"></span>
+            <div class="kids-slider-track"><input type="range" id="kidsMusicVol" min="0" max="1" step="0.01" value="0.7" data-i18n-title="kids.musicTitle"></div>
+            <span class="kids-slider-value" id="kidsMusicVal">70%</span>
+          </div>
+          <button class="kids-rec-btn" id="kidsRecord"><span class="kids-rec-icon" id="kidsRecordIcon">●</span><span id="kidsRecordLabel"></span></button>
+          <div class="kids-slider" data-i18n-title="kids.voiceTitle">
+            <span class="kids-slider-emoji">🎤</span>
+            <span class="kids-slider-label" data-i18n="kids.voiceVol"></span>
+            <div class="kids-slider-track"><input type="range" id="kidsVoiceVol" min="0" max="1" step="0.01" value="1" data-i18n-title="kids.voiceTitle"></div>
+            <span class="kids-slider-value" id="kidsVoiceVal">100%</span>
+          </div>
+        </div>
+        <div class="kids-timer" id="kidsTimer">0:00</div>
+        <div class="kids-status" id="kidsStatus"></div>
+        <button class="kids-stop-listen" id="kidsStopListen" hidden>⏹ <span data-i18n="kids.stopListening"></span></button>
+      </section>
+<section class="kids-card" id="kidsVoicesCard">
+        <h2>🎭 <span data-i18n="kids.voicesTitle"></span></h2>
+        <div class="kids-voices" id="kidsVoices"></div>
+        <p class="kids-hint" data-i18n="kids.voicesHint"></p>
+      </section>
+      <section class="kids-card" id="kidsLibraryCard">
+        <h2>⭐ <span data-i18n="kids.libraryTitle"></span></h2>
+        <div class="kids-library" id="kidsLibrary"></div>
+      </section>
+  </div>
+  <p class="kids-license" data-i18n-html="app.licenseInfo"></p>
+</div>
+
 <!-- Eksport -->
 <div class="modal" id="exportModal">
   <div class="modal-box">
@@ -1034,6 +1434,7 @@
   </div>
 </div>
 <input type="file" id="fileImport" accept="audio/*,video/webm,.mp3,.wav,.ogg,.oga,.flac,.m4a,.aac,.webm,.opus" multiple hidden>
+<input type="file" id="kidsFileInput" accept="audio/*,.mp3,.wav,.ogg,.oga,.flac,.m4a,.aac,.webm,.opus" hidden>
 <input type="file" id="fileProject" accept=".wokal" hidden>
 
 <script>
@@ -1044,7 +1445,6 @@
    ================================================================ */
 const ROW_HEIGHT = 112;
 const RULER_HEIGHT = 30;
-const HEADER_WIDTH = 270;
 const PEAK_BIN = 256;
 const MAX_UNDO = 40;
 const MIN_ZOOM = 2;
@@ -1232,7 +1632,7 @@ const I18N = {
     'rec.countIn': 'Odliczanie', 'rec.countInTitle': 'Przed nagraniem usłyszysz 4 uderzenia metronomu',
     'rec.metronome': 'Metronom', 'rec.metronomeTitle': 'Klikanie w rytm podczas odtwarzania i nagrywania (nie trafia do eksportu)',
     'rec.bpmTitle': 'Tempo w uderzeniach na minutę',
-    'mic.on': 'Włącz', 'mic.active': 'Włączony', 'mic.title': 'Włącz mikrofon, aby sprawdzić poziom przed nagraniem',
+    'mic.on': 'Włącz', 'mic.active': 'Włączony', 'mic.title': 'Włącz mikrofon, aby sprawdzić poziom przed nagraniem. Śpiewasz do podkładu bez słuchawek? Włącz „Usuwanie echa” w Ustawieniach.',
     'mic.meterTitle': 'Poziom mikrofonu – celuj w zielone i żółte, unikaj czerwonego',
     'mic.gain': 'Czułość', 'mic.gainTitle': 'Cyfrowe wzmocnienie sygnału z mikrofonu',
     'mic.monitor': 'Odsłuch', 'mic.monitorTitle': 'Słyszysz swój głos w słuchawkach podczas nagrywania. Używaj TYLKO ze słuchawkami!',
@@ -1313,7 +1713,7 @@ const I18N = {
     'canvas.muted': ' (wyciszona)', 'canvas.recording': '● NAGRYWANIE',
     'msg.stopRecordingFirst': 'Najpierw zatrzymaj nagrywanie.', 'msg.undone': 'Cofnięto', 'msg.redone': 'Ponowiono',
     'msg.noMicApi': 'Przeglądarka nie udostępnia mikrofonu. Otwórz plik w Chrome/Edge/Firefox (lokalnie lub przez https).',
-    'msg.micOn': 'Mikrofon włączony – zaśpiewaj próbnie i obserwuj pasek poziomu.',
+    'msg.micOn': 'Mikrofon włączony – zaśpiewaj próbnie i obserwuj pasek poziomu. Bez słuchawek podkład nagra się też z głośników – pomogą słuchawki albo „Usuwanie echa” w Ustawieniach.',
     'msg.micDenied': 'Brak zgody na mikrofon. Kliknij ikonę kłódki/mikrofonu na pasku adresu i zezwól na dostęp.',
     'msg.micNotFound': 'Nie znaleziono mikrofonu. Podłącz mikrofon i spróbuj ponownie.',
     'msg.micUnavailable': 'Wybrany mikrofon jest niedostępny – wybierz inny w Ustawieniach.',
@@ -1371,6 +1771,56 @@ const I18N = {
     'tour.export.text': 'Gotowy utwór zapiszesz tutaj jako MP3 lub WAV. Żeby wrócić do pracy później, użyj „Zapisz” – zapisuje cały projekt ze ścieżkami.',
     'tour.finish.title': 'Gotowe!',
     'tour.finish.text': 'Tu zmienisz język i motyw kolorystyczny, znajdziesz ustawienia mikrofonu i pomoc ze skrótami klawiszowymi. Miłego nagrywania!',
+    'mode.title': 'Jak chcesz dziś nagrywać?', 'mode.subtitle': 'Tryb możesz zmienić w każdej chwili.',
+    'mode.studio': 'Studio', 'mode.studioDesc': 'Wszystkie narzędzia: ścieżki, efekty, edycja i eksport.',
+    'mode.kids': 'Tryb dziecięcy', 'mode.kidsDesc': 'Duże przyciski, zabawne głosy i śpiewanie do piosenki.',
+    'mode.last': 'Ostatnio używany',
+    'top.kids': 'Dzieci', 'top.kidsTitle': 'Przełącz na tryb dziecięcy',
+    'kids.subtitle': 'studio dla dzieci',
+    'kids.styleTitle': 'Kolory', 'kids.styleColorful': 'Kolorowy', 'kids.styleGirl': 'Dziewczynka', 'kids.styleBoy': 'Chłopiec',
+    'kids.songQuestion': 'Skąd weźmiemy podkład?',
+    'kids.recordBacking': 'Nagraj podkład', 'kids.recordBackingHint': 'np. gitara, pianino, klaskanie albo beatbox',
+    'kids.loadLabel': 'Wczytaj:',
+    'kids.backingHint': 'Zagraj albo zaśpiewaj podkład do mikrofonu. Potem nagrasz do niego swój głos.',
+    'kids.backingName': 'Mój podkład', 'kids.backingSaved': 'Podkład gotowy! Teraz naciśnij duży przycisk NAGRAJ i śpiewaj 🎤',
+    'kids.countdownTitle': 'Odliczanie 3-2-1 przed nagraniem. Odznacz, żeby nagrywanie startowało od razu.',
+    'kids.seekTitle': 'Przewiń nagranie',
+    'kids.fromFile': 'Z pliku', 'kids.fromFileHint': 'MP3, WAV… z komputera lub telefonu',
+    'kids.noSongHint': 'Możesz też śpiewać bez podkładu – po prostu naciśnij NAGRAJ.',
+    'kids.changeSong': 'Zmień podkład', 'kids.preview': 'Posłuchaj', 'kids.stopPreview': 'Zatrzymaj',
+    'kids.fileHint': 'Podkład zacznie grać od początku, gdy naciśniesz NAGRAJ, i nagra się czysto razem z Twoim głosem.',
+    'kids.fileLoaded': 'Podkład gotowy! Naciśnij NAGRAJ i śpiewaj 🎤',
+    'kids.music': 'Tło', 'kids.musicTitle': 'Głośność piosenki w nagraniu',
+    'kids.voiceVol': 'Głos', 'kids.voiceTitle': 'Głośność Twojego głosu w nagraniu',
+    'kids.stopListening': 'Zatrzymaj odsłuch', 'kids.withMusic': 'z muzyką',
+    'voice.mouse': 'Mysz', 'voice.dino': 'Dinozaur', 'voice.ghost': 'Duch',
+    'voice.underwater': 'Pod wodą', 'voice.choir': 'Chór', 'voice.megaphone': 'Megafon',
+    'kids.exit': 'Przytrzymaj, aby wyjść', 'kids.exitTitle': 'Przytrzymaj 3 sekundy, aby wrócić do studia',
+    'kids.helpTitle': 'Pokaż, jak to działa',
+    'kids.songTitle': 'Podkład',
+    'kids.record': 'NAGRAJ', 'kids.stop': 'STOP', 'kids.getReady': 'UWAGA…',
+    'kids.recordHint': 'Naciśnij czerwony przycisk i śpiewaj!', 'kids.countdownHint': 'Przygotuj się…',
+    'kids.recordingHint': 'Nagrywam! Naciśnij STOP, gdy skończysz.',
+    'kids.voicesTitle': 'Zabawne głosy', 'kids.voicesHint': 'Kliknij głos – nagranie od razu nim zabrzmi.',
+    'voice.normal': 'Zwykły', 'voice.robot': 'Robot', 'voice.chipmunk': 'Wiewiórka', 'voice.monster': 'Potwór',
+    'voice.alien': 'Kosmita', 'voice.cave': 'Jaskinia', 'voice.star': 'Gwiazda', 'voice.phone': 'Telefon',
+    'kids.voiceSet': 'Następne nagranie zabrzmi jak: {voice}',
+    'kids.libraryTitle': 'Moje nagrania', 'kids.libraryEmpty': 'Tu pojawią się Twoje nagrania. Nagraj coś! 🎤',
+    'kids.recordingName': 'Nagranie {n}',
+    'kids.play': 'Odtwórz', 'kids.stopPlay': 'Zatrzymaj', 'kids.download': 'Pobierz', 'kids.delete': 'Usuń',
+    'kids.confirmDelete': 'Usunąć to nagranie?',
+    'kids.tooShort': 'Za krótko! Spróbuj nagrać trochę dłużej.', 'kids.saved': 'Super! Nagranie gotowe 🎉',
+    'kids.preparing': 'Przygotowuję plik…', 'kids.downloaded': 'Pobrano: {file}',
+    'kids.wavFallback': 'Nie udało się zrobić MP3 (brak internetu?) – zapisuję jako WAV.',
+    'tour.kidsSong.title': 'Wybierz podkład 🎵',
+    'tour.kidsSong.text': 'Nagraj własny podkład albo wczytaj go z pliku. Możesz też śpiewać bez podkładu!',
+    'app.licenseInfo': '🆓 <b>RockVoc jest darmowy</b> – możesz go używać bez opłat (licencja MIT). 🏠 Nagrania z cudzymi piosenkami są tylko do <b>użytku domowego</b> – nie publikuj ich w internecie bez zgody autorów piosenek.',
+    'tour.kidsRecord.title': 'Naciśnij czerwony przycisk 🔴',
+    'tour.kidsRecord.text': 'Po odliczaniu 3-2-1 śpiewaj albo mów. Kiedy skończysz, naciśnij STOP.',
+    'tour.kidsVoices.title': 'Wybierz zabawny głos 🤖',
+    'tour.kidsVoices.text': 'Robot, wiewiórka, potwór… Kliknij głos, a nagranie od razu nim zabrzmi.',
+    'tour.kidsLibrary.title': 'Posłuchaj i pobierz ⭐',
+    'tour.kidsLibrary.text': 'Tu są Twoje nagrania. ▶ odtwarza, a ⬇ zapisuje plik na komputerze. Baw się dobrze!',
   },
   en: {
     'app.title': 'RockVoc - vocal studio',
@@ -1391,7 +1841,7 @@ const I18N = {
     'rec.countIn': 'Count-in', 'rec.countInTitle': 'You will hear 4 metronome clicks before recording starts',
     'rec.metronome': 'Metronome', 'rec.metronomeTitle': 'Clicks in time while playing and recording (not included in the export)',
     'rec.bpmTitle': 'Tempo in beats per minute',
-    'mic.on': 'Turn on', 'mic.active': 'On', 'mic.title': 'Turn on the microphone to check the level before recording',
+    'mic.on': 'Turn on', 'mic.active': 'On', 'mic.title': 'Turn on the microphone to check the level before recording. Singing to a backing track without headphones? Turn on “Echo cancellation” in Settings.',
     'mic.meterTitle': 'Microphone level – aim for green and yellow, avoid red',
     'mic.gain': 'Gain', 'mic.gainTitle': 'Digital boost of the microphone signal',
     'mic.monitor': 'Monitor', 'mic.monitorTitle': 'Hear your own voice in headphones while recording. Use ONLY with headphones!',
@@ -1472,7 +1922,7 @@ const I18N = {
     'canvas.muted': ' (muted)', 'canvas.recording': '● RECORDING',
     'msg.stopRecordingFirst': 'Stop the recording first.', 'msg.undone': 'Undone', 'msg.redone': 'Redone',
     'msg.noMicApi': 'This browser does not provide microphone access. Open the file in Chrome/Edge/Firefox (locally or over https).',
-    'msg.micOn': 'Microphone on – sing a test line and watch the level bar.',
+    'msg.micOn': 'Microphone on – sing a test line and watch the level bar. Without headphones the backing track is also recorded from the speakers – use headphones or “Echo cancellation” in Settings.',
     'msg.micDenied': 'Microphone permission denied. Click the lock/microphone icon in the address bar and allow access.',
     'msg.micNotFound': 'No microphone found. Connect a microphone and try again.',
     'msg.micUnavailable': 'The selected microphone is unavailable – choose another one in Settings.',
@@ -1530,6 +1980,56 @@ const I18N = {
     'tour.export.text': 'Save the finished song here as MP3 or WAV. To continue working later, use “Save” – it stores the whole project with all tracks.',
     'tour.finish.title': 'All set!',
     'tour.finish.text': 'Here you can switch the language and color theme, open microphone settings and find help with keyboard shortcuts. Happy recording!',
+    'mode.title': 'How do you want to record today?', 'mode.subtitle': 'You can switch modes at any time.',
+    'mode.studio': 'Studio', 'mode.studioDesc': 'All the tools: tracks, effects, editing and export.',
+    'mode.kids': 'Kids mode', 'mode.kidsDesc': 'Big buttons, funny voices and singing along to a song.',
+    'mode.last': 'Last used',
+    'top.kids': 'Kids', 'top.kidsTitle': 'Switch to kids mode',
+    'kids.subtitle': 'kids studio',
+    'kids.styleTitle': 'Colors', 'kids.styleColorful': 'Colorful', 'kids.styleGirl': 'Girl', 'kids.styleBoy': 'Boy',
+    'kids.songQuestion': 'Where should the backing track come from?',
+    'kids.recordBacking': 'Record a backing track', 'kids.recordBackingHint': 'e.g. guitar, piano, clapping or beatbox',
+    'kids.loadLabel': 'Load:',
+    'kids.backingHint': 'Play or sing a backing track into the microphone. Then record your voice over it.',
+    'kids.backingName': 'My backing track', 'kids.backingSaved': 'Backing track ready! Now press the big RECORD button and sing 🎤',
+    'kids.countdownTitle': '3-2-1 countdown before recording. Untick it to start recording right away.',
+    'kids.seekTitle': 'Move through the recording',
+    'kids.fromFile': 'From a file', 'kids.fromFileHint': 'MP3, WAV… from your computer or phone',
+    'kids.noSongHint': 'You can also sing without a backing track – just press RECORD.',
+    'kids.changeSong': 'Change backing track', 'kids.preview': 'Listen', 'kids.stopPreview': 'Stop',
+    'kids.fileHint': 'The backing track starts from the beginning when you press RECORD and is recorded cleanly together with your voice.',
+    'kids.fileLoaded': 'Backing track ready! Press RECORD and sing 🎤',
+    'kids.music': 'Music', 'kids.musicTitle': 'Song volume in the recording',
+    'kids.voiceVol': 'Voice', 'kids.voiceTitle': 'Your voice volume in the recording',
+    'kids.stopListening': 'Stop listening', 'kids.withMusic': 'with music',
+    'voice.mouse': 'Mouse', 'voice.dino': 'Dinosaur', 'voice.ghost': 'Ghost',
+    'voice.underwater': 'Underwater', 'voice.choir': 'Choir', 'voice.megaphone': 'Megaphone',
+    'kids.exit': 'Hold to exit', 'kids.exitTitle': 'Hold for 3 seconds to go back to the studio',
+    'kids.helpTitle': 'Show how it works',
+    'kids.songTitle': 'Backing track',
+    'kids.record': 'RECORD', 'kids.stop': 'STOP', 'kids.getReady': 'READY…',
+    'kids.recordHint': 'Press the red button and sing!', 'kids.countdownHint': 'Get ready…',
+    'kids.recordingHint': 'Recording! Press STOP when you\'re done.',
+    'kids.voicesTitle': 'Funny voices', 'kids.voicesHint': 'Tap a voice – your recording plays with it right away.',
+    'voice.normal': 'Normal', 'voice.robot': 'Robot', 'voice.chipmunk': 'Chipmunk', 'voice.monster': 'Monster',
+    'voice.alien': 'Alien', 'voice.cave': 'Cave', 'voice.star': 'Star', 'voice.phone': 'Phone',
+    'kids.voiceSet': 'Your next recording will sound like: {voice}',
+    'kids.libraryTitle': 'My recordings', 'kids.libraryEmpty': 'Your recordings will appear here. Record something! 🎤',
+    'kids.recordingName': 'Recording {n}',
+    'kids.play': 'Play', 'kids.stopPlay': 'Stop', 'kids.download': 'Download', 'kids.delete': 'Delete',
+    'kids.confirmDelete': 'Delete this recording?',
+    'kids.tooShort': 'Too short! Try recording a bit longer.', 'kids.saved': 'Great! Your recording is ready 🎉',
+    'kids.preparing': 'Preparing the file…', 'kids.downloaded': 'Downloaded: {file}',
+    'kids.wavFallback': 'Couldn\'t make an MP3 (no internet?) – saving as WAV.',
+    'tour.kidsSong.title': 'Pick a backing track 🎵',
+    'tour.kidsSong.text': 'Record your own backing track or load one from a file. You can also sing without one!',
+    'app.licenseInfo': '🆓 <b>RockVoc is free</b> – you can use it at no cost (MIT license). 🏠 Recordings with other people\'s songs are for <b>home use only</b> – don\'t publish them online without the song authors\' permission.',
+    'tour.kidsRecord.title': 'Press the red button 🔴',
+    'tour.kidsRecord.text': 'After the 3-2-1 countdown, sing or talk. When you\'re done, press STOP.',
+    'tour.kidsVoices.title': 'Pick a funny voice 🤖',
+    'tour.kidsVoices.text': 'Robot, chipmunk, monster… Tap a voice and your recording plays with it right away.',
+    'tour.kidsLibrary.title': 'Listen and download ⭐',
+    'tour.kidsLibrary.text': 'Here are your recordings. ▶ plays them and ⬇ saves the file to your computer. Have fun!',
   },
 };
 
@@ -1547,6 +2047,7 @@ function applyStaticTranslations() {
   document.querySelectorAll('[data-i18n]').forEach((element) => { element.textContent = t(element.dataset.i18n); });
   document.querySelectorAll('[data-i18n-html]').forEach((element) => { element.innerHTML = t(element.dataset.i18nHtml); });
   document.querySelectorAll('[data-i18n-title]').forEach((element) => { element.title = t(element.dataset.i18nTitle); });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((element) => { element.placeholder = t(element.dataset.i18nPlaceholder); });
 }
 
 /* ================================================================
@@ -2121,6 +2622,17 @@ class VocalRecorderProcessor extends AudioWorkletProcessor {
 registerProcessor('vocal-recorder', VocalRecorderProcessor);
 `;
 
+// Gdy podkład gra z aplikacji (tryb dziecięcy), mikrofon nie powinien go łapać z głośników
+let micEchoOverride = false;
+async function setMicEchoOverride(enabled) {
+  if (micEchoOverride === enabled) return;
+  micEchoOverride = enabled;
+  if (audio.micStream && !state.isRecording && !kids.isRecording) {
+    releaseMic();
+    await ensureMic();
+  }
+}
+
 async function ensureMic() {
   if (audio.micStream) return;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -2129,7 +2641,7 @@ async function ensureMic() {
   const ctx = ensureAudio();
   const constraints = {
     audio: {
-      echoCancellation: settings.echoCancellation,
+      echoCancellation: settings.echoCancellation || micEchoOverride,
       noiseSuppression: settings.noiseSuppression,
       autoGainControl: settings.autoGainControl,
     },
@@ -2201,17 +2713,7 @@ function createWorkletRecorder(ctx) {
   let chunks = [];
   let onChunk = null;
   let resolveStop = null;
-  node.port.onmessage = (event) => {
-    const message = event.data;
-    if (message.type === 'chunk') {
-      chunks.push(message.data);
-      if (onChunk) onChunk(message.data);
-    } else if (message.type === 'stopped' && resolveStop) {
-      resolveStop(concatFloat32(chunks));
-      resolveStop = null;
-    }
-  };
-  return {
+  const recorder = {
     node,
     start(startTime, chunkCallback) {
       chunks = [];
@@ -2222,6 +2724,17 @@ function createWorkletRecorder(ctx) {
       return new Promise((resolve) => { resolveStop = resolve; node.port.postMessage({ type: 'stop' }); });
     },
   };
+  node.port.onmessage = (event) => {
+    const message = event.data;
+    if (message.type === 'chunk') {
+      chunks.push(message.data);
+      if (onChunk) onChunk(message.data);
+    } else if (message.type === 'stopped' && resolveStop) {
+      resolveStop(concatFloat32(chunks));
+      resolveStop = null;
+    }
+  };
+  return recorder;
 }
 
 /** Zapasowy rejestrator dla starszych przeglądarek */
@@ -3014,7 +3527,7 @@ function timeToX(time) { return time * state.zoom - scrollX(); }
 function xToTime(x) { return (x + scrollX()) / state.zoom; }
 
 function layoutTimeline() {
-  canvasWidth = Math.max(100, workspace.clientWidth - HEADER_WIDTH);
+  canvasWidth = Math.max(100, workspace.clientWidth - $('#headers').offsetWidth); // kolumna ścieżek jest węższa na telefonie
   canvasHeight = RULER_HEIGHT + Math.max(1, state.tracks.length) * ROW_HEIGHT + ROW_HEIGHT;
   const contentWidth = Math.max(canvasWidth, (projectDuration() + 60) * state.zoom);
   $('#timeline').style.width = `${contentWidth}px`;
@@ -3106,7 +3619,7 @@ function readCanvasTheme() {
 }
 function currentTheme() {
   const id = document.documentElement.getAttribute('data-theme');
-  return THEMES.some((theme) => theme.id === id) ? id : 'noc';
+  return THEMES.some((theme) => theme.id === id) ? id : 'piasek';
 }
 function applyTheme(id) {
   if (!THEMES.some((theme) => theme.id === id)) return;
@@ -3432,6 +3945,7 @@ function animationFrame() {
     updateTimeDisplay();
   }
   const inputPeak = drawMeter($('#inputMeter'), audio.micAnalyser, meterState.input);
+  if (isKidsMode()) updateKidsLive(inputPeak);
   drawMeter($('#masterMeter'), audio.masterAnalyser, meterState.master);
   if (inputPeak >= 0.99 && performance.now() - lastClipWarning > 4000) {
     lastClipWarning = performance.now();
@@ -3839,9 +4353,65 @@ document.querySelectorAll('[data-lang]').forEach((button) => {
 $('#tourNext').addEventListener('click', () => moveTour(1));
 $('#tourBack').addEventListener('click', () => moveTour(-1));
 $('#tourSkip').addEventListener('click', endTour);
-$('#helpTour').addEventListener('click', startTour);
-$('#hintTour').addEventListener('click', startTour);
+$('#helpTour').addEventListener('click', () => startTour('studio'));
+$('#hintTour').addEventListener('click', () => startTour('studio'));
 window.addEventListener('resize', positionTour);
+
+// Wybór trybu i tryb dziecięcy
+document.querySelectorAll('.mode-card').forEach((card) => card.addEventListener('click', () => chooseMode(card.dataset.mode)));
+$('#btnKids').addEventListener('click', enterKidsMode);
+$('#kidsHelp').addEventListener('click', () => startTour('kids'));
+document.querySelectorAll('[data-style-id]').forEach((button) => button.addEventListener('click', () => applyKidsStyle(button.dataset.styleId)));
+$('#kidsRecord').addEventListener('click', kidsToggleRecording);
+$('#kidsExit').addEventListener('pointerdown', startKidsExitHold);
+['pointerup', 'pointerleave', 'pointercancel'].forEach((type) => $('#kidsExit').addEventListener(type, cancelKidsExitHold));
+$('#kidsVoices').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-voice]');
+  if (button) kidsSelectVoice(button.dataset.voice);
+});
+// pasek przewijania nagrania: przesuwanie pokazuje czas, puszczenie odtwarza od tego miejsca
+$('#kidsLibrary').addEventListener('input', (event) => {
+  const seek = event.target.closest('.kids-seek');
+  if (!seek) return;
+  kids.seekDragging = true;
+  const recording = kidsRecording(Number(seek.dataset.id));
+  if (recording) $(`[data-seek-time="${recording.id}"]`).textContent = `${shortTime(parseFloat(seek.value))} / ${shortTime(recordingDuration(recording))}`;
+});
+$('#kidsLibrary').addEventListener('change', (event) => {
+  const seek = event.target.closest('.kids-seek');
+  if (!seek) return;
+  kids.seekDragging = false;
+  kidsPlay(Number(seek.dataset.id), parseFloat(seek.value));
+});
+$('#kidsCountdownToggle').addEventListener('click', () => setKidsCountdown(!kids.countdown));
+$('#kidsPickRecord').addEventListener('click', () => kidsShowSongView('record'));
+$('#kidsBackingRec').addEventListener('click', kidsToggleBackingRecording);
+$('#kidsSongChangeRec').addEventListener('click', kidsChangeSong);
+$('#kidsLibrary').addEventListener('click', (event) => {
+  if (event.target.closest('.kids-seek-row')) return; // kliknięcie w pasek przewijania nie przerysowuje listy
+  const card = event.target.closest('.kids-rec');
+  if (!card) return;
+  const id = Number(card.dataset.id);
+  const action = event.target.closest('[data-action]');
+  kids.selectedId = id;
+  if (!action) { renderKidsVoices(); renderKidsLibrary(); return; }
+  if (action.dataset.action === 'play') {
+    if (kids.playing && kids.playing.id === id) kidsStopPlayback();
+    else kidsPlay(id);
+  } else if (action.dataset.action === 'download') {
+    kidsDownload(id);
+  } else if (action.dataset.action === 'delete') {
+    kidsDelete(id);
+  }
+  renderKidsVoices();
+});
+$('#kidsPickFile').addEventListener('click', () => $('#kidsFileInput').click());
+$('#kidsFileInput').addEventListener('change', (event) => { kidsFileSelected(event.target.files[0]); event.target.value = ''; });
+$('#kidsFilePreview').addEventListener('click', kidsToggleSongPreview);
+$('#kidsSongChangeFile').addEventListener('click', kidsChangeSong);
+$('#kidsStopListen').addEventListener('click', kidsStopPlayback);
+$('#kidsMusicVol').addEventListener('input', (event) => kidsSetVolume('music', parseFloat(event.target.value)));
+$('#kidsVoiceVol').addEventListener('input', (event) => kidsSetVolume('voice', parseFloat(event.target.value)));
 $('#themeMenu').addEventListener('click', (event) => {
   const item = event.target.closest('[data-theme-id]');
   if (!item) return;
@@ -3991,7 +4561,7 @@ document.addEventListener('keydown', (event) => {
   }
   if (event.key === 'Escape' && $('#themeMenu').classList.contains('open')) { setThemeMenuOpen(false); return; }
   if (event.key === 'Escape' && anyModalOpen()) { document.querySelectorAll('.modal.open').forEach((modal) => modal.classList.remove('open')); return; }
-  if (typing || anyModalOpen()) return;
+  if (typing || anyModalOpen() || isKidsMode() || $('#modePicker').classList.contains('open')) return;
   const ctrl = event.ctrlKey || event.metaKey;
   const key = event.key.toLowerCase();
   if (event.code === 'Space') { event.preventDefault(); togglePlay(); }
@@ -4028,8 +4598,828 @@ window.addEventListener('drop', (event) => {
 });
 
 window.addEventListener('beforeunload', (event) => {
-  if (state.tracks.some((track) => track.buffer)) { event.preventDefault(); event.returnValue = ''; }
+  if (state.tracks.some((track) => track.buffer) || kids.recordings.length) { event.preventDefault(); event.returnValue = ''; }
 });
+
+/* ================================================================
+   TRYB DZIECIĘCY
+   ================================================================ */
+const MODE_STORAGE_KEY = 'rockvoc-mode';
+const KIDS_VOICES = [
+  // tail = ile sekund efekt (echo, pogłos) wybrzmiewa po końcu nagrania
+  { id: 'normal', emoji: '🙂', color: '#fff3bf', tail: 0.2 },
+  { id: 'robot', emoji: '🤖', color: '#d0e7ff', tail: 0.5 },
+  { id: 'chipmunk', emoji: '🐿️', color: '#ffe0cc', tail: 0.2 },
+  { id: 'monster', emoji: '👹', color: '#dcf7d4', tail: 2.6 },
+  { id: 'alien', emoji: '👽', color: '#e6fcd9', tail: 0.3 },
+  { id: 'cave', emoji: '🏔️', color: '#e5dcff', tail: 3.5 },
+  { id: 'star', emoji: '🎤', color: '#ffe0f0', tail: 2.8 },
+  { id: 'phone', emoji: '📞', color: '#fff7c2', tail: 0.2 },
+  { id: 'mouse', emoji: '🐭', color: '#f1e4ff', tail: 0.2 },
+  { id: 'dino', emoji: '🦖', color: '#d7f5e1', tail: 0.3 },
+  { id: 'ghost', emoji: '👻', color: '#e9edf5', tail: 3.2 },
+  { id: 'underwater', emoji: '🫧', color: '#d4f1fb', tail: 0.4 },
+  { id: 'choir', emoji: '🎶', color: '#ffe8d6', tail: 2.8 },
+  { id: 'megaphone', emoji: '📢', color: '#ffe3e3', tail: 0.2 },
+];
+const KIDS_BAR_SHAPE = [0.35, 0.6, 0.85, 1, 0.8, 0.95, 0.7, 0.9, 1, 0.75, 0.55, 0.35];
+const KIDS_COUNTDOWN_SECONDS = 3;
+
+const KIDS_COUNTDOWN_STORAGE_KEY = 'rockvoc-kids-countdown';
+function storedKidsCountdown() {
+  try { return localStorage.getItem(KIDS_COUNTDOWN_STORAGE_KEY) !== '0'; } catch (error) { return true; }
+}
+
+const kids = {
+  active: false,
+  isRecording: false,
+  countingDown: false,
+  recordStartAt: 0,
+  recordings: [],          // { id, name, buffer (głos), music (muzyka lub null), voice }
+  selectedId: null,
+  nextId: 1,
+  currentVoice: 'normal',
+  playing: null,           // odtwarzane nagranie: { id, scheduled, longest, voiceGain, musicGain, tail }
+  level: 0,
+  countdownTimer: null,
+  musicVolume: 0.7,
+  voiceVolume: 1,
+  song: null,              // podkład: { type: 'file', name, buffer }
+  songView: 'choose',      // 'choose' | 'record' | 'file'
+  countdown: storedKidsCountdown(), // odliczanie 3-2-1 przed nagraniem (domyślnie włączone)
+  recordTarget: 'voice',   // co nagrywamy: 'voice' (śpiew) albo 'backing' (podkład)
+  seekDragging: false,     // dziecko przesuwa właśnie pasek przewijania
+  songPlayback: null,      // piosenka z pliku grająca teraz: { source, gain }
+};
+
+function isKidsMode() { return kids.active; }
+
+const KIDS_STYLES = ['colorful', 'girl', 'boy'];
+const KIDS_STYLE_STORAGE_KEY = 'rockvoc-kids-style';
+function storedKidsStyle() {
+  try { return localStorage.getItem(KIDS_STYLE_STORAGE_KEY); } catch (error) { return null; }
+}
+function applyKidsStyle(style) {
+  const safeStyle = KIDS_STYLES.includes(style) ? style : 'colorful';
+  $('#kids').dataset.kidsStyle = safeStyle;
+  document.querySelectorAll('[data-style-id]').forEach((button) => {
+    const active = button.dataset.styleId === safeStyle;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  try { localStorage.setItem(KIDS_STYLE_STORAGE_KEY, safeStyle); } catch (error) { /* brak dostępu do pamięci */ }
+}
+function voiceInfo(id) { return KIDS_VOICES.find((voice) => voice.id === id) || KIDS_VOICES[0]; }
+function kidsRecording(id) { return kids.recordings.find((recording) => recording.id === id) || null; }
+
+/* ---------- Efekty głosu ---------- */
+
+/** Zmiana wysokości głosu bez zmiany długości: dwie linie opóźniające z modulowanym czasem i przenikaniem */
+function createPitchShifter(ctx, ratio) {
+  const windowSeconds = 0.1;
+  const sampleRate = ctx.sampleRate;
+  const pitchUp = ratio > 1;
+  const period = windowSeconds / Math.abs(ratio - 1);
+  const length = Math.max(2, Math.round(period * sampleRate));
+  const makeShape = (shape) => {
+    const buffer = new AudioBuffer({ numberOfChannels: 1, length, sampleRate });
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) data[i] = shape(i / length);
+    return buffer;
+  };
+  const input = ctx.createGain();
+  const output = ctx.createGain();
+  const sources = [];
+  for (const offset of [0, 0.5]) {
+    const phaseOf = (position) => (position + offset) % 1;
+    const delay = ctx.createDelay(windowSeconds * 2);
+    delay.delayTime.value = 0;
+    const ramp = ctx.createBufferSource();
+    ramp.buffer = makeShape((position) => (pitchUp ? 1 - phaseOf(position) : phaseOf(position)));
+    ramp.loop = true;
+    const depth = ctx.createGain();
+    depth.gain.value = windowSeconds;
+    ramp.connect(depth);
+    depth.connect(delay.delayTime);
+    const fade = ctx.createBufferSource();
+    fade.buffer = makeShape((position) => Math.sin(Math.PI * phaseOf(position)) ** 2);
+    fade.loop = true;
+    const amplitude = ctx.createGain();
+    amplitude.gain.value = 0;
+    fade.connect(amplitude.gain);
+    input.connect(delay);
+    delay.connect(amplitude);
+    amplitude.connect(output);
+    sources.push(ramp, fade);
+  }
+  return { input, output, sources };
+}
+
+function createRingModulator(ctx, frequency) {
+  const ring = ctx.createGain();
+  ring.gain.value = 0;
+  const oscillator = ctx.createOscillator();
+  oscillator.frequency.value = frequency;
+  oscillator.connect(ring.gain);
+  return { input: ring, output: ring, sources: [oscillator] };
+}
+
+function createEcho(ctx, time, feedbackAmount) {
+  const delay = ctx.createDelay(2);
+  delay.delayTime.value = time;
+  const feedback = ctx.createGain();
+  feedback.gain.value = feedbackAmount;
+  delay.connect(feedback);
+  feedback.connect(delay);
+  return delay;
+}
+
+function createReverbSend(ctx, amount) {
+  const convolver = ctx.createConvolver();
+  convolver.buffer = audio.reverbImpulse;
+  const send = ctx.createGain();
+  send.gain.value = amount;
+  convolver.connect(send);
+  return { input: convolver, output: send };
+}
+
+/** Łączy input → efekt → output. Zwraca źródła do uruchomienia (oscylatory, modulacje) i długość „ogona” efektu */
+function buildVoiceEffect(ctx, voiceId, input, output) {
+  const sources = [];
+  const connectChain = (...nodes) => { for (let i = 0; i < nodes.length - 1; i++) nodes[i].connect(nodes[i + 1]); };
+  switch (voiceId) {
+    case 'robot': {
+      const ring = createRingModulator(ctx, 50);
+      const comb = createEcho(ctx, 0.007, 0.55);
+      connectChain(input, ring.input);
+      ring.output.connect(output);
+      ring.output.connect(comb);
+      comb.connect(output);
+      sources.push(...ring.sources);
+      break;
+    }
+    case 'alien': {
+      const ring = createRingModulator(ctx, 240);
+      const wet = ctx.createGain();
+      wet.gain.value = 0.7;
+      const dry = ctx.createGain();
+      dry.gain.value = 0.45;
+      const flanger = ctx.createDelay(0.05);
+      flanger.delayTime.value = 0.005;
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 2.2;
+      const lfoDepth = ctx.createGain();
+      lfoDepth.gain.value = 0.003;
+      connectChain(lfo, lfoDepth, flanger.delayTime);
+      connectChain(input, ring.input);
+      connectChain(ring.output, wet, output);
+      connectChain(input, dry, output);
+      connectChain(input, flanger, output);
+      sources.push(...ring.sources, lfo);
+      break;
+    }
+    case 'chipmunk': {
+      const shifter = createPitchShifter(ctx, 1.7);
+      connectChain(input, shifter.input);
+      shifter.output.connect(output);
+      sources.push(...shifter.sources);
+      break;
+    }
+    case 'monster': {
+      const shifter = createPitchShifter(ctx, 0.65);
+      const lowBoost = ctx.createBiquadFilter();
+      lowBoost.type = 'lowshelf';
+      lowBoost.frequency.value = 220;
+      lowBoost.gain.value = 6;
+      const reverb = createReverbSend(ctx, 0.25);
+      connectChain(input, shifter.input);
+      connectChain(shifter.output, lowBoost, output);
+      lowBoost.connect(reverb.input);
+      reverb.output.connect(output);
+      sources.push(...shifter.sources);
+      break;
+    }
+    case 'cave': {
+      const echo = createEcho(ctx, 0.32, 0.5);
+      const echoTone = ctx.createBiquadFilter();
+      echoTone.type = 'lowpass';
+      echoTone.frequency.value = 2500;
+      const echoLevel = ctx.createGain();
+      echoLevel.gain.value = 0.6;
+      const reverb = createReverbSend(ctx, 0.55);
+      input.connect(output);
+      connectChain(input, echo, echoTone, echoLevel, output);
+      input.connect(reverb.input);
+      reverb.output.connect(output);
+      break;
+    }
+    case 'star': {
+      const compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.value = -24;
+      compressor.ratio.value = 4;
+      compressor.knee.value = 10;
+      const shine = ctx.createBiquadFilter();
+      shine.type = 'highshelf';
+      shine.frequency.value = 6000;
+      shine.gain.value = 4;
+      const reverb = createReverbSend(ctx, 0.45);
+      connectChain(input, compressor, shine, output);
+      shine.connect(reverb.input);
+      reverb.output.connect(output);
+      break;
+    }
+    case 'phone': {
+      const lowCut = ctx.createBiquadFilter();
+      lowCut.type = 'highpass';
+      lowCut.frequency.value = 500;
+      const highCut = ctx.createBiquadFilter();
+      highCut.type = 'lowpass';
+      highCut.frequency.value = 3000;
+      const crunch = ctx.createWaveShaper();
+      const curve = new Float32Array(1024);
+      for (let i = 0; i < curve.length; i++) { const x = (i / (curve.length - 1)) * 2 - 1; curve[i] = Math.tanh(3 * x); }
+      crunch.curve = curve;
+      const level = ctx.createGain();
+      level.gain.value = 0.8;
+      connectChain(input, lowCut, highCut, crunch, level, output);
+      break;
+    }
+    case 'mouse': {
+      const shifter = createPitchShifter(ctx, 2.1);
+      connectChain(input, shifter.input);
+      shifter.output.connect(output);
+      sources.push(...shifter.sources);
+      break;
+    }
+    case 'dino': {
+      const shifter = createPitchShifter(ctx, 0.55);
+      const growl = createSoftClipper(ctx, 2.5);
+      const lowBoost = ctx.createBiquadFilter();
+      lowBoost.type = 'lowshelf';
+      lowBoost.frequency.value = 180;
+      lowBoost.gain.value = 5;
+      const level = ctx.createGain();
+      level.gain.value = 0.8;
+      connectChain(input, shifter.input);
+      connectChain(shifter.output, growl, lowBoost, level, output);
+      sources.push(...shifter.sources);
+      break;
+    }
+    case 'ghost': {
+      const tremolo = ctx.createGain();
+      tremolo.gain.value = 0.55;
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 5.5;
+      const lfoDepth = ctx.createGain();
+      lfoDepth.gain.value = 0.45;
+      connectChain(lfo, lfoDepth, tremolo.gain);
+      const echo = createEcho(ctx, 0.28, 0.45);
+      const echoLevel = ctx.createGain();
+      echoLevel.gain.value = 0.5;
+      const reverb = createReverbSend(ctx, 0.8);
+      connectChain(input, tremolo, output);
+      connectChain(tremolo, echo, echoLevel, output);
+      tremolo.connect(reverb.input);
+      reverb.output.connect(output);
+      sources.push(lfo);
+      break;
+    }
+    case 'underwater': {
+      const muffle = ctx.createBiquadFilter();
+      muffle.type = 'lowpass';
+      muffle.frequency.value = 650;
+      muffle.Q.value = 3;
+      const wobble = ctx.createDelay(0.05);
+      wobble.delayTime.value = 0.008;
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 4.5;
+      const lfoDepth = ctx.createGain();
+      lfoDepth.gain.value = 0.004;
+      connectChain(lfo, lfoDepth, wobble.delayTime);
+      const level = ctx.createGain();
+      level.gain.value = 1.4;
+      connectChain(input, muffle, wobble, level, output);
+      sources.push(lfo);
+      break;
+    }
+    case 'choir': {
+      // głos + dwa dodatkowe głosy: wyższy (+4 półtony) i niższy (−5 półtonów) w pogłosie
+      const high = createPitchShifter(ctx, 1.26);
+      const low = createPitchShifter(ctx, 0.75);
+      const harmonyLevel = ctx.createGain();
+      harmonyLevel.gain.value = 0.55;
+      const reverb = createReverbSend(ctx, 0.4);
+      input.connect(output);
+      input.connect(high.input);
+      input.connect(low.input);
+      high.output.connect(harmonyLevel);
+      low.output.connect(harmonyLevel);
+      harmonyLevel.connect(output);
+      harmonyLevel.connect(reverb.input);
+      input.connect(reverb.input);
+      reverb.output.connect(output);
+      sources.push(...high.sources, ...low.sources);
+      break;
+    }
+    case 'megaphone': {
+      const lowCut = ctx.createBiquadFilter();
+      lowCut.type = 'highpass';
+      lowCut.frequency.value = 650;
+      const highCut = ctx.createBiquadFilter();
+      highCut.type = 'lowpass';
+      highCut.frequency.value = 2600;
+      const level = ctx.createGain();
+      level.gain.value = 0.6;
+      connectChain(input, lowCut, createSoftClipper(ctx, 8), highCut, level, output);
+      break;
+    }
+    default:
+      input.connect(output);
+  }
+  return { sources, tail: voiceInfo(voiceId).tail };
+}
+
+/** Łagodne przesterowanie (tanh) – „chrypka” głosu */
+function createSoftClipper(ctx, drive) {
+  const shaper = ctx.createWaveShaper();
+  const curve = new Float32Array(1024);
+  for (let i = 0; i < curve.length; i++) {
+    const x = (i / (curve.length - 1)) * 2 - 1;
+    curve[i] = Math.tanh(drive * x) / Math.tanh(drive);
+  }
+  shaper.curve = curve;
+  return shaper;
+}
+/* ---------- Tryb i ekran wyboru ---------- */
+function rememberMode(mode) {
+  try { localStorage.setItem(MODE_STORAGE_KEY, mode); } catch (error) { /* brak dostępu do pamięci */ }
+}
+function showModePicker() {
+  let lastMode = null;
+  try { lastMode = localStorage.getItem(MODE_STORAGE_KEY); } catch (error) { /* brak dostępu do pamięci */ }
+  document.querySelectorAll('.mode-card').forEach((card) => card.classList.toggle('last', card.dataset.mode === lastMode));
+  $('#modePicker').classList.add('open');
+}
+function chooseMode(mode) {
+  $('#modePicker').classList.remove('open');
+  if (mode === 'kids') enterKidsMode();
+  else enterStudioMode();
+}
+function enterKidsMode() {
+  if (state.isRecording) { toast(t('msg.stopRecordingFirst'), 'warn'); return; }
+  haltPlayback();
+  setThemeMenuOpen(false);
+  document.querySelectorAll('.modal.open').forEach((modal) => modal.classList.remove('open'));
+  kids.active = true;
+  rememberMode('kids');
+  $('#kids').classList.add('open');
+  renderKids();
+  updateKidsEcho();
+  if (!tourAlreadySeen('kids')) setTimeout(() => startTour('kids'), 400);
+}
+function enterStudioMode() {
+  if (kids.isRecording || kids.countingDown) kidsStopRecording();
+  kidsStopPlayback();
+  kidsStopSongPlayback();
+  kids.active = false;
+  updateKidsEcho();
+  rememberMode('studio');
+  $('#kids').classList.remove('open');
+  layoutTimeline();
+  if (!tourAlreadySeen('studio')) setTimeout(() => startTour('studio'), 400);
+}
+
+/* ---------- Widok ---------- */
+function renderKids() {
+  if (!kids.active) return;
+  renderKidsVoices();
+  renderKidsLibrary();
+  renderKidsRecordButton();
+  renderKidsSong();
+  renderKidsVolumes();
+}
+function renderKidsVoices() {
+  $('#kidsVoices').innerHTML = KIDS_VOICES.map((voice) => {
+    const name = escapeHtml(t(`voice.${voice.id}`));
+    const selected = kidsRecording(kids.selectedId);
+    const activeVoice = selected ? selected.voice : kids.currentVoice;
+    return `<button class="kids-voice ${voice.id === activeVoice ? 'active' : ''}" data-voice="${voice.id}" style="--voice-bg:${voice.color}" title="${name}">
+      <span class="kids-voice-emoji">${voice.emoji}</span>${name}</button>`;
+  }).join('');
+}
+function recordingDuration(recording) {
+  return Math.max(recording.buffer.duration, recording.music ? recording.music.duration : 0);
+}
+function shortTime(seconds) { return formatTime(seconds).replace(/\.\d$/, ''); }
+/** Bieżące miejsce odtwarzania nagrania (sekundy) */
+function kidsPlaybackPosition() {
+  const playing = kids.playing;
+  if (!playing || !audio.ctx) return 0;
+  return clamp(playing.offset + audio.ctx.currentTime - playing.startedAt, 0, playing.duration);
+}
+function renderKidsLibrary() {
+  $('#kidsStopListen').hidden = !kids.playing;
+  const list = $('#kidsLibrary');
+  if (!kids.recordings.length) {
+    list.innerHTML = `<div class="kids-empty">${escapeHtml(t('kids.libraryEmpty'))}</div>`;
+    return;
+  }
+  list.innerHTML = kids.recordings.map((recording) => {
+    const playing = kids.playing && kids.playing.id === recording.id;
+    const voice = voiceInfo(recording.voice);
+    const duration = recordingDuration(recording);
+    const position = playing ? kidsPlaybackPosition() : 0;
+    // pasek przewijania pokazujemy przy wybranym nagraniu
+    const seekRow = recording.id === kids.selectedId ? `
+      <div class="kids-seek-row">
+        <input type="range" class="kids-seek" data-id="${recording.id}" min="0" max="${duration.toFixed(2)}" step="0.01" value="${position.toFixed(2)}" title="${escapeHtml(t('kids.seekTitle'))}">
+        <span class="kids-seek-time" data-seek-time="${recording.id}">${shortTime(position)} / ${shortTime(duration)}</span>
+      </div>` : '';
+    return `<div class="kids-rec ${recording.id === kids.selectedId ? 'selected' : ''}" data-id="${recording.id}">
+      <button class="kids-play ${playing ? 'playing' : ''}" data-action="play" title="${escapeHtml(t(playing ? 'kids.stopPlay' : 'kids.play'))}">${playing ? '■' : '▶'}</button>
+      <div class="kids-rec-info">
+        <div class="kids-rec-name">${voice.emoji} ${escapeHtml(recording.name)}</div>
+        <div class="kids-rec-meta">${escapeHtml(t(`voice.${voice.id}`))} · ${shortTime(duration)}${recording.music ? ` · 🎵 ${escapeHtml(t('kids.withMusic'))}` : ''}</div>
+      </div>
+      <button class="kids-small" data-action="download" title="${escapeHtml(t('kids.download'))}">⬇</button>
+      <button class="kids-small" data-action="delete" title="${escapeHtml(t('kids.delete'))}">🗑</button>
+      ${seekRow}
+    </div>`;
+  }).join('');
+  updateRangeFills(list);
+}
+/** Stan obu przycisków nagrywania (głos i podkład) oraz przełącznika odliczania */
+function renderKidsRecordButton() {
+  const voiceActive = kids.isRecording && kids.recordTarget === 'voice';
+  const backingActive = kids.isRecording && kids.recordTarget === 'backing';
+  const labelKey = (active) => (active ? (kids.countingDown ? 'kids.getReady' : 'kids.stop') : 'kids.record');
+  const mainButton = $('#kidsRecord');
+  mainButton.classList.toggle('recording', voiceActive && !kids.countingDown);
+  mainButton.classList.toggle('waiting', voiceActive && kids.countingDown);
+  mainButton.disabled = backingActive;
+  $('#kidsRecordIcon').textContent = voiceActive && !kids.countingDown ? '■' : '●';
+  $('#kidsRecordLabel').textContent = t(labelKey(voiceActive));
+  const backingButton = $('#kidsBackingRec');
+  backingButton.classList.toggle('recording', backingActive && !kids.countingDown);
+  backingButton.classList.toggle('waiting', backingActive && kids.countingDown);
+  backingButton.disabled = voiceActive;
+  $('#kidsBackingIcon').textContent = backingActive && !kids.countingDown ? '■' : '●';
+  $('#kidsBackingLabel').textContent = t(labelKey(backingActive));
+  $('#kidsStatus').textContent = t(kids.countingDown ? 'kids.countdownHint' : kids.isRecording ? 'kids.recordingHint' : 'kids.recordHint');
+  if (!voiceActive) $('#kidsTimer').textContent = '0:00';
+  if (!backingActive) $('#kidsBackingTimer').textContent = '0:00';
+  const toggle = $('#kidsCountdownToggle');
+  toggle.classList.toggle('on', kids.countdown);
+  toggle.setAttribute('aria-pressed', String(kids.countdown));
+}
+/** Pokazuje odpowiedni widok karty podkładu: pytanie o źródło, nagrywanie albo plik */
+function renderKidsSong() {
+  $('#kidsSongChoose').hidden = kids.songView !== 'choose';
+  $('#kidsSongRecord').hidden = kids.songView !== 'record';
+  $('#kidsSongFile').hidden = kids.songView !== 'file';
+  if (kids.song && kids.song.type === 'file') $('#kidsFileName').textContent = kids.song.name;
+  $('#kidsFilePreview').textContent = kids.songPlayback ? `■ ${t('kids.stopPreview')}` : `▶ ${t('kids.preview')}`;
+}
+/** Usuwanie echa w mikrofonie jest potrzebne, gdy podkład gra z aplikacji – mikrofon nie powinien go łapać z głośników */
+function updateKidsEcho() {
+  const backingPlaysFromApp = kids.active && Boolean(kids.song && kids.song.type === 'file');
+  return setMicEchoOverride(backingPlaysFromApp);
+}
+function renderKidsVolumes() {
+  for (const kind of ['music', 'voice']) {
+    const value = kind === 'music' ? kids.musicVolume : kids.voiceVolume;
+    $(`#kids${kind === 'music' ? 'Music' : 'Voice'}Vol`).value = value;
+    $(`#kids${kind === 'music' ? 'Music' : 'Voice'}Val`).textContent = `${Math.round(value * 100)}%`;
+  }
+  updateRangeFills($('#kidsStageCard'));
+}
+/** Wywoływane w każdej klatce animacji – poziom mikrofonu, licznik czasu i pasek przewijania */
+function updateKidsLive(inputPeak) {
+  kids.level = Math.max(Math.min(1, inputPeak * 1.6), kids.level * 0.85);
+  $('#kidsMic').style.setProperty('--lvl', kids.level.toFixed(3));
+  const bars = $('#kidsBars').children;
+  for (let i = 0; i < bars.length; i++) bars[i].style.height = `${8 + kids.level * KIDS_BAR_SHAPE[i] * 38}px`;
+  if (kids.isRecording && !kids.countingDown && audio.ctx) {
+    const elapsed = shortTime(Math.max(0, audio.ctx.currentTime - kids.recordStartAt));
+    $(kids.recordTarget === 'backing' ? '#kidsBackingTimer' : '#kidsTimer').textContent = elapsed;
+  }
+  if (kids.playing && !kids.seekDragging) {
+    const seek = document.querySelector(`.kids-seek[data-id="${kids.playing.id}"]`);
+    if (seek) {
+      const position = kidsPlaybackPosition();
+      seek.value = position;
+      updateRangeFill(seek);
+      $(`[data-seek-time="${kids.playing.id}"]`).textContent = `${shortTime(position)} / ${shortTime(kids.playing.duration)}`;
+    }
+  }
+}
+
+/* ---------- Nagrywanie (głosu albo podkładu) ---------- */
+function setKidsCountdown(enabled) {
+  kids.countdown = enabled;
+  try { localStorage.setItem(KIDS_COUNTDOWN_STORAGE_KEY, enabled ? '1' : '0'); } catch (error) { /* brak dostępu do pamięci */ }
+  renderKidsRecordButton();
+}
+/** target = 'voice' (śpiew do podkładu) albo 'backing' (nagrywanie samego podkładu) */
+async function kidsStartRecording(target = 'voice') {
+  if (kids.isRecording) return;
+  const ctx = ensureAudio();
+  try {
+    await ensureMic();
+    await ensureRecorder();
+  } catch (error) {
+    toast(micErrorMessage(error), 'error');
+    return;
+  }
+  kidsStopPlayback();
+  kidsStopSongPlayback();
+  const countdownSeconds = kids.countdown ? KIDS_COUNTDOWN_SECONDS : 0;
+  const now = ctx.currentTime + 0.1;
+  kids.recordTarget = target;
+  kids.recordStartAt = now + countdownSeconds;
+  kids.isRecording = true;
+  kids.countingDown = countdownSeconds > 0;
+  // podkład z pliku zaczyna grać razem z nagraniem głosu
+  if (target === 'voice' && kids.song && kids.song.type === 'file') kidsPlaySong(kids.recordStartAt);
+  audio.recorder.start(kids.recordStartAt, () => {});
+  if (countdownSeconds > 0) {
+    const element = $('#countdown');
+    for (let i = 0; i < countdownSeconds; i++) {
+      const time = now + i;
+      playClick(time, i === 0);
+      countdownTimers.push(setTimeout(() => {
+        element.textContent = String(countdownSeconds - i);
+        element.classList.remove('tick');
+        void element.offsetWidth; // restart animacji dla kolejnej cyfry
+        element.classList.add('show', 'tick');
+      }, Math.max(0, (time - ctx.currentTime) * 1000)));
+    }
+    kids.countdownTimer = setTimeout(() => {
+      element.classList.remove('show');
+      kids.countingDown = false;
+      renderKidsRecordButton();
+    }, Math.max(0, (kids.recordStartAt - ctx.currentTime) * 1000));
+  }
+  renderKidsRecordButton();
+}
+function samplesToBuffer(samples, sampleRate) {
+  const buffer = makeBuffer(1, samples.length, sampleRate);
+  buffer.getChannelData(0).set(samples);
+  return buffer;
+}
+/** Podgłaśnia nagranie do bezpiecznego poziomu (maks. 18 dB) – dzieci często nagrywają cicho */
+function normalizeKidsBuffer(buffer) {
+  const peak = peakInRange(buffer, 0, buffer.length);
+  if (peak <= 0.001) return buffer;
+  return applyGainShape(buffer, 0, buffer.length, () => Math.min(dbToGain(-1) / peak, dbToGain(18)));
+}
+async function kidsStopRecording() {
+  if (!kids.isRecording) return;
+  clearCountdown();
+  clearTimeout(kids.countdownTimer);
+  const wasCountingDown = kids.countingDown;
+  const target = kids.recordTarget;
+  kids.isRecording = false;
+  kids.countingDown = false;
+  renderKidsRecordButton();
+  kidsStopSongPlayback();
+  const recordedSamples = await audio.recorder.stop();
+  const sampleRate = audio.ctx.sampleRate;
+  if (target === 'backing') {
+    if (wasCountingDown || recordedSamples.length < sampleRate * 0.4) { toast(t('kids.tooShort'), 'warn'); return; }
+    kids.song = { type: 'file', name: t('kids.backingName'), buffer: normalizeKidsBuffer(samplesToBuffer(recordedSamples, sampleRate)) };
+    kidsShowSongView('file');
+    updateKidsEcho();
+    toast(t('kids.backingSaved'));
+    return;
+  }
+  const fileSong = kids.song && kids.song.type === 'file' ? kids.song : null;
+  // Przy podkładzie z pliku głos dociera z opóźnieniem urządzeń audio – przesuwamy go, żeby trafił w rytm
+  const latencySamples = fileSong ? Math.round(latencySeconds() * sampleRate) : 0;
+  const samples = recordedSamples.length > latencySamples ? recordedSamples.subarray(latencySamples) : new Float32Array(0);
+  if (wasCountingDown || samples.length < sampleRate * 0.4) { toast(t('kids.tooShort'), 'warn'); return; }
+  const finalVoice = normalizeKidsBuffer(samplesToBuffer(samples, sampleRate));
+  const music = fileSong ? sliceBuffer(fileSong.buffer, 0, Math.min(fileSong.buffer.length, samples.length)) : null;
+  const recording = { id: kids.nextId, name: t('kids.recordingName', { n: kids.nextId }), buffer: finalVoice, music, voice: kids.currentVoice };
+  kids.nextId++;
+  kids.recordings.unshift(recording);
+  kids.selectedId = recording.id;
+  renderKids();
+  toast(t('kids.saved'));
+  kidsPlay(recording.id);
+}
+function kidsToggleRecording() {
+  if (kids.isRecording) kidsStopRecording();
+  else kidsStartRecording('voice');
+}
+function kidsToggleBackingRecording() {
+  if (kids.isRecording) kidsStopRecording();
+  else kidsStartRecording('backing');
+}
+
+/* ---------- Odtwarzanie, efekty, pobieranie ---------- */
+/** Buduje miks nagrania: głos (z efektem) i muzyka, każde z własną głośnością */
+function buildKidsMix(ctx, recording, destination) {
+  const voiceSource = ctx.createBufferSource();
+  voiceSource.buffer = recording.buffer;
+  const voiceGain = ctx.createGain();
+  voiceGain.gain.value = kids.voiceVolume;
+  voiceGain.connect(destination);
+  const effect = buildVoiceEffect(ctx, recording.voice, voiceSource, voiceGain);
+  let musicSource = null;
+  let musicGain = null;
+  if (recording.music) {
+    musicSource = ctx.createBufferSource();
+    musicSource.buffer = recording.music;
+    musicGain = ctx.createGain();
+    musicGain.gain.value = kids.musicVolume;
+    musicSource.connect(musicGain);
+    musicGain.connect(destination);
+  }
+  const longest = musicSource && recording.music.duration > recording.buffer.duration ? musicSource : voiceSource;
+  const scheduled = [voiceSource, ...(musicSource ? [musicSource] : []), ...effect.sources];
+  return { voiceSource, musicSource, effectSources: effect.sources, scheduled, longest, voiceGain, musicGain, tail: effect.tail };
+}
+/** Uruchamia miks od podanego miejsca nagrania (offset w sekundach) */
+function startKidsMix(mix, when, offset) {
+  mix.voiceSource.start(when, offset);
+  if (mix.musicSource) mix.musicSource.start(when, offset);
+  mix.effectSources.forEach((node) => node.start(when));
+}
+function kidsStopPlayback() {
+  const playing = kids.playing;
+  if (!playing) return;
+  kids.playing = null;
+  playing.scheduled.forEach((node) => { try { node.stop(); } catch (error) { /* już zatrzymane */ } });
+  playing.voiceGain.disconnect();
+  if (playing.musicGain) playing.musicGain.disconnect();
+  if (kids.active) renderKidsLibrary();
+}
+function kidsPlay(id, offset = 0) {
+  const recording = kidsRecording(id);
+  if (!recording || kids.isRecording) return;
+  kidsStopPlayback();
+  kidsStopSongPlayback();
+  const ctx = ensureAudio();
+  const duration = recordingDuration(recording);
+  const startOffset = clamp(offset, 0, Math.max(0, duration - 0.05));
+  const mix = buildKidsMix(ctx, recording, audio.masterGain);
+  const startAt = ctx.currentTime + 0.03;
+  startKidsMix(mix, startAt, startOffset);
+  const playing = { id, ...mix, startedAt: startAt, offset: startOffset, duration };
+  kids.playing = playing;
+  kids.selectedId = id;
+  mix.longest.onended = () => {
+    // efekt (echo, pogłos) wybrzmiewa jeszcze chwilę po końcu nagrania
+    setTimeout(() => { if (kids.playing === playing) kidsStopPlayback(); }, mix.tail * 1000);
+  };
+  renderKidsLibrary();
+}
+function kidsSetVolume(kind, value) {
+  const safeValue = clamp(value, 0, 1);
+  if (kind === 'music') kids.musicVolume = safeValue;
+  else kids.voiceVolume = safeValue;
+  $(`#kids${kind === 'music' ? 'Music' : 'Voice'}Val`).textContent = `${Math.round(safeValue * 100)}%`;
+  if (kind === 'music' && kids.songPlayback && audio.ctx) kids.songPlayback.gain.gain.setTargetAtTime(safeValue, audio.ctx.currentTime, 0.03);
+  const playing = kids.playing;
+  if (!playing || !audio.ctx) return;
+  const gain = kind === 'music' ? playing.musicGain : playing.voiceGain;
+  if (gain) gain.gain.setTargetAtTime(safeValue, audio.ctx.currentTime, 0.03);
+}
+function kidsSelectVoice(voiceId) {
+  kids.currentVoice = voiceId;
+  const recording = kidsRecording(kids.selectedId);
+  if (recording) {
+    recording.voice = voiceId;
+    kidsPlay(recording.id);
+  } else {
+    toast(t('kids.voiceSet', { voice: t(`voice.${voiceId}`) }));
+  }
+  renderKidsVoices();
+  renderKidsLibrary();
+}
+async function kidsRender(recording) {
+  const ctx = ensureAudio();
+  const sampleRate = ctx.sampleRate;
+  const length = Math.ceil((recordingDuration(recording) + voiceInfo(recording.voice).tail) * sampleRate);
+  const offline = new OfflineAudioContext({ numberOfChannels: 2, length, sampleRate });
+  const limiter = offline.createDynamicsCompressor();
+  configureLimiter(limiter, true);
+  limiter.connect(offline.destination);
+  const mix = buildKidsMix(offline, recording, limiter);
+  startKidsMix(mix, 0, 0);
+  return offline.startRendering();
+}
+async function kidsDownload(id) {
+  const recording = kidsRecording(id);
+  if (!recording) return;
+  toast(t('kids.preparing'));
+  try {
+    const rendered = await kidsRender(recording);
+    const baseName = sanitizeFileName(`${recording.name}-${t(`voice.${recording.voice}`)}`);
+    let blob;
+    let extension = 'mp3';
+    try {
+      blob = await encodeMp3(rendered, 192, () => {});
+    } catch (error) {
+      toast(t('kids.wavFallback'), 'warn');
+      blob = encodeWav(rendered, 16);
+      extension = 'wav';
+    }
+    downloadBlob(blob, `${baseName}.${extension}`);
+    toast(t('kids.downloaded', { file: `${baseName}.${extension}` }));
+  } catch (error) {
+    toast(t('msg.exportFailed', { error: error && error.message ? error.message : error }), 'error');
+  }
+}
+function kidsDelete(id) {
+  if (!confirm(t('kids.confirmDelete'))) return;
+  if (kids.playing && kids.playing.id === id) kidsStopPlayback();
+  kids.recordings = kids.recordings.filter((recording) => recording.id !== id);
+  if (kids.selectedId === id) kids.selectedId = kids.recordings.length ? kids.recordings[0].id : null;
+  renderKids();
+}
+
+/* ---------- Wybór źródła piosenki ---------- */
+function kidsShowSongView(view) {
+  kids.songView = view;
+  renderKidsSong();
+}
+async function kidsFileSelected(file) {
+  if (!file) return;
+  try {
+    const ctx = ensureAudio();
+    const buffer = await ctx.decodeAudioData(await file.arrayBuffer());
+    kidsStopSongPlayback();
+    kids.song = { type: 'file', name: file.name.replace(/\.[^.]+$/, '').slice(0, 80), buffer };
+    kidsShowSongView('file');
+    updateKidsEcho();
+    toast(t('kids.fileLoaded'));
+  } catch (error) {
+    toast(t('msg.importFailed', { name: file.name }), 'error');
+  }
+}
+/** „Zmień piosenkę” – wraca do pytania o źródło i wszystko czyści */
+function kidsChangeSong() {
+  if (kids.isRecording) return;
+  kidsStopSongPlayback();
+  kids.song = null;
+  kidsShowSongView('choose');
+  updateKidsEcho();
+}
+
+/* ---------- Odtwarzanie piosenki z pliku ---------- */
+function kidsPlaySong(startAt) {
+  if (!kids.song || kids.song.type !== 'file') return;
+  kidsStopSongPlayback();
+  const ctx = ensureAudio();
+  const source = ctx.createBufferSource();
+  source.buffer = kids.song.buffer;
+  const gain = ctx.createGain();
+  gain.gain.value = kids.musicVolume;
+  source.connect(gain);
+  gain.connect(audio.masterGain);
+  source.start(startAt ?? ctx.currentTime + 0.03);
+  const playback = { source, gain };
+  kids.songPlayback = playback;
+  source.onended = () => {
+    if (kids.songPlayback !== playback) return;
+    kidsStopSongPlayback();
+  };
+  renderKidsSong();
+}
+function kidsStopSongPlayback() {
+  const playback = kids.songPlayback;
+  if (!playback) return;
+  kids.songPlayback = null;
+  try { playback.source.stop(); } catch (error) { /* już zatrzymane */ }
+  playback.gain.disconnect();
+  if (kids.active) renderKidsSong();
+}
+function kidsToggleSongPreview() {
+  if (kids.isRecording) return;
+  if (kids.songPlayback) { kidsStopSongPlayback(); return; }
+  kidsStopPlayback();
+  kidsPlaySong();
+}
+
+/* ---------- Wyjście: przytrzymanie przycisku ---------- */
+const KIDS_EXIT_HOLD_MS = 3000;
+let kidsExitTimer = null;
+function startKidsExitHold(event) {
+  event.preventDefault();
+  const button = $('#kidsExit');
+  button.classList.add('holding');
+  clearTimeout(kidsExitTimer);
+  kidsExitTimer = setTimeout(() => {
+    button.classList.remove('holding');
+    enterStudioMode();
+  }, KIDS_EXIT_HOLD_MS);
+}
+function cancelKidsExitHold() {
+  clearTimeout(kidsExitTimer);
+  $('#kidsExit').classList.remove('holding');
+}
 
 /* ================================================================
    JĘZYK
@@ -4059,59 +5449,77 @@ function applyLanguage() {
   if ($('#exportModal').classList.contains('open')) { fillFormatSelect(); updateExportHint(); }
   if (audio.micStream) refreshDeviceList();
   renderAll();
+  renderKids();
   if (isTourOpen()) renderTourStep();
 }
 
 /* ================================================================
    SAMOUCZEK
    ================================================================ */
-const TOUR_STORAGE_KEY = 'rockvoc-tour-done';
-const TOUR_STEPS = [
-  { key: 'welcome', target: null },
-  { key: 'import', target: '#btnImport' },
-  { key: 'mic', target: '#micCard' },
-  { key: 'record', target: '#btnRecord' },
-  { key: 'tracks', target: '#headers' },
-  { key: 'edit', target: '.toolbar' },
-  { key: 'fx', target: '#fxContent' },
-  { key: 'export', target: '#btnExport' },
-  { key: 'finish', target: '#prefsGroup' },
-];
+const TOUR_SETS = {
+  studio: {
+    storageKey: 'rockvoc-tour-done',
+    steps: [
+      { key: 'welcome', target: null },
+      { key: 'import', target: '#btnImport' },
+      { key: 'mic', target: '#micCard' },
+      { key: 'record', target: '#btnRecord' },
+      { key: 'tracks', target: '#headers' },
+      { key: 'edit', target: '.toolbar' },
+      { key: 'fx', target: '#fxContent' },
+      { key: 'export', target: '#btnExport' },
+      { key: 'finish', target: '#prefsGroup' },
+    ],
+  },
+  kids: {
+    storageKey: 'rockvoc-kids-tour-done',
+    steps: [
+      { key: 'kidsSong', target: '#kidsSongCard' },
+      { key: 'kidsRecord', target: '#kidsRecord' },
+      { key: 'kidsVoices', target: '#kidsVoicesCard' },
+      { key: 'kidsLibrary', target: '#kidsLibraryCard' },
+    ],
+  },
+};
+let tourSet = 'studio';
 let tourIndex = -1;
 
+function tourSteps() { return TOUR_SETS[tourSet].steps; }
 function isTourOpen() { return tourIndex >= 0; }
-function tourAlreadySeen() {
-  try { return localStorage.getItem(TOUR_STORAGE_KEY) === '1'; } catch (error) { return true; }
+function tourAlreadySeen(setName) {
+  try { return localStorage.getItem(TOUR_SETS[setName].storageKey) === '1'; } catch (error) { return true; }
 }
-function startTour() {
-  if (state.isRecording) return;
+function startTour(setName) {
+  if (state.isRecording || kids.isRecording) return;
+  tourSet = setName === 'kids' ? 'kids' : 'studio';
   haltPlayback();
   setThemeMenuOpen(false);
   document.querySelectorAll('.modal.open').forEach((modal) => modal.classList.remove('open'));
   tourIndex = 0;
+  $('#tour').classList.toggle('kids-tour', tourSet === 'kids');
   $('#tour').classList.add('open');
   renderTourStep();
 }
 function endTour() {
   tourIndex = -1;
   $('#tour').classList.remove('open');
-  try { localStorage.setItem(TOUR_STORAGE_KEY, '1'); } catch (error) { /* brak dostępu do pamięci */ }
+  try { localStorage.setItem(TOUR_SETS[tourSet].storageKey, '1'); } catch (error) { /* brak dostępu do pamięci */ }
 }
 function moveTour(delta) {
   const next = tourIndex + delta;
   if (next < 0) return;
-  if (next >= TOUR_STEPS.length) { endTour(); return; }
+  if (next >= tourSteps().length) { endTour(); return; }
   tourIndex = next;
   renderTourStep();
 }
 function renderTourStep() {
-  const step = TOUR_STEPS[tourIndex];
+  const step = tourSteps()[tourIndex];
   const isFirst = tourIndex === 0;
-  const isLast = tourIndex === TOUR_STEPS.length - 1;
-  $('#tourStep').textContent = t('tour.step', { n: tourIndex + 1, total: TOUR_STEPS.length });
+  const isLast = tourIndex === tourSteps().length - 1;
+  $('#tourStep').textContent = t('tour.step', { n: tourIndex + 1, total: tourSteps().length });
   $('#tourTitle').textContent = t(`tour.${step.key}.title`);
   $('#tourText').textContent = t(`tour.${step.key}.text`);
-  $('#tourDots').innerHTML = TOUR_STEPS.map((item, index) => `<span class="${index === tourIndex ? 'on' : ''}"></span>`).join('');
+  $('#tourDots').innerHTML = tourSteps().map((item, index) => `<span class="${index === tourIndex ? 'on' : ''}"></span>`).join('');
   $('#tourBack').textContent = t('tour.back');
   $('#tourBack').style.visibility = isFirst ? 'hidden' : 'visible';
   $('#tourNext').textContent = isLast ? t('tour.done') : t('tour.next');
@@ -4123,7 +5531,7 @@ function renderTourStep() {
 /** Podświetla element kroku i ustawia dymek obok niego, w granicach okna */
 function positionTour() {
   if (!isTourOpen()) return;
-  const step = TOUR_STEPS[tourIndex];
+  const step = tourSteps()[tourIndex];
   const spot = $('.tour-spot');
   const card = $('.tour-card');
   const viewportWidth = window.innerWidth;
@@ -4174,8 +5582,10 @@ function positionTour() {
 readCanvasTheme();
 addTrack(`${t('name.vocal')} 1`);
 applyLanguage();
+$('#kidsBars').innerHTML = KIDS_BAR_SHAPE.map(() => '<span></span>').join('');
+applyKidsStyle(storedKidsStyle());
 requestAnimationFrame(animationFrame);
-if (!tourAlreadySeen()) setTimeout(startTour, 500);
+showModePicker();
 </script>
 </body>
 </html>

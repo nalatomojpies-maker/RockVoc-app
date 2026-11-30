@@ -8,6 +8,25 @@ Program nie wymaga instalacji ani zakładania konta.
 
 ## Możliwości
 
+Po uruchomieniu wybierasz tryb: **Studio** (wszystkie narzędzia) albo **Tryb dziecięcy**.
+
+### Tryb dziecięcy 🧸
+
+- Duże, kolorowe przyciski, odliczanie 3-2-1 i jeden czerwony przycisk **Nagraj**.
+- Trzy style kolorów: 🌈 Kolorowy, 👧 Dziewczynka (różowy) i 👦 Chłopiec (niebieski).
+- **14 zabawnych głosów:** m.in. Robot, Wiewiórka, Mysz, Potwór, Dinozaur, Kosmita, Duch, Pod wodą, Chór, Jaskinia, Gwiazda, Telefon, Megafon. Głos zmienia tylko śpiew, nie piosenkę, i można go zmienić także po nagraniu.
+- **Odliczanie 3-2-1** włączane przyciskiem ⏱️ obok mikrofonu (domyślnie włączone; po odznaczeniu nagrywanie startuje od razu).
+- **Podkład – nagrany albo z pliku:**
+  - nagraj własny podkład mikrofonem (np. gitara, pianino, beatbox), a potem zaśpiewaj do niego;
+  - z pliku (MP3, WAV…): podkład startuje razem z nagraniem i zapisuje się czysto;
+- **Duże suwaki „Tło” i „Głos”** obok przycisku nagrywania – osobna głośność piosenki i głosu w nagraniu.
+- **Moje nagrania:** odtwarzanie z paskiem przewijania, zatrzymywanie odsłuchu, pobieranie jako MP3 i usuwanie.
+- Działa także na telefonach (układ dopasowuje się do ekranu).
+- Własny prosty samouczek. Wyjście do studia wymaga przytrzymania przycisku przez 3 sekundy, żeby dziecko nie wyszło przypadkiem.
+- **Darmowy i do użytku domowego:** RockVoc jest bezpłatny (licencja MIT). Nagrania z cudzymi piosenkami są tylko do użytku domowego – nie publikuj ich w internecie bez zgody autorów piosenek.
+
+### Studio
+
 - **Nagrywanie:** wybór mikrofonu, miernik poziomu z ostrzeżeniem o przesterze, odsłuch w słuchawkach, odliczanie 4-3-2-1, metronom, dogrywanie poprawek w środku nagrania.
 - **Wiele ścieżek:** każda ma głośność, panoramę, wyciszenie i solo. Nagrania przesuwasz w czasie myszą.
 - **Efekty z gotowymi ustawieniami** („Wokal naturalny”, „Radiowy”, „Sala koncertowa”, „Echo” i inne): filtr dudnień, korektor (bas, środek, góra), kompresja, pogłos, echo.
@@ -15,7 +34,7 @@ Program nie wymaga instalacji ani zakładania konta.
 - **Import:** MP3, WAV, OGG, FLAC, M4A, WebM (także przez przeciągnięcie pliku na okno).
 - **Eksport:** MP3, WAV (16/24/32-bit), M4A / WebM. Można zapisać cały miks, pojedynczą ścieżkę albo tylko zaznaczony fragment.
 - **Projekty:** zapis i odczyt pliku `.wokal`, żeby wrócić do pracy później.
-- **10 motywów kolorystycznych:** ciemne (Noc, Rock, Ocean, Szmaragd, Zachód słońca) i jasne (Jasny, Piasek, Niebo, Lawenda, Mięta). Wybór zapamiętuje się w przeglądarce.
+- **10 motywów kolorystycznych:** ciemne (Noc, Rock, Ocean, Szmaragd, Zachód słońca) i jasne (Jasny, Piasek, Niebo, Lawenda, Mięta). Domyślny jest Piasek, a wybór zapamiętuje się w przeglądarce.
 - **Samouczek:** krótka wycieczka po programie przy pierwszym uruchomieniu. Można ją włączyć ponownie w oknie Pomoc.
 - **Dwa języki:** polski i angielski, z przełącznikiem PL / EN w górnym pasku.
 

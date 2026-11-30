@@ -8,6 +8,25 @@ No installation and no account needed.
 
 ## Features
 
+After launch you choose a mode: **Studio** (all the tools) or **Kids mode**.
+
+### Kids mode 🧸
+
+- Big, colorful buttons, a 3-2-1 countdown and one red **Record** button.
+- Three color styles: 🌈 Colorful, 👧 Girl (pink) and 👦 Boy (blue).
+- **14 funny voices:** e.g. Robot, Chipmunk, Mouse, Monster, Dinosaur, Alien, Ghost, Underwater, Choir, Cave, Star, Phone, Megaphone. The voice changes only the singing, not the song, and can be changed after recording, too.
+- **3-2-1 countdown** switched with the ⏱️ button next to the microphone (on by default; untick it to start recording right away).
+- **Backing track – recorded or from a file:**
+  - record your own backing track with the microphone (e.g. guitar, piano, beatbox), then sing over it;
+  - from a file (MP3, WAV…): the backing track starts together with the recording and is saved cleanly;
+- **Big “Music” and “Voice” sliders** next to the record button – separate volume for the song and the voice in the recording.
+- **My recordings:** playback with a seek bar, stop listening, download as MP3 and delete.
+- Works on phones too (the layout adapts to the screen).
+- Its own simple tutorial. Leaving to the studio requires holding a button for 3 seconds, so kids don't exit by accident.
+- **Free and for home use:** RockVoc costs nothing (MIT license). Recordings with other people's songs are for home use only – don't publish them online without the song authors' permission.
+
+### Studio
+
 - **Recording:** microphone selection, level meter with a clipping warning, headphone monitoring, 4-3-2-1 count-in, metronome, punch-in fixes in the middle of a take.
 - **Multiple tracks:** each with volume, pan, mute and solo. Move clips in time with the mouse.
 - **Effects with ready-made sounds** (“Natural vocal”, “Radio”, “Concert hall”, “Echo” and more): rumble filter, EQ (bass, mid, treble), compression, reverb, echo.
@@ -15,7 +34,7 @@ No installation and no account needed.
 - **Import:** MP3, WAV, OGG, FLAC, M4A, WebM (also by dragging a file onto the window).
 - **Export:** MP3, WAV (16/24/32-bit), M4A / WebM. Save the whole mix, a single track or just the selected part.
 - **Projects:** save and open `.wokal` files to continue working later.
-- **10 color themes:** dark (Night, Rock, Ocean, Emerald, Sunset) and light (Light, Sand, Sky, Lavender, Mint). Your choice is remembered in the browser.
+- **10 color themes:** dark (Night, Rock, Ocean, Emerald, Sunset) and light (Light, Sand, Sky, Lavender, Mint). Sand is the default, and your choice is remembered in the browser.
 - **Tutorial:** a short guided tour on first launch. You can start it again from the Help window.
 - **Two languages:** Polish and English, with a PL / EN switch in the top bar.
 
