@@ -7,7 +7,7 @@
 <meta name="description" content="Darmowe studio do nagrywania wokalu w przeglądarce: ścieżki, efekty, przycinanie, eksport do MP3 i WAV.">
 <meta name="author" content="Bartek">
 <!-- Wersja strony – podbijana automatycznie przy każdym commicie (hak .git/hooks/pre-commit) -->
-<meta name="rockvoc-version" content="20261130-160537">
+<meta name="rockvoc-version" content="20261201-090736">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -865,11 +865,18 @@
   #kids .kids-stop-listen { margin-top: 14px; padding: 12px 22px; font-size: 17px; background: var(--k-text); color: #fff; border-color: var(--k-text); }
   #kids .kids-stop-listen:hover { background: var(--k-text); filter: brightness(1.2); }
 
-  /* Podkład z innej karty (eksperymentalne) i okienko z informacją o prawach autorskich */
-  #kids .kids-source-experimental { margin-top: 10px; border-style: dashed; }
-  .kids-capture-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-  #kids .kids-capture-buttons button { padding: 11px 16px; font-size: 15px; }
-  #kids .kids-capture-buttons button.active { background: var(--k-text); color: #fff; border-color: var(--k-text); }
+  /* Funkcje eksperymentalne i okienko z informacją o prawach autorskich */
+  #kids .kids-exp-mini { margin-top: 12px; padding: 6px 12px; font-size: 13px; border-style: dashed; color: var(--k-muted); background: transparent; }
+  .kids-exp-mode { font-weight: 900; font-size: 18px; margin-bottom: 10px; }
+  .kids-exp-password { width: 100%; font-size: 18px; padding: 12px 14px; border-radius: 14px; border: 2px solid #eadff3; background: #ffffff; color: #2b2d42; margin-top: 4px; }
+  .kids-exp-error { color: #c62828; font-weight: 700; margin: 8px 0 0; }
+  .kids-exp-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .kids-consent .kids-exp-option { flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; white-space: normal; padding: 12px 14px;
+    border-radius: 16px; background: #ffffff; border: 2px solid #eadff3; color: #45485f; font-size: 13.5px; font-weight: 500; line-height: 1.45; }
+  .kids-consent .kids-exp-option:hover { background: #fff8fb; border-color: #ffb3cf; }
+  .kids-consent .kids-exp-option b { font-size: 16px; color: #2b2d42; }
+  .kids-consent .kids-exp-option.active { border-color: #ff5d8f; background: #fff3f7; box-shadow: 0 0 0 2px #ff5d8f inset; }
+  .kids-consent .kids-exp-option:disabled { opacity: .45; }
   .kids-consent .modal-box { width: min(580px, 94vw); border-radius: 26px; padding: 24px; font-size: 16px; color: #2b2d42;
     background: linear-gradient(180deg, #ffffff, #fff8f0); border: 3px solid #ffd9a8; }
   .kids-consent h2 { color: #2b2d42; font-size: 22px; margin: 10px 0 8px; }
@@ -885,6 +892,45 @@
   .kids-consent .modal-actions button { color: #2b2d42; background: #ffffff; border: 2px solid #eadff3; border-radius: 14px; font-size: 15px; padding: 10px 16px; }
   .kids-consent .modal-actions button.primary { background: linear-gradient(135deg, #ff5d8f, #ffa94d); color: #ffffff; border: none; }
   .kids-consent .modal-actions button:disabled { opacity: .45; }
+  .exp-step-no { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #ef4f9a; margin-top: 10px; }
+  .exp-guide-text { line-height: 1.55; color: #45485f; }
+  .exp-search-link { display: inline-flex; margin-top: 10px; padding: 9px 14px; border-radius: 14px; background: #ff0033; color: #fff; font-weight: 800; text-decoration: none; }
+  .exp-note { font-size: 12px; color: #8a8fb0; margin: 10px 0 0; }
+  #kidsExpGuide .tour-dots { margin-top: 14px; }
+  .kids-consent .modal-actions .spacer { flex: 1; }
+  /* Poglądowe rysunki okna przeglądarki w samouczku */
+  .exp-illustration { margin: 10px 0 12px; padding: 16px 16px 26px; border-radius: 18px; background: #f4f1fa; display: flex; justify-content: center; }
+  .mock-window { width: 100%; max-width: 440px; background: #fff; border-radius: 12px; box-shadow: 0 6px 20px rgba(40, 30, 80, .15);
+    font: 13px/1.35 "Segoe UI", sans-serif; color: #202124; }
+  .mock-titlebar { background: #dee1e6; padding: 6px 8px 0; display: flex; gap: 4px; border-radius: 12px 12px 0 0; }
+  .mock-tab { background: #c8ccd3; padding: 5px 10px; border-radius: 8px 8px 0 0; font-size: 12px; max-width: 220px; min-width: 0; }
+  .mock-tab-label { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mock-tab.active { background: #fff; }
+  .mock-body { padding: 12px; }
+  .mock-video { background: #111; color: #fff; border-radius: 8px; padding: 22px 12px; text-align: center; font-weight: 700; }
+  .mock-dialog-title { font-weight: 700; margin-bottom: 8px; }
+  .mock-tabs { display: flex; gap: 14px; border-bottom: 1px solid #ddd; margin-bottom: 8px; }
+  .mock-tabs span { padding: 4px 0; color: #5f6368; }
+  .mock-tabs span.on { color: #1a73e8; border-bottom: 2px solid #1a73e8; font-weight: 600; }
+  .mock-item { padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; background: #f1f3f4; white-space: nowrap; text-overflow: ellipsis; }
+  .mock-toggle { display: flex; align-items: center; gap: 8px; margin: 10px 0; padding: 4px 6px; }
+  .mock-switch { width: 30px; height: 16px; border-radius: 10px; background: #1a73e8; position: relative; flex: none; }
+  .mock-switch::after { content: ""; position: absolute; right: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+  .mock-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .mock-btn { display: inline-block; padding: 5px 14px; border-radius: 16px; border: 1px solid #dadce0; background: #fff; font-weight: 600; }
+  .mock-btn.primary { background: #1a73e8; color: #fff; border-color: #1a73e8; }
+  .mock-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #e8f0fe; border-radius: 8px; padding: 8px 12px; font-size: 12.5px; }
+  .mock-scene { display: flex; gap: 14px; align-items: center; font-size: 40px; }
+  .mock-arrow { font-size: 26px; color: #8a8fb0; }
+  .mock-no { position: relative; display: flex; flex-direction: column; align-items: center; opacity: .85; }
+  .mock-no::after { content: ""; position: absolute; left: 4px; right: 4px; top: 24px; height: 4px; background: #e8233f; transform: rotate(-30deg); border-radius: 2px; }
+  .mock-no small { font-size: 12px; color: #c62828; font-weight: 700; }
+  .mock-record { width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 18px;
+    background: radial-gradient(circle at 35% 30%, #ff7b8f, #e8233f); }
+  .mock-rockvoc { padding: 18px 26px; background: #fff; border-radius: 14px; }
+  .hl { outline: 3px solid #ff3d61; outline-offset: 3px; border-radius: 8px; position: relative; animation: hlPulse 1.2s infinite; }
+  .hl::after { content: "👆"; position: absolute; right: -10px; bottom: -24px; font-size: 22px; }
+  @keyframes hlPulse { 50% { outline-color: rgba(255, 61, 97, .3); } }
 
   /* ---------- Telefony i wąskie ekrany ---------- */
   @media (max-width: 760px) {
@@ -1330,8 +1376,8 @@
           <button class="kids-source kids-source-wide" id="kidsPickRecord"><span class="kids-source-emoji">🎙️</span><span class="kids-source-name" data-i18n="kids.recordBacking"></span><small data-i18n="kids.recordBackingHint"></small></button>
           <p class="kids-load-label" data-i18n="kids.loadLabel"></p>
           <button class="kids-source kids-source-wide" id="kidsPickFile"><span class="kids-source-emoji">📁</span><span class="kids-source-name" data-i18n="kids.fromFile"></span><small data-i18n="kids.fromFileHint"></small></button>
-          <button class="kids-source kids-source-wide kids-source-experimental" id="kidsPickTab"><span class="kids-source-emoji">🧪</span><span class="kids-source-name" data-i18n="kids.fromTab"></span><small data-i18n="kids.fromTabHint"></small></button>
           <p class="kids-hint" data-i18n="kids.noSongHint"></p>
+          <button class="kids-exp-mini" id="kidsExperimental">🧪 <span data-i18n="lab.button"></span></button>
         </div>
         <div id="kidsSongRecord" hidden>
           <p class="kids-hint kids-hint-top" data-i18n="kids.backingHint"></p>
@@ -1342,14 +1388,15 @@
           <div class="kids-row"><button id="kidsSongChangeRec">↩ <span data-i18n="kids.changeSong"></span></button></div>
         </div>
         <div id="kidsSongTab" hidden>
-          <p class="kids-question" data-i18n="kids.tabHow"></p>
-          <div class="kids-capture-buttons">
-            <button id="kidsTabSpeakers">🔊 <span data-i18n="kids.tabSpeakers"></span></button>
-            <button id="kidsTabDirect">🔗 <span data-i18n="kids.tabDirect"></span></button>
-          </div>
+          <div class="kids-exp-mode" id="kidsExpModeTitle"></div>
           <div class="kids-file-box"><span class="kids-file-emoji">🧪</span><span id="kidsTabStatus"></span></div>
-          <p class="kids-hint" data-i18n="kids.tabHint"></p>
-          <div class="kids-row"><button id="kidsSongChangeTab">↩ <span data-i18n="kids.changeSong"></span></button></div>
+          <p class="kids-hint" id="kidsExpModeHint"></p>
+          <div class="kids-row">
+            <button id="kidsExpConnect">🔗 <span data-i18n="lab.connect"></span></button>
+            <button id="kidsExpHelp">❓ <span data-i18n="lab.help"></span></button>
+            <button id="kidsExpChange">⚙ <span data-i18n="lab.change"></span></button>
+            <button id="kidsSongChangeTab">↩ <span data-i18n="kids.changeSong"></span></button>
+          </div>
         </div>
         <div id="kidsSongFile" hidden>
           <div class="kids-file-box"><span class="kids-file-emoji">🎶</span><span id="kidsFileName"></span></div>
@@ -1400,16 +1447,47 @@
   <p class="kids-license" data-i18n-html="app.licenseInfo"></p>
 </div>
 
-<!-- Podkład z innej karty: instrukcja i informacja o prawach autorskich -->
-<div class="modal kids-consent" id="kidsTabConsent">
-  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
-    <div class="kids-consent-badge">🧪 <span data-i18n="consent.badge"></span></div>
-    <h2 id="consentTitle" data-i18n="consent.title"></h2>
-    <div class="kids-consent-body" data-i18n-html="consent.body"></div>
-    <label class="kids-consent-check"><input type="checkbox" id="kidsConsentCheck"><span data-i18n="consent.check"></span></label>
-    <div class="modal-actions">
-      <button data-close data-i18n="common.cancel"></button>
-      <button class="primary" id="kidsConsentGo" disabled><span data-i18n="consent.go"></span></button>
+<!-- Funkcje eksperymentalne: hasło rodzica, wybór sposobu nagrania i informacja o prawach autorskich -->
+<div class="modal kids-consent" id="kidsExpModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="expTitle">
+    <div class="kids-consent-badge">🧪 <span data-i18n="lab.title"></span></div>
+    <div id="kidsExpLock">
+      <h2 id="expTitle">🔒 <span data-i18n="lab.lockTitle"></span></h2>
+      <p data-i18n="lab.passwordPrompt"></p>
+      <input type="password" id="kidsExpPassword" class="kids-exp-password" autocomplete="off" maxlength="60" data-i18n-placeholder="lab.passwordLabel">
+      <p class="kids-exp-error" id="kidsExpError" hidden data-i18n="lab.wrongPassword"></p>
+      <div class="modal-actions">
+        <button data-close data-i18n="common.cancel"></button>
+        <button class="primary" id="kidsExpUnlock" data-i18n="lab.unlock"></button>
+      </div>
+    </div>
+    <div id="kidsExpChoose" hidden>
+      <h2 data-i18n="lab.chooseTitle"></h2>
+      <div class="kids-exp-options">
+        <button class="kids-exp-option" data-exp-mode="speakers"><b data-i18n="lab.speakers.title"></b><span data-i18n="lab.speakers.short"></span></button>
+        <button class="kids-exp-option" data-exp-mode="tab"><b data-i18n="lab.tab.title"></b><span data-i18n="lab.tab.short"></span></button>
+        <button class="kids-exp-option" data-exp-mode="system"><b data-i18n="lab.system.title"></b><span data-i18n="lab.system.short"></span></button>
+      </div>
+      <div class="kids-consent-legal" data-i18n-html="lab.legal"></div>
+      <label class="kids-consent-check"><input type="checkbox" id="kidsExpCheck"><span data-i18n="lab.check"></span></label>
+      <div class="modal-actions">
+        <button data-close data-i18n="common.cancel"></button>
+        <button class="primary" id="kidsExpGo" disabled data-i18n="lab.go"></button>
+      </div>
+    </div>
+    <div id="kidsExpGuide" hidden>
+      <div class="exp-step-no" id="expGuideStepNo"></div>
+      <h2 id="expGuideTitle"></h2>
+      <div class="exp-illustration" id="expGuideArt"></div>
+      <div class="exp-guide-text" id="expGuideText"></div>
+      <div class="tour-dots" id="expGuideDots"></div>
+      <p class="exp-note" data-i18n="lab.guide.note"></p>
+      <div class="modal-actions">
+        <button data-close data-i18n="common.close"></button>
+        <span class="spacer"></span>
+        <button id="expGuideBack" data-i18n="tour.back"></button>
+        <button class="primary" id="expGuideNext"></button>
+      </div>
     </div>
   </div>
 </div>
@@ -1870,20 +1948,59 @@ const I18N = {
     'mode.last': 'Ostatnio używany',
     'top.kids': 'Dzieci', 'top.kidsTitle': 'Przełącz na tryb dziecięcy',
     'kids.subtitle': 'studio dla dzieci',
-    'kids.fromTab': 'Z innej karty', 'kids.fromTabHint': '🧪 eksperymentalne · dźwięk z innej karty przeglądarki, z pomocą rodzica',
-    'kids.tabHint': 'Włącz muzykę w tamtej karcie i naciśnij NAGRAJ.',
-    'kids.tabHow': 'Jak nagrać muzykę z innej karty?',
-    'kids.tabSpeakers': 'Z głośników', 'kids.tabDirect': 'Z karty',
-    'kids.tabSpeakersOn': 'Z głośników: mikrofon nagra muzykę razem z głosem (w słuchawkach muzyka się nie nagra)',
-    'kids.tabConnected': 'Z karty: muzyka nagra się czysto i osobno ✓',
-    'kids.tabConnectedToast': 'Karta połączona! Włącz w niej muzykę i naciśnij NAGRAJ.',
-    'kids.tabUnsupported': 'Ta przeglądarka nie umie nagrywać dźwięku z innej karty. Użyj Chrome lub Edge na komputerze.',
-    'kids.tabNoAudio': 'Nie udostępniono dźwięku. Spróbuj jeszcze raz i zaznacz „Udostępnij dźwięk karty”.',
-    'kids.tabCancelled': 'Anulowano wybór karty.',
-    'consent.badge': 'Funkcja eksperymentalna', 'consent.title': 'Nagrywanie dźwięku z innej karty',
-    'consent.body': '<p><b>👨‍👩‍👧 Poproś rodzica o pomoc.</b></p><ol><li>Otwórz muzykę w innej karcie przeglądarki.</li><li>Wybierz sposób nagrania:<br><b>🔊 Z głośników</b> – mikrofon nagra muzykę razem z głosem. Działa wszędzie, także na telefonie; w słuchawkach muzyka się nie nagra.<br><b>🔗 Z karty</b> – muzyka nagra się czysto i osobno (komputer, Chrome lub Edge). Przeglądarka zapyta o kartę: wybierz tamtą kartę i zaznacz <b>Udostępnij dźwięk karty</b>.</li><li>Włącz muzykę i naciśnij <b>NAGRAJ</b>.</li></ol><div class="kids-consent-legal"><b>⚠️ Prawa autorskie – przeczytaj</b><ul><li>Nagrania z cudzymi utworami są tylko do <b>użytku domowego</b> – dla siebie, rodziny i bliskich znajomych.</li><li><b>Nie publikuj</b> ich w internecie ani w mediach społecznościowych i nie udostępniaj publicznie bez zgody autorów i właścicieli praw.</li><li>Nie obchodź zabezpieczeń i przestrzegaj regulaminu serwisu, z którego pochodzi dźwięk. Niektóre serwisy blokują nagrywanie – wtedy może się nagrać cisza.</li><li>Za wykorzystanie nagrań odpowiada użytkownik (rodzic lub opiekun). RockVoc tylko nagrywa dźwięk na tym komputerze – niczego nie wysyła i nie publikuje.</li></ul></div>',
-    'consent.check': 'Rozumiem i będę używać nagrań z cudzymi utworami wyłącznie w domu, zgodnie z prawem autorskim.',
-    'consent.go': 'Rozumiem, dalej',
+    'lab.button': 'Funkcje eksperymentalne', 'lab.title': 'Funkcje eksperymentalne',
+    'lab.lockTitle': 'Tylko dla rodzica', 'lab.passwordPrompt': 'Wpisz hasło, aby odblokować funkcje eksperymentalne.',
+    'lab.passwordLabel': 'Hasło', 'lab.unlock': 'Odblokuj', 'lab.wrongPassword': 'Nieprawidłowe hasło. Spróbuj jeszcze raz.',
+    'lab.unsupportedLock': 'Odblokowanie wymaga bezpiecznego połączenia (https).',
+    'lab.chooseTitle': 'Skąd nagrać muzykę?',
+    'lab.speakers.title': '🔊 Z głośników',
+    'lab.speakers.short': 'Najprostsza: mikrofon nagra muzykę z głośników razem z głosem. Działa wszędzie, także na telefonie.',
+    'lab.tab.title': '🔗 Z innej karty',
+    'lab.tab.short': 'Czysty dźwięk z wybranej karty przeglądarki, osobno od głosu. Komputer, Chrome lub Edge.',
+    'lab.system.title': '🖥️ Cały dźwięk z komputera',
+    'lab.system.short': 'Wszystko, co gra w komputerze – np. do śpiewania do filmu. Windows, Chrome lub Edge.',
+    'lab.legal': '<b>⚠️ Prawa autorskie – przeczytaj</b><ul><li>Nagrania z cudzymi utworami (muzyką, filmami) są tylko do <b>użytku domowego</b> – dla siebie, rodziny i bliskich znajomych.</li><li><b>Nie publikuj</b> ich w internecie ani w mediach społecznościowych i nie udostępniaj publicznie bez zgody autorów i właścicieli praw.</li><li>Nie obchodź zabezpieczeń i przestrzegaj regulaminu serwisu, z którego pochodzi dźwięk. Niektóre serwisy blokują nagrywanie – wtedy może się nagrać cisza.</li><li>Za wykorzystanie nagrań odpowiada użytkownik (rodzic lub opiekun). RockVoc tylko nagrywa dźwięk na tym urządzeniu – niczego nie wysyła i nie publikuje.</li></ul>',
+    'lab.check': 'Rozumiem i będę używać nagrań z cudzymi utworami wyłącznie w domu, zgodnie z prawem autorskim.',
+    'lab.go': 'Dalej', 'lab.connect': 'Połącz', 'lab.change': 'Zmień sposób', 'lab.help': 'Jak to zrobić?',
+    'lab.status.speakers': 'Włącz muzykę na głośnikach i naciśnij NAGRAJ',
+    'lab.status.connected': 'Połączono – muzyka nagra się czysto i osobno ✓',
+    'lab.status.disconnected': 'Nie połączono – kliknij „Połącz”',
+    'lab.connectedToast': 'Połączono! Włącz muzykę albo film i naciśnij NAGRAJ.',
+    'lab.unsupported': 'Ta przeglądarka nie umie nagrywać dźwięku z karty ani z komputera. Użyj Chrome lub Edge na komputerze.',
+    'lab.noAudioTab': 'Nie udostępniono dźwięku. Spróbuj jeszcze raz i zaznacz „Udostępnij dźwięk karty”.',
+    'lab.noAudioSystem': 'Nie udostępniono dźwięku. Spróbuj jeszcze raz: wybierz „Cały ekran” i zaznacz „Udostępnij dźwięk systemu”.',
+    'lab.cancelled': 'Anulowano udostępnianie.',
+    'lab.guide.note': 'Rysunki są poglądowe – napisy w Twojej przeglądarce mogą wyglądać trochę inaczej.',
+    'lab.guide.done': 'Gotowe!', 'lab.guide.connectNow': 'Połącz teraz', 'lab.guide.searchButton': 'Znajdź przykład na YouTube',
+    'lab.guide.find.title': 'Znajdź utwór 🎵',
+    'lab.guide.find.text': 'Otwórz utwór w <b>nowej karcie</b> przeglądarki. Przykład utworu na otwartej licencji: <b>{song}</b> (licencja CC BY 4.0 – jeśli go gdzieś pokażesz, podaj autora).',
+    'lab.guide.speakersSetup.title': 'Ustaw głośniki 🔊',
+    'lab.guide.speakersSetup.text': 'Ustaw głośniki średnio głośno, usiądź blisko mikrofonu i <b>nie zakładaj słuchawek</b> – mikrofon musi słyszeć muzykę. Muzyka i głos nagrają się razem, jak przy nagrywaniu telefonem w pokoju.',
+    'lab.guide.record.title': 'Śpiewaj! 🎤',
+    'lab.guide.record.text': 'Wróć do RockVoc, włącz utwór i naciśnij czerwony przycisk <b>NAGRAJ</b>. Utwory możesz zmieniać, kiedy chcesz.',
+    'lab.guide.connect.title': 'Kliknij „Połącz” 🔗',
+    'lab.guide.connect.text': 'Wróć do RockVoc i kliknij <b>Połącz</b> – na końcu tego samouczka zrobię to za Ciebie. Otworzy się okienko przeglądarki.',
+    'lab.guide.pickTab.title': 'Wybierz kartę z utworem',
+    'lab.guide.pickTab.text': 'W okienku wybierz zakładkę <b>Karta Chrome</b> (w Edge: <b>Karta przeglądarki</b>) i kliknij kartę z utworem.',
+    'lab.guide.shareTabAudio.title': 'Włącz dźwięk karty 🔈',
+    'lab.guide.shareTabAudio.text': 'Sprawdź, czy przełącznik <b>Udostępnij też dźwięk karty</b> jest włączony, i kliknij <b>Udostępnij</b>.',
+    'lab.guide.sharing.title': 'Gotowe! ✓',
+    'lab.guide.sharing.text': 'Na górze pojawi się pasek „Udostępniasz tę kartę” – zostaw go. W tamtej karcie możesz <b>dowolnie zmieniać utwory</b> – nagra się to, co akurat w niej gra. Połączenie kończy się, gdy klikniesz <b>Zatrzymaj udostępnianie</b> albo zamkniesz kartę.',
+    'lab.guide.pickScreen.title': 'Wybierz cały ekran',
+    'lab.guide.pickScreen.text': 'W okienku wybierz zakładkę <b>Cały ekran</b> i kliknij podgląd ekranu.',
+    'lab.guide.shareSystemAudio.title': 'Włącz dźwięk systemu 🔈',
+    'lab.guide.shareSystemAudio.text': 'Włącz przełącznik <b>Udostępnij też dźwięk systemu</b> i kliknij <b>Udostępnij</b>. Ta opcja jest w Chrome i Edge na Windows.',
+    'lab.guide.sharingSystem.title': 'Gotowe! ✓',
+    'lab.guide.sharingSystem.text': 'Włącz film albo muzykę w dowolnej karcie lub programie i naciśnij <b>NAGRAJ</b>. Nagra się wszystko, co gra w komputerze – wycisz powiadomienia. Na koniec kliknij <b>Zatrzymaj udostępnianie</b>.',
+    'lab.mock.dialogTitle': 'Wybierz, co chcesz udostępnić', 'lab.mock.tabChrome': 'Karta Chrome', 'lab.mock.window': 'Okno', 'lab.mock.screen': 'Cały ekran',
+    'lab.mock.otherTab': 'Inna karta', 'lab.mock.screen1': 'Ekran 1', 'lab.mock.tabAudio': 'Udostępnij też dźwięk karty',
+    'lab.mock.systemAudio': 'Udostępnij też dźwięk systemu', 'lab.mock.share': 'Udostępnij', 'lab.mock.cancel': 'Anuluj',
+    'lab.mock.sharingTab': 'Udostępniasz tę kartę', 'lab.mock.sharingScreen': 'Udostępniasz ekran', 'lab.mock.stop': 'Zatrzymaj udostępnianie',
+    'lab.mock.noHeadphones': 'bez słuchawek',
+    'tour.kidsCountdown.title': 'Odliczanie 3-2-1 ⏱️',
+    'tour.kidsCountdown.text': 'Ten przycisk z zegarkiem włącza odliczanie przed nagrywaniem. Gdy ma zielony ptaszek, najpierw zobaczysz 3-2-1. Odznacz go, a nagrywanie zacznie się od razu po naciśnięciu NAGRAJ.',
+    'tour.kidsVolume.title': 'Głośność 🎚️',
+    'tour.kidsVolume.text': 'Suwak „Podkład” ustawia głośność muzyki, a suwak „Głos” – Twojego śpiewu. Możesz je przesuwać także podczas słuchania nagrania.',
     'kids.styleTitle': 'Kolory', 'kids.styleColorful': 'Kolorowy', 'kids.styleGirl': 'Dziewczynka', 'kids.styleBoy': 'Chłopiec',
     'kids.songQuestion': 'Skąd weźmiemy podkład?',
     'kids.recordBacking': 'Nagraj podkład', 'kids.recordBackingHint': 'np. gitara, pianino, klaskanie albo beatbox',
@@ -2095,20 +2212,59 @@ const I18N = {
     'mode.last': 'Last used',
     'top.kids': 'Kids', 'top.kidsTitle': 'Switch to kids mode',
     'kids.subtitle': 'kids studio',
-    'kids.fromTab': 'From another tab', 'kids.fromTabHint': '🧪 experimental · sound from another browser tab, with a parent\'s help',
-    'kids.tabHint': 'Play the music in that tab and press RECORD.',
-    'kids.tabHow': 'How should the music from another tab be recorded?',
-    'kids.tabSpeakers': 'Through speakers', 'kids.tabDirect': 'From the tab',
-    'kids.tabSpeakersOn': 'Through speakers: the microphone records the music together with the voice (with headphones the music isn\'t recorded)',
-    'kids.tabConnected': 'From the tab: the music is recorded cleanly and separately ✓',
-    'kids.tabConnectedToast': 'Tab connected! Play the music there and press RECORD.',
-    'kids.tabUnsupported': 'This browser can\'t record sound from another tab. Use Chrome or Edge on a computer.',
-    'kids.tabNoAudio': 'No audio was shared. Try again and tick “Share tab audio”.',
-    'kids.tabCancelled': 'Tab selection cancelled.',
-    'consent.badge': 'Experimental feature', 'consent.title': 'Recording sound from another tab',
-    'consent.body': '<p><b>👨‍👩‍👧 Ask a parent for help.</b></p><ol><li>Open the music in another browser tab.</li><li>Choose how to record it:<br><b>🔊 Through speakers</b> – the microphone records the music together with the voice. Works everywhere, phones too; with headphones the music isn\'t recorded.<br><b>🔗 From the tab</b> – the music is recorded cleanly and separately (computer, Chrome or Edge). The browser asks which tab: choose that tab and tick <b>Share tab audio</b>.</li><li>Play the music and press <b>RECORD</b>.</li></ol><div class="kids-consent-legal"><b>⚠️ Copyright – please read</b><ul><li>Recordings with other people\'s works are for <b>home use only</b> – for yourself, your family and close friends.</li><li><b>Don\'t publish</b> them online or on social media, and don\'t share them publicly without permission from the authors and rights holders.</li><li>Don\'t bypass protections, and follow the terms of the service the sound comes from. Some services block recording – then silence may be recorded.</li><li>The user (parent or guardian) is responsible for how recordings are used. RockVoc only records sound on this computer – it sends and publishes nothing.</li></ul></div>',
-    'consent.check': 'I understand and will use recordings with other people\'s works only at home, in line with copyright law.',
-    'consent.go': 'I understand, continue',
+    'lab.button': 'Experimental features', 'lab.title': 'Experimental features',
+    'lab.lockTitle': 'For parents only', 'lab.passwordPrompt': 'Enter the password to unlock the experimental features.',
+    'lab.passwordLabel': 'Password', 'lab.unlock': 'Unlock', 'lab.wrongPassword': 'Wrong password. Try again.',
+    'lab.unsupportedLock': 'Unlocking requires a secure connection (https).',
+    'lab.chooseTitle': 'Where should the music be recorded from?',
+    'lab.speakers.title': '🔊 Through speakers',
+    'lab.speakers.short': 'The simplest: the microphone records the music from the speakers together with the voice. Works everywhere, phones too.',
+    'lab.tab.title': '🔗 From another tab',
+    'lab.tab.short': 'Clean sound from a chosen browser tab, separate from the voice. Computer, Chrome or Edge.',
+    'lab.system.title': '🖥️ All computer sound',
+    'lab.system.short': 'Everything playing on the computer – e.g. for singing along to a film. Windows, Chrome or Edge.',
+    'lab.legal': '<b>⚠️ Copyright – please read</b><ul><li>Recordings with other people\'s works (music, films) are for <b>home use only</b> – for yourself, your family and close friends.</li><li><b>Don\'t publish</b> them online or on social media, and don\'t share them publicly without permission from the authors and rights holders.</li><li>Don\'t bypass protections, and follow the terms of the service the sound comes from. Some services block recording – then silence may be recorded.</li><li>The user (parent or guardian) is responsible for how recordings are used. RockVoc only records sound on this device – it sends and publishes nothing.</li></ul>',
+    'lab.check': 'I understand and will use recordings with other people\'s works only at home, in line with copyright law.',
+    'lab.go': 'Continue', 'lab.connect': 'Connect', 'lab.change': 'Change method', 'lab.help': 'How do I do it?',
+    'lab.status.speakers': 'Play the music on the speakers and press RECORD',
+    'lab.status.connected': 'Connected – the music will be recorded cleanly and separately ✓',
+    'lab.status.disconnected': 'Not connected – click “Connect”',
+    'lab.connectedToast': 'Connected! Play the music or film and press RECORD.',
+    'lab.unsupported': 'This browser can\'t record sound from a tab or the computer. Use Chrome or Edge on a computer.',
+    'lab.noAudioTab': 'No audio was shared. Try again and tick “Share tab audio”.',
+    'lab.noAudioSystem': 'No audio was shared. Try again: choose “Entire screen” and tick “Share system audio”.',
+    'lab.cancelled': 'Sharing cancelled.',
+    'lab.guide.note': 'The pictures are illustrative – the labels in your browser may look a little different.',
+    'lab.guide.done': 'Done!', 'lab.guide.connectNow': 'Connect now', 'lab.guide.searchButton': 'Find the example on YouTube',
+    'lab.guide.find.title': 'Find a song 🎵',
+    'lab.guide.find.text': 'Open the song in a <b>new browser tab</b>. An example of an openly licensed song: <b>{song}</b> (CC BY 4.0 license – if you show it anywhere, credit the author).',
+    'lab.guide.speakersSetup.title': 'Set up the speakers 🔊',
+    'lab.guide.speakersSetup.text': 'Set the speakers to medium volume, sit close to the microphone and <b>don\'t wear headphones</b> – the microphone needs to hear the music. Music and voice are recorded together, like recording with a phone in a room.',
+    'lab.guide.record.title': 'Sing! 🎤',
+    'lab.guide.record.text': 'Come back to RockVoc, start the song and press the red <b>RECORD</b> button. You can change songs whenever you like.',
+    'lab.guide.connect.title': 'Click “Connect” 🔗',
+    'lab.guide.connect.text': 'Come back to RockVoc and click <b>Connect</b> – at the end of this tutorial I\'ll do it for you. A browser window will open.',
+    'lab.guide.pickTab.title': 'Choose the tab with the song',
+    'lab.guide.pickTab.text': 'In the window choose the <b>Chrome Tab</b> section (in Edge: <b>Browser tab</b>) and click the tab with the song.',
+    'lab.guide.shareTabAudio.title': 'Turn on tab audio 🔈',
+    'lab.guide.shareTabAudio.text': 'Make sure the <b>Also share tab audio</b> switch is on, and click <b>Share</b>.',
+    'lab.guide.sharing.title': 'All set! ✓',
+    'lab.guide.sharing.text': 'A bar saying “Sharing this tab” appears at the top – leave it. In that tab you can <b>change songs freely</b> – whatever plays there is recorded. The connection ends when you click <b>Stop sharing</b> or close the tab.',
+    'lab.guide.pickScreen.title': 'Choose the entire screen',
+    'lab.guide.pickScreen.text': 'In the window choose the <b>Entire screen</b> section and click the screen preview.',
+    'lab.guide.shareSystemAudio.title': 'Turn on system audio 🔈',
+    'lab.guide.shareSystemAudio.text': 'Turn on the <b>Also share system audio</b> switch and click <b>Share</b>. This option is in Chrome and Edge on Windows.',
+    'lab.guide.sharingSystem.title': 'All set! ✓',
+    'lab.guide.sharingSystem.text': 'Play a film or music in any tab or app and press <b>RECORD</b>. Everything playing on the computer is recorded – mute notifications. When you\'re done, click <b>Stop sharing</b>.',
+    'lab.mock.dialogTitle': 'Choose what to share', 'lab.mock.tabChrome': 'Chrome Tab', 'lab.mock.window': 'Window', 'lab.mock.screen': 'Entire screen',
+    'lab.mock.otherTab': 'Another tab', 'lab.mock.screen1': 'Screen 1', 'lab.mock.tabAudio': 'Also share tab audio',
+    'lab.mock.systemAudio': 'Also share system audio', 'lab.mock.share': 'Share', 'lab.mock.cancel': 'Cancel',
+    'lab.mock.sharingTab': 'Sharing this tab', 'lab.mock.sharingScreen': 'Sharing your screen', 'lab.mock.stop': 'Stop sharing',
+    'lab.mock.noHeadphones': 'no headphones',
+    'tour.kidsCountdown.title': '3-2-1 countdown ⏱️',
+    'tour.kidsCountdown.text': 'This clock button turns on the countdown before recording. With the green tick you first see 3-2-1. Untick it and recording starts right away when you press RECORD.',
+    'tour.kidsVolume.title': 'Volume 🎚️',
+    'tour.kidsVolume.text': 'The “Backing” slider sets the music volume and the “Voice” slider sets your singing. You can move them while listening to a recording, too.',
     'kids.styleTitle': 'Colors', 'kids.styleColorful': 'Colorful', 'kids.styleGirl': 'Girl', 'kids.styleBoy': 'Boy',
     'kids.songQuestion': 'Where should the backing track come from?',
     'kids.recordBacking': 'Record a backing track', 'kids.recordBackingHint': 'e.g. guitar, piano, clapping or beatbox',
@@ -4557,12 +4713,21 @@ $('#kidsPickFile').addEventListener('click', () => $('#kidsFileInput').click());
 $('#kidsFileInput').addEventListener('change', (event) => { kidsFileSelected(event.target.files[0]); event.target.value = ''; });
 $('#kidsFilePreview').addEventListener('click', kidsToggleSongPreview);
 $('#kidsSongChangeFile').addEventListener('click', kidsChangeSong);
-$('#kidsPickTab').addEventListener('click', kidsPickTab);
-$('#kidsConsentCheck').addEventListener('change', (event) => { $('#kidsConsentGo').disabled = !event.target.checked; });
-$('#kidsConsentGo').addEventListener('click', kidsConsentAccepted);
-$('#kidsTabDirect').addEventListener('click', () => { if (!kids.tab) kidsConnectTab(); });
-$('#kidsTabSpeakers').addEventListener('click', kidsDisconnectTab);
+$('#kidsExperimental').addEventListener('click', openExperimental);
+$('#kidsExpUnlock').addEventListener('click', unlockExperimental);
+$('#kidsExpPassword').addEventListener('keydown', (event) => { if (event.key === 'Enter') unlockExperimental(); });
+document.querySelectorAll('[data-exp-mode]').forEach((button) => button.addEventListener('click', () => {
+  kids.expChoice = button.dataset.expMode;
+  renderExperimentalChoice();
+}));
+$('#kidsExpCheck').addEventListener('change', renderExperimentalChoice);
+$('#kidsExpGo').addEventListener('click', confirmExperimental);
+$('#kidsExpConnect').addEventListener('click', () => kidsConnectTab(kids.expMode));
+$('#kidsExpChange').addEventListener('click', openExperimental);
 $('#kidsSongChangeTab').addEventListener('click', kidsChangeSong);
+$('#kidsExpHelp').addEventListener('click', () => { openModal('kidsExpModal'); startExperimentalGuide(); });
+$('#expGuideNext').addEventListener('click', () => moveExperimentalGuide(1));
+$('#expGuideBack').addEventListener('click', () => moveExperimentalGuide(-1));
 $('#kidsStopListen').addEventListener('click', kidsStopPlayback);
 $('#kidsMusicVol').addEventListener('input', (event) => kidsSetVolume('music', parseFloat(event.target.value)));
 $('#kidsVoiceVol').addEventListener('input', (event) => kidsSetVolume('voice', parseFloat(event.target.value)));
@@ -4804,7 +4969,11 @@ const kids = {
   playing: null,           // odtwarzane nagranie: { id, scheduled, longest, voiceGain, musicGain, tail }
   level: 0,
   countdownTimer: null,
-  tab: null,               // przechwycony dźwięk innej karty: { stream, source, merger }
+  tab: null,               // przechwycony dźwięk (inna karta albo cały komputer): { kind, stream, source, merger }
+  expUnlocked: false,      // funkcje eksperymentalne odblokowane hasłem (do zamknięcia karty)
+  expMode: 'speakers',     // wybrany sposób: 'speakers' | 'tab' | 'system'
+  expChoice: 'speakers',   // wybór w okienku, przed zatwierdzeniem
+  expGuideStep: 0,         // krok graficznego samouczka
   musicVolume: 0.7,
   voiceVolume: 1,
   song: null,              // podkład: { type: 'file', name, buffer }
@@ -5373,12 +5542,13 @@ function renderKidsSong() {
   $('#kidsSongRecord').hidden = kids.songView !== 'record';
   $('#kidsSongFile').hidden = kids.songView !== 'file';
   $('#kidsSongTab').hidden = kids.songView !== 'tab';
-  // „Z karty” wymaga przechwytywania karty (komputer, Chrome/Edge); „Z głośników” działa wszędzie
-  const tabConnected = Boolean(kids.tab);
-  $('#kidsTabDirect').hidden = !tabCaptureSupported();
-  $('#kidsTabDirect').classList.toggle('active', tabConnected);
-  $('#kidsTabSpeakers').classList.toggle('active', !tabConnected);
-  $('#kidsTabStatus').textContent = t(tabConnected ? 'kids.tabConnected' : 'kids.tabSpeakersOn');
+  // funkcje eksperymentalne: 'speakers' (z głośników), 'tab' (z innej karty) albo 'system' (cały dźwięk komputera)
+  const expMode = kids.expMode;
+  const captureConnected = Boolean(kids.tab);
+  $('#kidsExpModeTitle').textContent = t(`lab.${expMode}.title`);
+  $('#kidsExpModeHint').textContent = t(`lab.${expMode}.short`);
+  $('#kidsExpConnect').hidden = expMode === 'speakers' || captureConnected;
+  $('#kidsTabStatus').textContent = t(expMode === 'speakers' ? 'lab.status.speakers' : captureConnected ? 'lab.status.connected' : 'lab.status.disconnected');
   if (kids.song && kids.song.type === 'file') $('#kidsFileName').textContent = kids.song.name;
   $('#kidsFilePreview').textContent = kids.songPlayback ? `■ ${t('kids.stopPreview')}` : `▶ ${t('kids.preview')}`;
 }
@@ -5715,47 +5885,183 @@ function kidsToggleSongPreview() {
   kidsPlaySong();
 }
 
-/* ---------- Podkład z innej karty (funkcja eksperymentalna) ---------- */
-function tabCaptureSupported() {
+/* ---------- Funkcje eksperymentalne: muzyka z głośników, z innej karty albo cały dźwięk komputera ---------- */
+// Hasło rodzica jest zapisane tylko jako skrót SHA-256. To blokada dla dziecka, a nie zabezpieczenie:
+// cały kod strony działa w przeglądarce i można go podejrzeć.
+const EXPERIMENTAL_PASSWORD_SHA256 = '8be41b0f5f57a8098f3dce879fc79314e902b814883416d83657f5dc72142804';
+
+function screenCaptureSupported() {
   return Boolean(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
 }
-/** Za każdym razem najpierw okienko z instrukcją i informacją o prawach autorskich */
-function kidsPickTab() {
-  $('#kidsConsentCheck').checked = false;
-  $('#kidsConsentGo').disabled = true;
-  openModal('kidsTabConsent');
+async function sha256Hex(text) {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(hash)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
-/** Po akceptacji: widok wyboru sposobu – „Z głośników” (domyślnie) albo „Z karty” */
-function kidsConsentAccepted() {
-  if (!$('#kidsConsentCheck').checked) return;
-  closeModal('kidsTabConsent');
+function openExperimental() {
+  if (kids.isRecording) return;
+  $('#kidsExpPassword').value = '';
+  $('#kidsExpError').hidden = true;
+  $('#kidsExpCheck').checked = false;
+  kids.expChoice = kids.expMode;
+  showExperimentalStep(kids.expUnlocked ? 'choose' : 'lock');
+  openModal('kidsExpModal');
+  if (!kids.expUnlocked) setTimeout(() => $('#kidsExpPassword').focus(), 50);
+}
+function showExperimentalStep(step) {
+  $('#kidsExpLock').hidden = step !== 'lock';
+  $('#kidsExpChoose').hidden = step !== 'choose';
+  $('#kidsExpGuide').hidden = step !== 'guide';
+  renderExperimentalChoice();
+}
+function renderExperimentalChoice() {
+  const captureSupported = screenCaptureSupported();
+  document.querySelectorAll('[data-exp-mode]').forEach((button) => {
+    const mode = button.dataset.expMode;
+    button.disabled = mode !== 'speakers' && !captureSupported;
+    button.classList.toggle('active', mode === kids.expChoice);
+  });
+  $('#kidsExpGo').disabled = !$('#kidsExpCheck').checked;
+}
+async function unlockExperimental() {
+  if (!window.crypto || !crypto.subtle) { toast(t('lab.unsupportedLock'), 'error'); return; }
+  const correct = (await sha256Hex($('#kidsExpPassword').value)) === EXPERIMENTAL_PASSWORD_SHA256;
+  if (!correct) {
+    $('#kidsExpError').hidden = false;
+    $('#kidsExpPassword').select();
+    return;
+  }
+  kids.expUnlocked = true; // do zamknięcia karty przeglądarki
+  showExperimentalStep('choose');
+}
+/** Po wyborze sposobu i zgodzie: widok „Funkcje eksperymentalne” w karcie podkładu i graficzny samouczek */
+function confirmExperimental() {
+  if (!$('#kidsExpCheck').checked) return;
+  kidsStopSongPlayback();
+  kids.song = null;
+  kids.expMode = kids.expChoice;
+  kidsDisconnectTab();
   kidsShowSongView('tab');
+  startExperimentalGuide();
 }
+
+/* ---------- Graficzny samouczek „co kliknąć” ---------- */
+const EXP_GUIDES = {
+  speakers: ['find', 'speakersSetup', 'record'],
+  tab: ['find', 'connect', 'pickTab', 'shareTabAudio', 'sharing'],
+  system: ['find', 'connect', 'pickScreen', 'shareSystemAudio', 'sharingSystem'],
+};
+// Przykładowy utwór na otwartej licencji (CC BY 4.0) – szukamy go, zamiast zgadywać adres konkretnego filmu
+const EXP_EXAMPLE_TITLE = 'Kevin MacLeod – Monkeys Spinning Monkeys';
+const EXP_EXAMPLE_SEARCH_URL = 'https://www.youtube.com/results?search_query=Kevin+MacLeod+Monkeys+Spinning+Monkeys';
+
+/** Poglądowe rysunki okna przeglądarki (wszystkie napisy pochodzą ze słownika aplikacji) */
+function expMockBrowser(tabs, body) {
+  const tabsHtml = tabs.map((tab) => `<span class="mock-tab ${tab.active ? 'active' : ''} ${tab.highlight ? 'hl' : ''}"><span class="mock-tab-label">${escapeHtml(tab.label)}</span></span>`).join('');
+  return `<div class="mock-window"><div class="mock-titlebar">${tabsHtml}</div><div class="mock-body">${body}</div></div>`;
+}
+function expMockDialog(activeTab, items, audioToggleKey) {
+  const tabs = [['tab', 'lab.mock.tabChrome'], ['window', 'lab.mock.window'], ['screen', 'lab.mock.screen']]
+    .map(([id, key]) => `<span class="${id === activeTab ? 'on' : ''}">${escapeHtml(t(key))}</span>`).join('');
+  const list = items.map((item) => `<div class="mock-item ${item.highlight ? 'hl' : ''}">${escapeHtml(item.label)}</div>`).join('');
+  const toggle = audioToggleKey
+    ? `<div class="mock-toggle hl"><span class="mock-switch"></span>${escapeHtml(t(audioToggleKey))}</div>
+       <div class="mock-actions"><span class="mock-btn">${escapeHtml(t('lab.mock.cancel'))}</span><span class="mock-btn primary hl">${escapeHtml(t('lab.mock.share'))}</span></div>`
+    : '';
+  return `<div class="mock-window"><div class="mock-body"><div class="mock-dialog-title">${escapeHtml(t('lab.mock.dialogTitle'))}</div>
+    <div class="mock-tabs">${tabs}</div>${list}${toggle}</div></div>`;
+}
+function expIllustration(step) {
+  const songTab = `${EXP_EXAMPLE_TITLE} – YouTube`;
+  switch (step) {
+    case 'find':
+      return expMockBrowser([{ label: 'RockVoc' }, { label: songTab, active: true, highlight: true }],
+        `<div class="mock-video">▶ ${escapeHtml(EXP_EXAMPLE_TITLE)}</div>`);
+    case 'speakersSetup':
+      return `<div class="mock-scene"><span>🔊</span><span class="mock-arrow">➜</span><span>🎤</span><span>🧒</span>
+        <span class="mock-no">🎧<small>${escapeHtml(t('lab.mock.noHeadphones'))}</small></span></div>`;
+    case 'record':
+      return `<div class="mock-record hl">● ${escapeHtml(t('kids.record'))}</div>`;
+    case 'connect':
+      return `<div class="mock-rockvoc"><span class="mock-btn hl">🔗 ${escapeHtml(t('lab.connect'))}</span></div>`;
+    case 'pickTab':
+      return expMockDialog('tab', [{ label: songTab, highlight: true }, { label: t('lab.mock.otherTab') }], null);
+    case 'shareTabAudio':
+      return expMockDialog('tab', [{ label: songTab }], 'lab.mock.tabAudio');
+    case 'pickScreen':
+      return expMockDialog('screen', [{ label: `🖥️ ${t('lab.mock.screen1')}`, highlight: true }], null);
+    case 'shareSystemAudio':
+      return expMockDialog('screen', [{ label: `🖥️ ${t('lab.mock.screen1')}` }], 'lab.mock.systemAudio');
+    case 'sharing':
+    case 'sharingSystem':
+      return expMockBrowser([{ label: songTab, active: true }],
+        `<div class="mock-bar"><span>🔴 ${escapeHtml(t(step === 'sharing' ? 'lab.mock.sharingTab' : 'lab.mock.sharingScreen'))}</span>
+         <span class="mock-btn">${escapeHtml(t('lab.mock.stop'))}</span></div>`);
+    default:
+      return '';
+  }
+}
+function startExperimentalGuide() {
+  kids.expGuideStep = 0;
+  showExperimentalStep('guide');
+  renderExperimentalGuide();
+}
+function renderExperimentalGuide() {
+  const steps = EXP_GUIDES[kids.expMode];
+  const step = steps[kids.expGuideStep];
+  const isLast = kids.expGuideStep === steps.length - 1;
+  $('#expGuideStepNo').textContent = t('tour.step', { n: kids.expGuideStep + 1, total: steps.length });
+  $('#expGuideTitle').textContent = t(`lab.guide.${step}.title`);
+  $('#expGuideArt').innerHTML = expIllustration(step);
+  let text = t(`lab.guide.${step}.text`, { song: EXP_EXAMPLE_TITLE });
+  if (step === 'find') text += `<br><a class="exp-search-link" href="${EXP_EXAMPLE_SEARCH_URL}" target="_blank" rel="noopener">▶ ${escapeHtml(t('lab.guide.searchButton'))}</a>`;
+  $('#expGuideText').innerHTML = text; // treść pochodzi wyłącznie ze słownika aplikacji
+  $('#expGuideDots').innerHTML = steps.map((item, index) => `<span class="${index === kids.expGuideStep ? 'on' : ''}"></span>`).join('');
+  $('#expGuideBack').style.visibility = kids.expGuideStep === 0 ? 'hidden' : 'visible';
+  const finishLabel = kids.expMode === 'speakers' || kids.tab ? t('lab.guide.done') : `🔗 ${t('lab.guide.connectNow')}`;
+  $('#expGuideNext').textContent = isLast ? finishLabel : t('tour.next');
+}
+/** Ostatni krok samouczka od razu łączy kartę lub ekran (kliknięcie daje przeglądarce wymaganą zgodę użytkownika) */
+async function moveExperimentalGuide(delta) {
+  const steps = EXP_GUIDES[kids.expMode];
+  const next = kids.expGuideStep + delta;
+  if (next < 0) return;
+  if (next >= steps.length) {
+    closeModal('kidsExpModal');
+    if (kids.expMode !== 'speakers' && !kids.tab) await kidsConnectTab(kids.expMode);
+    return;
+  }
+  kids.expGuideStep = next;
+  renderExperimentalGuide();
+}
+
 /**
- * Przechwytuje dźwięk innej karty przeglądarki (użytkownik sam ją wybiera w oknie przeglądarki).
- * Muzyka trafia do nagrania cyfrowo, na osobny kanał; mikrofon dostaje usuwanie echa,
- * żeby nie łapał tej samej muzyki z głośników.
+ * Przechwytuje dźwięk innej karty (mode = 'tab') albo cały dźwięk komputera (mode = 'system').
+ * Użytkownik sam wybiera źródło w oknie przeglądarki. Muzyka trafia do nagrania cyfrowo, na osobny kanał,
+ * a mikrofon dostaje usuwanie echa, żeby nie łapał tej samej muzyki z głośników.
  */
-async function kidsConnectTab() {
-  if (!tabCaptureSupported()) { toast(t('kids.tabUnsupported'), 'warn'); return; }
+async function kidsConnectTab(mode) {
+  if (!screenCaptureSupported()) { toast(t('lab.unsupported'), 'warn'); return; }
   if (kids.isRecording) return;
   const ctx = ensureAudio();
+  const wholeComputer = mode === 'system';
   let stream;
   try {
     stream = await navigator.mediaDevices.getDisplayMedia({
-      video: true,                    // przeglądarki wymagają obrazu, ale używamy tylko dźwięku
+      // przeglądarki wymagają obrazu – bierzemy mały i rzadki, bo używamy tylko dźwięku
+      video: { displaySurface: wholeComputer ? 'monitor' : 'browser', width: { max: 640 }, frameRate: { max: 5 } },
       audio: true,
       preferCurrentTab: false,
-      selfBrowserSurface: 'exclude',  // nie proponuj karty z RockVoc – tylko inne karty
-      systemAudio: 'exclude',
+      selfBrowserSurface: 'exclude',  // nie proponuj karty z RockVoc
+      systemAudio: wholeComputer ? 'include' : 'exclude',
+      monitorTypeSurfaces: wholeComputer ? 'include' : 'exclude',
     });
   } catch (error) {
-    toast(t('kids.tabCancelled'), 'warn');
+    toast(t('lab.cancelled'), 'warn');
     return;
   }
   if (!stream.getAudioTracks().length) {
     stream.getTracks().forEach((track) => track.stop());
-    toast(t('kids.tabNoAudio'), 'warn');
+    toast(t(wholeComputer ? 'lab.noAudioSystem' : 'lab.noAudioTab'), 'warn');
     return;
   }
   try {
@@ -5769,16 +6075,16 @@ async function kidsConnectTab() {
   kidsDisconnectTab();
   await setMicEchoOverride(true);
   const source = ctx.createMediaStreamSource(stream);
-  // kanał 1 nagrania = mikrofon (głos), kanał 2 = dźwięk karty (muzyka)
+  // kanał 1 nagrania = mikrofon (głos), kanał 2 = przechwycony dźwięk (muzyka)
   const merger = ctx.createChannelMerger(2);
   try { audio.micGain.disconnect(audio.recorder.node); } catch (error) { /* nie był podłączony */ }
   audio.micGain.connect(merger, 0, 0);
   source.connect(merger, 0, 1);
   merger.connect(audio.recorder.node);
-  kids.tab = { stream, source, merger };
+  kids.tab = { kind: mode, stream, source, merger };
   stream.getAudioTracks()[0].addEventListener('ended', kidsDisconnectTab);
   renderKidsSong();
-  toast(t('kids.tabConnectedToast'));
+  toast(t('lab.connectedToast'));
 }
 function kidsDisconnectTab() {
   const tab = kids.tab;
@@ -5868,6 +6174,8 @@ const TOUR_SETS = {
     steps: [
       { key: 'kidsSong', target: '#kidsSongCard' },
       { key: 'kidsRecord', target: '#kidsRecord' },
+      { key: 'kidsCountdown', target: '#kidsCountdownToggle' },
+      { key: 'kidsVolume', target: '.kids-rec-row' },
       { key: 'kidsVoices', target: '#kidsVoicesCard' },
       { key: 'kidsLibrary', target: '#kidsLibraryCard' },
     ],
