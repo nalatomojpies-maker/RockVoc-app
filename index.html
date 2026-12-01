@@ -7,7 +7,7 @@
 <meta name="description" content="Darmowe studio do nagrywania wokalu w przeglądarce: ścieżki, efekty, przycinanie, eksport do MP3 i WAV.">
 <meta name="author" content="Bartek">
 <!-- Wersja strony – podbijana automatycznie przy każdym commicie (hak .git/hooks/pre-commit) -->
-<meta name="rockvoc-version" content="20261201-105210">
+<meta name="rockvoc-version" content="20261201-105510">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -844,6 +844,9 @@
   .kids-rec { flex-wrap: wrap; }
   .kids-seek-row { flex-basis: 100%; display: flex; align-items: center; gap: 10px; padding: 2px 4px 2px; }
   .kids-seek-row input[type=range] { flex: 1; min-width: 0; height: 30px; --rc: var(--k-accent); }
+  .kids-voice-strength { margin-top: 14px; padding: 0; }
+  .kids-voice-strength-label { font-weight: 800; white-space: nowrap; }
+  .kids-voice-strength input[type=range]:disabled { opacity: .4; }
   #kids .kids-seek-row input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 6px;
     background: linear-gradient(to right, var(--k-accent) 0, var(--k-accent) var(--fill), var(--k-soft) var(--fill), var(--k-soft) 100%); }
   #kids .kids-seek-row input[type=range]::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -7px; background: #fff; border: 5px solid var(--k-accent); }
@@ -1444,6 +1447,11 @@
 <section class="kids-card" id="kidsVoicesCard">
         <h2>🎭 <span data-i18n="kids.voicesTitle"></span></h2>
         <div class="kids-voices" id="kidsVoices"></div>
+        <div class="kids-seek-row kids-voice-strength" data-i18n-title="kids.voiceStrengthTitle">
+          <span class="kids-voice-strength-label">💪 <span data-i18n="kids.voiceStrength"></span></span>
+          <input type="range" id="kidsVoiceStrength" min="0" max="100" step="1" value="100">
+          <span class="kids-seek-time" id="kidsVoiceStrengthVal">100%</span>
+        </div>
         <p class="kids-hint" data-i18n="kids.voicesHint"></p>
       </section>
       <section class="kids-card" id="kidsLibraryCard">
@@ -2027,10 +2035,11 @@ const I18N = {
     'kids.record': 'NAGRAJ', 'kids.stop': 'STOP', 'kids.getReady': 'UWAGA…',
     'kids.recordHint': 'Naciśnij czerwony przycisk i śpiewaj!', 'kids.countdownHint': 'Przygotuj się…',
     'kids.recordingHint': 'Nagrywam! Naciśnij STOP, gdy skończysz.',
-    'kids.voicesTitle': 'Zabawne głosy', 'kids.voicesHint': 'Kliknij głos – nagranie od razu nim zabrzmi.',
+    'kids.voicesTitle': 'Zabawne głosy', 'kids.voicesHint': 'Kliknij głos – nagranie od razu nim zabrzmi. Suwakiem „Moc głosu” ustawisz, jak mocno ma się zmienić.',
     'voice.normal': 'Zwykły', 'voice.robot': 'Robot', 'voice.chipmunk': 'Wiewiórka', 'voice.monster': 'Potwór',
     'voice.alien': 'Kosmita', 'voice.cave': 'Jaskinia', 'voice.star': 'Gwiazda', 'voice.phone': 'Telefon',
     'kids.voiceSet': 'Następne nagranie zabrzmi jak: {voice}',
+    'kids.voiceStrength': 'Moc głosu', 'kids.voiceStrengthTitle': 'Jak mocno zmienić głos: 0% = Twój zwykły głos, 100% = pełny efekt',
     'kids.libraryTitle': 'Moje nagrania', 'kids.libraryEmpty': 'Tu pojawią się Twoje nagrania. Nagraj coś! 🎤',
     'kids.recordingName': 'Nagranie {n}',
     'kids.play': 'Odtwórz', 'kids.pause': 'Pauza', 'kids.resume': 'Wznów', 'kids.download': 'Pobierz', 'kids.delete': 'Usuń',
@@ -2044,7 +2053,7 @@ const I18N = {
     'tour.kidsRecord.title': 'Naciśnij czerwony przycisk 🔴',
     'tour.kidsRecord.text': 'Po odliczaniu 3-2-1 śpiewaj albo mów. Kiedy skończysz, naciśnij STOP.',
     'tour.kidsVoices.title': 'Wybierz zabawny głos 🤖',
-    'tour.kidsVoices.text': 'Robot, wiewiórka, potwór… Kliknij głos, a nagranie od razu nim zabrzmi.',
+    'tour.kidsVoices.text': 'Robot, wiewiórka, potwór… Kliknij głos, a nagranie od razu nim zabrzmi. Suwak „Moc głosu” ustawia, jak mocno głos ma się zmienić.',
     'tour.kidsLibrary.title': 'Moje nagrania ⭐',
     'tour.kidsLibrary.text': 'Tu są Twoje nagrania. ▶ odtwarza, ❚❚ zatrzymuje na chwilę, a kolejne ▶ gra dalej. Paskiem przewiniesz nagranie, ⬇ zapisze plik na urządzeniu, a 🗑 usunie nagranie. Baw się dobrze!',
   },
@@ -2284,10 +2293,11 @@ const I18N = {
     'kids.record': 'RECORD', 'kids.stop': 'STOP', 'kids.getReady': 'READY…',
     'kids.recordHint': 'Press the red button and sing!', 'kids.countdownHint': 'Get ready…',
     'kids.recordingHint': 'Recording! Press STOP when you\'re done.',
-    'kids.voicesTitle': 'Funny voices', 'kids.voicesHint': 'Tap a voice – your recording plays with it right away.',
+    'kids.voicesTitle': 'Funny voices', 'kids.voicesHint': 'Tap a voice – your recording plays with it right away. The “Voice strength” slider sets how much it changes.',
     'voice.normal': 'Normal', 'voice.robot': 'Robot', 'voice.chipmunk': 'Chipmunk', 'voice.monster': 'Monster',
     'voice.alien': 'Alien', 'voice.cave': 'Cave', 'voice.star': 'Star', 'voice.phone': 'Phone',
     'kids.voiceSet': 'Your next recording will sound like: {voice}',
+    'kids.voiceStrength': 'Voice strength', 'kids.voiceStrengthTitle': 'How much to change the voice: 0% = your normal voice, 100% = full effect',
     'kids.libraryTitle': 'My recordings', 'kids.libraryEmpty': 'Your recordings will appear here. Record something! 🎤',
     'kids.recordingName': 'Recording {n}',
     'kids.play': 'Play', 'kids.pause': 'Pause', 'kids.resume': 'Resume', 'kids.download': 'Download', 'kids.delete': 'Delete',
@@ -2301,7 +2311,7 @@ const I18N = {
     'tour.kidsRecord.title': 'Press the red button 🔴',
     'tour.kidsRecord.text': 'After the 3-2-1 countdown, sing or talk. When you\'re done, press STOP.',
     'tour.kidsVoices.title': 'Pick a funny voice 🤖',
-    'tour.kidsVoices.text': 'Robot, chipmunk, monster… Tap a voice and your recording plays with it right away.',
+    'tour.kidsVoices.text': 'Robot, chipmunk, monster… Tap a voice and your recording plays with it right away. The “Voice strength” slider sets how much the voice changes.',
     'tour.kidsLibrary.title': 'My recordings ⭐',
     'tour.kidsLibrary.text': 'Here are your recordings. ▶ plays, ❚❚ pauses and ▶ again carries on. Use the bar to move through a recording, ⬇ saves the file to your device and 🗑 deletes the recording. Have fun!',
   },
@@ -4730,6 +4740,7 @@ $('#kidsSongChangeTab').addEventListener('click', kidsChangeSong);
 $('#kidsExpHelp').addEventListener('click', () => { openModal('kidsExpModal'); startExperimentalGuide(); });
 $('#expGuideNext').addEventListener('click', () => moveExperimentalGuide(1));
 $('#expGuideBack').addEventListener('click', () => moveExperimentalGuide(-1));
+$('#kidsVoiceStrength').addEventListener('input', (event) => kidsSetVoiceStrength(event.target.value));
 $('#kidsMusicVol').addEventListener('input', (event) => kidsSetVolume('music', parseFloat(event.target.value)));
 $('#kidsVoiceVol').addEventListener('input', (event) => kidsSetVolume('voice', parseFloat(event.target.value)));
 $('#themeMenu').addEventListener('click', (event) => {
@@ -4978,6 +4989,7 @@ const kids = {
   expGuideStep: 0,         // krok graficznego samouczka
   musicVolume: 0.7,
   voiceVolume: 1,
+  voiceStrength: 100,      // moc zabawnego głosu w % dla następnych nagrań (0 = zwykły głos, 100 = pełny efekt)
   song: null,              // podkład: { type: 'file', name, buffer }
   songView: 'choose',      // 'choose' | 'record' | 'file' | 'tab'
   countdown: storedKidsCountdown(), // odliczanie 3-2-1 przed nagraniem (domyślnie włączone)
@@ -5472,6 +5484,36 @@ function renderKidsVoices() {
     return `<button class="kids-voice ${voice.id === activeVoice ? 'active' : ''}" data-voice="${voice.id}" style="--voice-bg:${voice.color}" title="${name}">
       <span class="kids-voice-emoji">${voice.emoji}</span>${name}</button>`;
   }).join('');
+  renderKidsVoiceStrength();
+}
+/** Głosy, w których nie ma czego mieszać: zwykły i odwrócony (cały dźwięk jest odwrócony) */
+const VOICES_WITHOUT_STRENGTH = ['normal', 'reverse'];
+function voiceStrengthOf(recording) {
+  const value = Number(recording.voiceStrength);
+  return Number.isFinite(value) ? clamp(value, 0, 100) : 100;
+}
+/** Suwak mocy pokazuje wartość wybranego nagrania (albo ustawienie dla następnego nagrania) */
+function renderKidsVoiceStrength() {
+  const selected = kidsRecording(kids.selectedId);
+  const voiceId = selected ? selected.voice : kids.currentVoice;
+  const value = selected ? voiceStrengthOf(selected) : kids.voiceStrength;
+  const slider = $('#kidsVoiceStrength');
+  slider.value = value;
+  slider.disabled = VOICES_WITHOUT_STRENGTH.includes(voiceId);
+  $('#kidsVoiceStrengthVal').textContent = `${Math.round(value)}%`;
+  updateRangeFill(slider);
+}
+function kidsSetVoiceStrength(value) {
+  const safeValue = clamp(Number(value) || 0, 0, 100);
+  kids.voiceStrength = safeValue;
+  const selected = kidsRecording(kids.selectedId);
+  if (selected) selected.voiceStrength = safeValue;
+  $('#kidsVoiceStrengthVal').textContent = `${Math.round(safeValue)}%`;
+  const playing = kids.playing;
+  if (playing && selected && playing.id === selected.id && audio.ctx) {
+    playing.dryGain.gain.setTargetAtTime(1 - safeValue / 100, audio.ctx.currentTime, 0.03);
+    playing.wetGain.gain.setTargetAtTime(safeValue / 100, audio.ctx.currentTime, 0.03);
+  }
 }
 function recordingDuration(recording) {
   return Math.max(recording.buffer.duration, recording.music ? recording.music.duration : 0);
@@ -5683,7 +5725,7 @@ async function kidsStopRecording() {
     const musicBuffer = samplesToBuffer(musicSamples, sampleRate);
     if (peakInRange(musicBuffer, 0, musicBuffer.length) > 0.0005) music = musicBuffer;
   }
-  const recording = { id: kids.nextId, name: t('kids.recordingName', { n: kids.nextId }), buffer: finalVoice, music, voice: kids.currentVoice };
+  const recording = { id: kids.nextId, name: t('kids.recordingName', { n: kids.nextId }), buffer: finalVoice, music, voice: kids.currentVoice, voiceStrength: kids.voiceStrength };
   kids.nextId++;
   kids.recordings.unshift(recording);
   kids.selectedId = recording.id;
@@ -5708,7 +5750,16 @@ function buildKidsMix(ctx, recording, destination) {
   const voiceGain = ctx.createGain();
   voiceGain.gain.value = kids.voiceVolume;
   voiceGain.connect(destination);
-  const effect = buildVoiceEffect(ctx, recording.voice, voiceSource, voiceGain);
+  // moc głosu: mieszanie zwykłego głosu (dry) z głosem z efektem (wet)
+  const strength = voiceStrengthOf(recording) / 100;
+  const dryGain = ctx.createGain();
+  dryGain.gain.value = 1 - strength;
+  voiceSource.connect(dryGain);
+  dryGain.connect(voiceGain);
+  const wetGain = ctx.createGain();
+  wetGain.gain.value = strength;
+  wetGain.connect(voiceGain);
+  const effect = buildVoiceEffect(ctx, recording.voice, voiceSource, wetGain);
   let musicSource = null;
   let musicGain = null;
   if (recording.music) {
@@ -5721,7 +5772,7 @@ function buildKidsMix(ctx, recording, destination) {
   }
   const longest = musicSource && recording.music.duration > recording.buffer.duration ? musicSource : voiceSource;
   const scheduled = [voiceSource, ...(musicSource ? [musicSource] : []), ...effect.sources];
-  return { voiceSource, musicSource, effectSources: effect.sources, scheduled, longest, voiceGain, musicGain, tail: effect.tail };
+  return { voiceSource, musicSource, effectSources: effect.sources, scheduled, longest, voiceGain, musicGain, dryGain, wetGain, tail: effect.tail };
 }
 /** Uruchamia miks od podanego miejsca nagrania (offset w sekundach) */
 function startKidsMix(mix, when, offset) {

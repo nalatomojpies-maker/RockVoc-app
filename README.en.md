@@ -14,7 +14,7 @@ After launch you choose a mode: **Studio** (all the tools) or **Kids mode**.
 
 - Big, colorful buttons, a 3-2-1 countdown and one red **Record** button.
 - Three color styles: 🌈 Colorful, 👧 Girl (pink) and 👦 Boy (blue).
-- **22 funny voices:** e.g. Robot, Chipmunk, Mouse, Monster, Dinosaur, Giant, Alien, Ghost, Underwater, Choir, Cave, Space, Rock star, Old radio, Wobble, Frog, Parrot and Backwards (played in reverse). The voice changes only the singing, not the song, and can be changed after recording, too.
+- **22 funny voices:** e.g. Robot, Chipmunk, Mouse, Monster, Dinosaur, Giant, Alien, Ghost, Underwater, Choir, Cave, Space, Rock star, Old radio, Wobble, Frog, Parrot and Backwards (played in reverse). The voice changes only the singing, not the song, and can be changed after recording, too. The **Voice strength** slider (0–100%) sets how much the voice changes.
 - **3-2-1 countdown** switched with the ⏱️ button next to the microphone (on by default; untick it to start recording right away).
 - **Backing track – recorded or from a file:**
   - record your own backing track with the microphone (e.g. guitar, piano, beatbox), then sing over it;
