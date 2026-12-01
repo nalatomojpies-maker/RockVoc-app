@@ -7,7 +7,7 @@
 <meta name="description" content="Darmowe studio do nagrywania wokalu w przeglądarce: ścieżki, efekty, przycinanie, eksport do MP3 i WAV.">
 <meta name="author" content="Bartek">
 <!-- Wersja strony – podbijana automatycznie przy każdym commicie (hak .git/hooks/pre-commit) -->
-<meta name="rockvoc-version" content="20261201-102245">
+<meta name="rockvoc-version" content="20261201-102745">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -425,7 +425,7 @@
     box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 45%, transparent); }
   .logo svg.ic { width: 20px; height: 20px; color: #fff; stroke-width: 2.4; }
   .brand-name { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; }
-  .brand-name b { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .brand-name b, .kids-logo .brand-voc { color: #e8283c; } /* „Voc” w nazwie programu zawsze na czerwono */
   .brand-sub { font-size: 11.5px; color: var(--muted); }
   .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .vsep { width: 1px; height: 24px; background: var(--border2); margin: 0 6px; }
@@ -1360,7 +1360,7 @@
   <header class="kids-top">
     <div class="kids-logo">
       <span class="kids-logo-icon">🎤</span>
-      <span>RockVoc <small data-i18n="kids.subtitle"></small></span>
+      <span>Rock<span class="brand-voc">Voc</span> <small data-i18n="kids.subtitle"></small></span>
     </div>
     <div class="kids-top-actions">
       <span class="kids-style-switch" role="group" data-i18n-title="kids.styleTitle">
@@ -6257,6 +6257,25 @@ function renderTourStep() {
   positionTour();
   $('#tourNext').focus();
 }
+/**
+ * Na wąskim ekranie (telefon) przewija stronę tak, żeby dymek samouczka nie zasłaniał
+ * pokazywanego elementu: element pod dymkiem albo – gdy jest wysoki – dymek u góry, a element tuż pod nim.
+ * Zwraca aktualne położenie elementu po przewinięciu.
+ */
+function scrollTourTarget(target, cardWidth, cardHeight, margin, gap) {
+  const viewportWidth = window.innerWidth;
+  const viewportHeight = window.innerHeight;
+  const rect = target.getBoundingClientRect();
+  const fitsBelow = rect.top >= margin && rect.bottom + gap + cardHeight <= viewportHeight - margin;
+  const fitsAbove = rect.bottom <= viewportHeight - margin && rect.top - gap - cardHeight >= margin;
+  const fitsBeside = Math.max(rect.left, viewportWidth - rect.right) >= cardWidth + gap + margin;
+  if (fitsBelow || fitsAbove || fitsBeside) return rect;
+  const scroller = target.closest('#kids') || document.scrollingElement;
+  const targetWithCardFits = rect.height + gap + cardHeight + margin * 2 <= viewportHeight;
+  const desiredTop = targetWithCardFits ? margin : margin + cardHeight + gap;
+  scroller.scrollBy({ top: rect.top - desiredTop, behavior: 'instant' });
+  return target.getBoundingClientRect();
+}
 /** Podświetla element kroku i ustawia dymek obok niego, w granicach okna */
 function positionTour() {
   if (!isTourOpen()) return;
@@ -6281,7 +6300,7 @@ function positionTour() {
     setBox(card, (viewportWidth - cardWidth) / 2, (viewportHeight - cardHeight) / 2);
     return;
   }
-  const rect = target.getBoundingClientRect();
+  const rect = scrollTourTarget(target, cardWidth, cardHeight, margin, gap);
   const left = Math.max(rect.left, 0);
   const top = Math.max(rect.top, 0);
   const right = Math.min(rect.right, viewportWidth);
