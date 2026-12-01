@@ -21,7 +21,7 @@ After launch you choose a mode: **Studio** (all the tools) or **Kids mode**.
   - from a file (MP3, WAV…): the backing track starts together with the recording and is saved cleanly.
 - **Big “Backing” and “Voice” sliders** next to the record button – separate volume for the backing track and the voice in the recording, which you can also change while listening.
 - **My recordings:** playback with pause (▶ / ❚❚ – resumes where you paused), a seek bar, download as MP3 and delete.
-- Works on phones too: the colors sit next to the app name, followed by the backing track, recording, funny voices and my recordings.
+- Works on phones too: the colors sit next to the app name, followed by the backing track, recording, funny voices and my recordings. The ⛶ button switches to full screen (in kids mode and in the studio; not available in Safari on iPhone).
 - Its own simple tutorial (backing track, recording, countdown, volume, voices and recordings). Leaving to the studio requires holding a button for 3 seconds, so kids don't exit by accident.
 - **Free and for home use:** RockVoc costs nothing (MIT license). Recordings with other people's songs are for home use only – don't publish them online without the song authors' permission.
 

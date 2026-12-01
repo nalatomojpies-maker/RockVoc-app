@@ -7,7 +7,7 @@
 <meta name="description" content="Darmowe studio do nagrywania wokalu w przeglądarce: ścieżki, efekty, przycinanie, eksport do MP3 i WAV.">
 <meta name="author" content="Bartek">
 <!-- Wersja strony – podbijana automatycznie przy każdym commicie (hak .git/hooks/pre-commit) -->
-<meta name="rockvoc-version" content="20261201-102745">
+<meta name="rockvoc-version" content="20261201-105032">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -368,6 +368,10 @@
     box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 35%, transparent); padding: 8px 16px; }
   button.primary:hover { filter: brightness(1.1); background: var(--grad); }
   button.icon-only { padding: 7px; }
+  /* Pełny ekran – przycisk tylko na telefonie */
+  @media (min-width: 761px) { .fullscreen-btn { display: none !important; } }
+  #kids .kids-round.fullscreen-btn { display: grid; place-items: center; }
+  #kids .kids-round.fullscreen-btn svg.ic { width: 22px; height: 22px; }
   button.toggle.active { background: color-mix(in srgb, var(--accent) 20%, transparent); border-color: color-mix(in srgb, var(--accent) 70%, transparent); color: var(--text-strong); }
 
   input[type=number], input[type=text], select {
@@ -923,13 +927,6 @@
   .mock-btn { display: inline-block; padding: 5px 14px; border-radius: 16px; border: 1px solid #dadce0; background: #fff; font-weight: 600; }
   .mock-btn.primary { background: #1a73e8; color: #fff; border-color: #1a73e8; }
   .mock-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #e8f0fe; border-radius: 8px; padding: 8px 12px; font-size: 12.5px; }
-  .mock-scene { display: flex; gap: 14px; align-items: center; font-size: 40px; }
-  .mock-arrow { font-size: 26px; color: #8a8fb0; }
-  .mock-no { position: relative; display: flex; flex-direction: column; align-items: center; opacity: .85; }
-  .mock-no::after { content: ""; position: absolute; left: 4px; right: 4px; top: 24px; height: 4px; background: #e8233f; transform: rotate(-30deg); border-radius: 2px; }
-  .mock-no small { font-size: 12px; color: #c62828; font-weight: 700; }
-  .mock-record { width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 18px;
-    background: radial-gradient(circle at 35% 30%, #ff7b8f, #e8233f); }
   .mock-rockvoc { padding: 18px 26px; background: #fff; border-radius: 14px; }
   .hl { outline: 3px solid #ff3d61; outline-offset: 3px; border-radius: 8px; position: relative; animation: hlPulse 1.2s infinite; }
   .hl::after { content: "👆"; position: absolute; right: -10px; bottom: -24px; font-size: 22px; }
@@ -1111,6 +1108,8 @@
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3"/><path d="M7 21v-7h10v7"/></symbol>
   <symbol id="i-file-plus" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M12 12v6M9 15h6"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+  <symbol id="i-fullscreen" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-fullscreen-exit" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></symbol>
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6"/><path d="M12 17h.01"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
   <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></symbol>
@@ -1175,6 +1174,7 @@
         <span class="theme-menu" id="themeMenu" role="menu"></span>
       </span>
       <button id="btnSettings" class="ghost icon-only" data-i18n-title="top.settingsTitle"><svg class="ic"><use href="#i-sliders"/></svg></button>
+      <button id="btnFullscreen" class="ghost icon-only fullscreen-btn" data-i18n-title="top.fullscreenTitle"><svg class="ic"><use href="#i-fullscreen"/></svg></button>
       <button id="btnHelp" class="ghost icon-only" data-i18n-title="top.helpTitle"><svg class="ic"><use href="#i-help"/></svg></button>
     </span>
   </div>
@@ -1372,6 +1372,7 @@
         <button data-lang="pl">PL</button>
         <button data-lang="en">EN</button>
       </span>
+      <button class="kids-round fullscreen-btn" id="kidsFullscreen" data-i18n-title="top.fullscreenTitle"><svg class="ic"><use href="#i-fullscreen"/></svg></button>
       <button class="kids-round" id="kidsHelp" data-i18n-title="kids.helpTitle">❓</button>
       <button class="kids-exit" id="kidsExit" data-i18n-title="kids.exitTitle"><span class="hold-fill"></span><span class="kids-exit-label">🔒 <span data-i18n="kids.exit"></span></span></button>
     </div>
@@ -1469,10 +1470,10 @@
     <div id="kidsExpChoose" hidden>
       <h2 data-i18n="lab.chooseTitle"></h2>
       <div class="kids-exp-options">
-        <button class="kids-exp-option" data-exp-mode="speakers"><b data-i18n="lab.speakers.title"></b><span data-i18n="lab.speakers.short"></span></button>
         <button class="kids-exp-option" data-exp-mode="tab"><b data-i18n="lab.tab.title"></b><span data-i18n="lab.tab.short"></span></button>
         <button class="kids-exp-option" data-exp-mode="system"><b data-i18n="lab.system.title"></b><span data-i18n="lab.system.short"></span></button>
       </div>
+      <p class="kids-exp-error" id="kidsExpUnsupported" hidden data-i18n="lab.unsupported"></p>
       <div class="kids-consent-legal" data-i18n-html="lab.legal"></div>
       <label class="kids-consent-check"><input type="checkbox" id="kidsExpCheck"><span data-i18n="lab.check"></span></label>
       <div class="modal-actions">
@@ -1801,6 +1802,7 @@ const I18N = {
     'top.themeTitle': 'Motyw kolorystyczny',
     'top.settingsTitle': 'Ustawienia: wybór mikrofonu i inne',
     'top.helpTitle': 'Pomoc – jak zacząć',
+    'top.fullscreenTitle': 'Pełny ekran – włącz lub wyłącz', 'msg.fullscreenFailed': 'Nie udało się włączyć pełnego ekranu.',
     'tr.home': 'Na początek (Home)', 'tr.stop': 'Stop – wraca do miejsca startu (Esc)', 'tr.play': 'Odtwórz / pauza (Spacja)',
     'tr.record': 'Nagrywaj (R)', 'tr.loop': 'Pętla – powtarzaj zaznaczony fragment (L)',
     'state.ready': 'GOTOWY', 'state.playing': 'ODTWARZANIE', 'state.recording': 'NAGRYWANIE',
@@ -1957,8 +1959,6 @@ const I18N = {
     'lab.passwordLabel': 'Hasło', 'lab.unlock': 'Odblokuj', 'lab.wrongPassword': 'Nieprawidłowe hasło. Spróbuj jeszcze raz.',
     'lab.unsupportedLock': 'Odblokowanie wymaga bezpiecznego połączenia (https).',
     'lab.chooseTitle': 'Skąd nagrać muzykę?',
-    'lab.speakers.title': '🔊 Z głośników',
-    'lab.speakers.short': 'Najprostsza: mikrofon nagra muzykę z głośników razem z głosem. Działa wszędzie, także na telefonie.',
     'lab.tab.title': '🔗 Z innej karty',
     'lab.tab.short': 'Czysty dźwięk z wybranej karty przeglądarki, osobno od głosu. Komputer, Chrome lub Edge.',
     'lab.system.title': '🖥️ Cały dźwięk z komputera',
@@ -1966,7 +1966,6 @@ const I18N = {
     'lab.legal': '<b>⚠️ Prawa autorskie – przeczytaj</b><ul><li>Nagrania z cudzymi utworami (muzyką, filmami) są tylko do <b>użytku domowego</b> – dla siebie, rodziny i bliskich znajomych.</li><li><b>Nie publikuj</b> ich w internecie ani w mediach społecznościowych i nie udostępniaj publicznie bez zgody autorów i właścicieli praw.</li><li>Nie obchodź zabezpieczeń i przestrzegaj regulaminu serwisu, z którego pochodzi dźwięk. Niektóre serwisy blokują nagrywanie – wtedy może się nagrać cisza.</li><li>Za wykorzystanie nagrań odpowiada użytkownik (rodzic lub opiekun). RockVoc tylko nagrywa dźwięk na tym urządzeniu – niczego nie wysyła i nie publikuje.</li></ul>',
     'lab.check': 'Rozumiem i będę używać nagrań z cudzymi utworami wyłącznie w domu, zgodnie z prawem autorskim.',
     'lab.go': 'Dalej', 'lab.connect': 'Połącz', 'lab.change': 'Zmień sposób', 'lab.help': 'Jak to zrobić?',
-    'lab.status.speakers': 'Włącz muzykę na głośnikach i naciśnij NAGRAJ',
     'lab.status.connected': 'Połączono – muzyka nagra się czysto i osobno ✓',
     'lab.status.disconnected': 'Nie połączono – kliknij „Połącz”',
     'lab.connectedToast': 'Połączono! Włącz muzykę albo film i naciśnij NAGRAJ.',
@@ -1978,10 +1977,6 @@ const I18N = {
     'lab.guide.done': 'Gotowe!', 'lab.guide.connectNow': 'Połącz teraz', 'lab.guide.searchButton': 'Znajdź przykład na YouTube',
     'lab.guide.find.title': 'Znajdź utwór 🎵',
     'lab.guide.find.text': 'Otwórz utwór w <b>nowej karcie</b> przeglądarki. Przykład utworu na otwartej licencji: <b>{song}</b> (licencja CC BY 4.0 – jeśli go gdzieś pokażesz, podaj autora).',
-    'lab.guide.speakersSetup.title': 'Ustaw głośniki 🔊',
-    'lab.guide.speakersSetup.text': 'Ustaw głośniki średnio głośno, usiądź blisko mikrofonu i <b>nie zakładaj słuchawek</b> – mikrofon musi słyszeć muzykę. Muzyka i głos nagrają się razem, jak przy nagrywaniu telefonem w pokoju.',
-    'lab.guide.record.title': 'Śpiewaj! 🎤',
-    'lab.guide.record.text': 'Wróć do RockVoc, włącz utwór i naciśnij czerwony przycisk <b>NAGRAJ</b>. Utwory możesz zmieniać, kiedy chcesz.',
     'lab.guide.connect.title': 'Kliknij „Połącz” 🔗',
     'lab.guide.connect.text': 'Wróć do RockVoc i kliknij <b>Połącz</b> – na końcu tego samouczka zrobię to za Ciebie. Otworzy się okienko przeglądarki.',
     'lab.guide.pickTab.title': 'Wybierz kartę z utworem',
@@ -1989,7 +1984,7 @@ const I18N = {
     'lab.guide.shareTabAudio.title': 'Włącz dźwięk karty 🔈',
     'lab.guide.shareTabAudio.text': 'Sprawdź, czy przełącznik <b>Udostępnij też dźwięk karty</b> jest włączony, i kliknij <b>Udostępnij</b>.',
     'lab.guide.sharing.title': 'Gotowe! ✓',
-    'lab.guide.sharing.text': 'Na górze pojawi się pasek „Udostępniasz tę kartę” – zostaw go. W tamtej karcie możesz <b>dowolnie zmieniać utwory</b> – nagra się to, co akurat w niej gra. Połączenie kończy się, gdy klikniesz <b>Zatrzymaj udostępnianie</b> albo zamkniesz kartę.',
+    'lab.guide.sharing.text': 'Na górze pojawi się pasek „Udostępniasz tę kartę” – zostaw go. Włącz utwór, wróć do RockVoc i naciśnij <b>NAGRAJ</b>. W tamtej karcie możesz <b>dowolnie zmieniać utwory</b> – nagra się to, co akurat w niej gra. Połączenie kończy się, gdy klikniesz <b>Zatrzymaj udostępnianie</b> albo zamkniesz kartę.',
     'lab.guide.pickScreen.title': 'Wybierz cały ekran',
     'lab.guide.pickScreen.text': 'W okienku wybierz zakładkę <b>Cały ekran</b> i kliknij podgląd ekranu.',
     'lab.guide.shareSystemAudio.title': 'Włącz dźwięk systemu 🔈',
@@ -2000,7 +1995,6 @@ const I18N = {
     'lab.mock.otherTab': 'Inna karta', 'lab.mock.screen1': 'Ekran 1', 'lab.mock.tabAudio': 'Udostępnij też dźwięk karty',
     'lab.mock.systemAudio': 'Udostępnij też dźwięk systemu', 'lab.mock.share': 'Udostępnij', 'lab.mock.cancel': 'Anuluj',
     'lab.mock.sharingTab': 'Udostępniasz tę kartę', 'lab.mock.sharingScreen': 'Udostępniasz ekran', 'lab.mock.stop': 'Zatrzymaj udostępnianie',
-    'lab.mock.noHeadphones': 'bez słuchawek',
     'tour.kidsCountdown.title': 'Odliczanie 3-2-1 ⏱️',
     'tour.kidsCountdown.text': 'Ten przycisk z zegarkiem włącza odliczanie przed nagrywaniem. Gdy ma zielony ptaszek, najpierw zobaczysz 3-2-1. Odznacz go, a nagrywanie zacznie się od razu po naciśnięciu NAGRAJ.',
     'tour.kidsVolume.title': 'Głośność 🎚️',
@@ -2064,6 +2058,7 @@ const I18N = {
     'top.themeTitle': 'Color theme',
     'top.settingsTitle': 'Settings: microphone and more',
     'top.helpTitle': 'Help – getting started',
+    'top.fullscreenTitle': 'Full screen – on or off', 'msg.fullscreenFailed': 'Full screen could not be turned on.',
     'tr.home': 'Go to start (Home)', 'tr.stop': 'Stop – returns to where playback started (Esc)', 'tr.play': 'Play / pause (Space)',
     'tr.record': 'Record (R)', 'tr.loop': 'Loop – repeat the selected part (L)',
     'state.ready': 'READY', 'state.playing': 'PLAYING', 'state.recording': 'RECORDING',
@@ -2220,8 +2215,6 @@ const I18N = {
     'lab.passwordLabel': 'Password', 'lab.unlock': 'Unlock', 'lab.wrongPassword': 'Wrong password. Try again.',
     'lab.unsupportedLock': 'Unlocking requires a secure connection (https).',
     'lab.chooseTitle': 'Where should the music be recorded from?',
-    'lab.speakers.title': '🔊 Through speakers',
-    'lab.speakers.short': 'The simplest: the microphone records the music from the speakers together with the voice. Works everywhere, phones too.',
     'lab.tab.title': '🔗 From another tab',
     'lab.tab.short': 'Clean sound from a chosen browser tab, separate from the voice. Computer, Chrome or Edge.',
     'lab.system.title': '🖥️ All computer sound',
@@ -2229,7 +2222,6 @@ const I18N = {
     'lab.legal': '<b>⚠️ Copyright – please read</b><ul><li>Recordings with other people\'s works (music, films) are for <b>home use only</b> – for yourself, your family and close friends.</li><li><b>Don\'t publish</b> them online or on social media, and don\'t share them publicly without permission from the authors and rights holders.</li><li>Don\'t bypass protections, and follow the terms of the service the sound comes from. Some services block recording – then silence may be recorded.</li><li>The user (parent or guardian) is responsible for how recordings are used. RockVoc only records sound on this device – it sends and publishes nothing.</li></ul>',
     'lab.check': 'I understand and will use recordings with other people\'s works only at home, in line with copyright law.',
     'lab.go': 'Continue', 'lab.connect': 'Connect', 'lab.change': 'Change method', 'lab.help': 'How do I do it?',
-    'lab.status.speakers': 'Play the music on the speakers and press RECORD',
     'lab.status.connected': 'Connected – the music will be recorded cleanly and separately ✓',
     'lab.status.disconnected': 'Not connected – click “Connect”',
     'lab.connectedToast': 'Connected! Play the music or film and press RECORD.',
@@ -2241,10 +2233,6 @@ const I18N = {
     'lab.guide.done': 'Done!', 'lab.guide.connectNow': 'Connect now', 'lab.guide.searchButton': 'Find the example on YouTube',
     'lab.guide.find.title': 'Find a song 🎵',
     'lab.guide.find.text': 'Open the song in a <b>new browser tab</b>. An example of an openly licensed song: <b>{song}</b> (CC BY 4.0 license – if you show it anywhere, credit the author).',
-    'lab.guide.speakersSetup.title': 'Set up the speakers 🔊',
-    'lab.guide.speakersSetup.text': 'Set the speakers to medium volume, sit close to the microphone and <b>don\'t wear headphones</b> – the microphone needs to hear the music. Music and voice are recorded together, like recording with a phone in a room.',
-    'lab.guide.record.title': 'Sing! 🎤',
-    'lab.guide.record.text': 'Come back to RockVoc, start the song and press the red <b>RECORD</b> button. You can change songs whenever you like.',
     'lab.guide.connect.title': 'Click “Connect” 🔗',
     'lab.guide.connect.text': 'Come back to RockVoc and click <b>Connect</b> – at the end of this tutorial I\'ll do it for you. A browser window will open.',
     'lab.guide.pickTab.title': 'Choose the tab with the song',
@@ -2252,7 +2240,7 @@ const I18N = {
     'lab.guide.shareTabAudio.title': 'Turn on tab audio 🔈',
     'lab.guide.shareTabAudio.text': 'Make sure the <b>Also share tab audio</b> switch is on, and click <b>Share</b>.',
     'lab.guide.sharing.title': 'All set! ✓',
-    'lab.guide.sharing.text': 'A bar saying “Sharing this tab” appears at the top – leave it. In that tab you can <b>change songs freely</b> – whatever plays there is recorded. The connection ends when you click <b>Stop sharing</b> or close the tab.',
+    'lab.guide.sharing.text': 'A bar saying “Sharing this tab” appears at the top – leave it. Start the song, come back to RockVoc and press <b>RECORD</b>. In that tab you can <b>change songs freely</b> – whatever plays there is recorded. The connection ends when you click <b>Stop sharing</b> or close the tab.',
     'lab.guide.pickScreen.title': 'Choose the entire screen',
     'lab.guide.pickScreen.text': 'In the window choose the <b>Entire screen</b> section and click the screen preview.',
     'lab.guide.shareSystemAudio.title': 'Turn on system audio 🔈',
@@ -2263,7 +2251,6 @@ const I18N = {
     'lab.mock.otherTab': 'Another tab', 'lab.mock.screen1': 'Screen 1', 'lab.mock.tabAudio': 'Also share tab audio',
     'lab.mock.systemAudio': 'Also share system audio', 'lab.mock.share': 'Share', 'lab.mock.cancel': 'Cancel',
     'lab.mock.sharingTab': 'Sharing this tab', 'lab.mock.sharingScreen': 'Sharing your screen', 'lab.mock.stop': 'Stop sharing',
-    'lab.mock.noHeadphones': 'no headphones',
     'tour.kidsCountdown.title': '3-2-1 countdown ⏱️',
     'tour.kidsCountdown.text': 'This clock button turns on the countdown before recording. With the green tick you first see 3-2-1. Untick it and recording starts right away when you press RECORD.',
     'tour.kidsVolume.title': 'Volume 🎚️',
@@ -4668,6 +4655,8 @@ window.addEventListener('resize', positionTour);
 document.querySelectorAll('.mode-card').forEach((card) => card.addEventListener('click', () => chooseMode(card.dataset.mode)));
 $('#btnKids').addEventListener('click', enterKidsMode);
 $('#kidsHelp').addEventListener('click', () => startTour('kids'));
+document.querySelectorAll('.fullscreen-btn').forEach((button) => button.addEventListener('click', toggleFullscreen));
+document.addEventListener('fullscreenchange', renderFullscreenButtons);
 document.querySelectorAll('[data-style-id]').forEach((button) => button.addEventListener('click', () => applyKidsStyle(button.dataset.styleId)));
 $('#kidsRecord').addEventListener('click', kidsToggleRecording);
 $('#kidsExit').addEventListener('pointerdown', startKidsExitHold);
@@ -4975,8 +4964,8 @@ const kids = {
   countdownTimer: null,
   tab: null,               // przechwycony dźwięk (inna karta albo cały komputer): { kind, stream, source, merger }
   expUnlocked: false,      // funkcje eksperymentalne odblokowane hasłem (do zamknięcia karty)
-  expMode: 'speakers',     // wybrany sposób: 'speakers' | 'tab' | 'system'
-  expChoice: 'speakers',   // wybór w okienku, przed zatwierdzeniem
+  expMode: 'tab',          // wybrany sposób: 'tab' | 'system'
+  expChoice: 'tab',        // wybór w okienku, przed zatwierdzeniem
   expGuideStep: 0,         // krok graficznego samouczka
   musicVolume: 0.7,
   voiceVolume: 1,
@@ -5546,13 +5535,13 @@ function renderKidsSong() {
   $('#kidsSongRecord').hidden = kids.songView !== 'record';
   $('#kidsSongFile').hidden = kids.songView !== 'file';
   $('#kidsSongTab').hidden = kids.songView !== 'tab';
-  // funkcje eksperymentalne: 'speakers' (z głośników), 'tab' (z innej karty) albo 'system' (cały dźwięk komputera)
+  // funkcje eksperymentalne: 'tab' (z innej karty) albo 'system' (cały dźwięk komputera)
   const expMode = kids.expMode;
   const captureConnected = Boolean(kids.tab);
   $('#kidsExpModeTitle').textContent = t(`lab.${expMode}.title`);
   $('#kidsExpModeHint').textContent = t(`lab.${expMode}.short`);
-  $('#kidsExpConnect').hidden = expMode === 'speakers' || captureConnected;
-  $('#kidsTabStatus').textContent = t(expMode === 'speakers' ? 'lab.status.speakers' : captureConnected ? 'lab.status.connected' : 'lab.status.disconnected');
+  $('#kidsExpConnect').hidden = captureConnected;
+  $('#kidsTabStatus').textContent = t(captureConnected ? 'lab.status.connected' : 'lab.status.disconnected');
   if (kids.song && kids.song.type === 'file') $('#kidsFileName').textContent = kids.song.name;
   $('#kidsFilePreview').textContent = kids.songPlayback ? `■ ${t('kids.stopPreview')}` : `▶ ${t('kids.preview')}`;
 }
@@ -5946,10 +5935,11 @@ function renderExperimentalChoice() {
   const captureSupported = screenCaptureSupported();
   document.querySelectorAll('[data-exp-mode]').forEach((button) => {
     const mode = button.dataset.expMode;
-    button.disabled = mode !== 'speakers' && !captureSupported;
+    button.disabled = !captureSupported;
     button.classList.toggle('active', mode === kids.expChoice);
   });
-  $('#kidsExpGo').disabled = !$('#kidsExpCheck').checked;
+  $('#kidsExpUnsupported').hidden = captureSupported;
+  $('#kidsExpGo').disabled = !captureSupported || !$('#kidsExpCheck').checked;
 }
 async function unlockExperimental() {
   if (!window.crypto || !crypto.subtle) { toast(t('lab.unsupportedLock'), 'error'); return; }
@@ -5964,7 +5954,7 @@ async function unlockExperimental() {
 }
 /** Po wyborze sposobu i zgodzie: widok „Funkcje eksperymentalne” w karcie podkładu i graficzny samouczek */
 function confirmExperimental() {
-  if (!$('#kidsExpCheck').checked) return;
+  if (!$('#kidsExpCheck').checked || !screenCaptureSupported()) return;
   kidsStopSongPlayback();
   kids.song = null;
   kids.expMode = kids.expChoice;
@@ -5975,7 +5965,6 @@ function confirmExperimental() {
 
 /* ---------- Graficzny samouczek „co kliknąć” ---------- */
 const EXP_GUIDES = {
-  speakers: ['find', 'speakersSetup', 'record'],
   tab: ['find', 'connect', 'pickTab', 'shareTabAudio', 'sharing'],
   system: ['find', 'connect', 'pickScreen', 'shareSystemAudio', 'sharingSystem'],
 };
@@ -6005,11 +5994,6 @@ function expIllustration(step) {
     case 'find':
       return expMockBrowser([{ label: 'RockVoc' }, { label: songTab, active: true, highlight: true }],
         `<div class="mock-video">▶ ${escapeHtml(EXP_EXAMPLE_TITLE)}</div>`);
-    case 'speakersSetup':
-      return `<div class="mock-scene"><span>🔊</span><span class="mock-arrow">➜</span><span>🎤</span><span>🧒</span>
-        <span class="mock-no">🎧<small>${escapeHtml(t('lab.mock.noHeadphones'))}</small></span></div>`;
-    case 'record':
-      return `<div class="mock-record hl">● ${escapeHtml(t('kids.record'))}</div>`;
     case 'connect':
       return `<div class="mock-rockvoc"><span class="mock-btn hl">🔗 ${escapeHtml(t('lab.connect'))}</span></div>`;
     case 'pickTab':
@@ -6046,7 +6030,7 @@ function renderExperimentalGuide() {
   $('#expGuideText').innerHTML = text; // treść pochodzi wyłącznie ze słownika aplikacji
   $('#expGuideDots').innerHTML = steps.map((item, index) => `<span class="${index === kids.expGuideStep ? 'on' : ''}"></span>`).join('');
   $('#expGuideBack').style.visibility = kids.expGuideStep === 0 ? 'hidden' : 'visible';
-  const finishLabel = kids.expMode === 'speakers' || kids.tab ? t('lab.guide.done') : `🔗 ${t('lab.guide.connectNow')}`;
+  const finishLabel = kids.tab ? t('lab.guide.done') : `🔗 ${t('lab.guide.connectNow')}`;
   $('#expGuideNext').textContent = isLast ? finishLabel : t('tour.next');
 }
 /** Ostatni krok samouczka od razu łączy kartę lub ekran (kliknięcie daje przeglądarce wymaganą zgodę użytkownika) */
@@ -6056,7 +6040,7 @@ async function moveExperimentalGuide(delta) {
   if (next < 0) return;
   if (next >= steps.length) {
     closeModal('kidsExpModal');
-    if (kids.expMode !== 'speakers' && !kids.tab) await kidsConnectTab(kids.expMode);
+    if (!kids.tab) await kidsConnectTab(kids.expMode);
     return;
   }
   kids.expGuideStep = next;
@@ -6276,6 +6260,27 @@ function scrollTourTarget(target, cardWidth, cardHeight, margin, gap) {
   scroller.scrollBy({ top: rect.top - desiredTop, behavior: 'instant' });
   return target.getBoundingClientRect();
 }
+/* ---------- Pełny ekran (telefon) ---------- */
+function fullscreenSupported() {
+  return Boolean(document.fullscreenEnabled && document.documentElement.requestFullscreen);
+}
+async function toggleFullscreen() {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch (error) {
+    toast(t('msg.fullscreenFailed'), 'warn');
+  }
+}
+/** Ukrywa przycisk, gdy przeglądarka nie obsługuje pełnego ekranu (np. Safari na iPhonie), i zmienia ikonę */
+function renderFullscreenButtons() {
+  const active = Boolean(document.fullscreenElement);
+  document.querySelectorAll('.fullscreen-btn').forEach((button) => {
+    button.hidden = !fullscreenSupported();
+    button.querySelector('use').setAttribute('href', active ? '#i-fullscreen-exit' : '#i-fullscreen');
+  });
+}
+
 /** Podświetla element kroku i ustawia dymek obok niego, w granicach okna */
 function positionTour() {
   if (!isTourOpen()) return;
@@ -6330,6 +6335,7 @@ function positionTour() {
 readCanvasTheme();
 addTrack(`${t('name.vocal')} 1`);
 applyLanguage();
+renderFullscreenButtons();
 $('#kidsBars').innerHTML = KIDS_BAR_SHAPE.map(() => '<span></span>').join('');
 applyKidsStyle(storedKidsStyle());
 requestAnimationFrame(animationFrame);

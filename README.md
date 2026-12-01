@@ -21,7 +21,7 @@ Po uruchomieniu wybierasz tryb: **Studio** (wszystkie narzędzia) albo **Tryb dz
   - z pliku (MP3, WAV…): podkład startuje razem z nagraniem i zapisuje się czysto.
 - **Duże suwaki „Podkład” i „Głos”** obok przycisku nagrywania – osobna głośność podkładu i głosu w nagraniu, którą można zmieniać także podczas odsłuchu.
 - **Moje nagrania:** odtwarzanie z pauzą (▶ / ❚❚ – wznawia od miejsca pauzy), pasek przewijania, pobieranie jako MP3 i usuwanie.
-- Działa także na telefonach: kolory są obok nazwy programu, a pod spodem kolejno podkład, nagrywanie, zabawne głosy i moje nagrania.
+- Działa także na telefonach: kolory są obok nazwy programu, a pod spodem kolejno podkład, nagrywanie, zabawne głosy i moje nagrania. Przycisk ⛶ włącza pełny ekran (w trybie dziecięcym i w studiu; nie działa w Safari na iPhonie).
 - Własny prosty samouczek (podkład, nagrywanie, odliczanie, głośność, głosy i nagrania). Wyjście do studia wymaga przytrzymania przycisku przez 3 sekundy, żeby dziecko nie wyszło przypadkiem.
 - **Darmowy i do użytku domowego:** RockVoc jest bezpłatny (licencja MIT). Nagrania z cudzymi piosenkami są tylko do użytku domowego – nie publikuj ich w internecie bez zgody autorów piosenek.
 
