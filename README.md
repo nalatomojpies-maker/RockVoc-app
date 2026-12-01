@@ -29,7 +29,7 @@ Po uruchomieniu wybierasz tryb: **Studio** (wszystkie narzędzia) albo **Tryb dz
 
 - **Nagrywanie:** wybór mikrofonu, miernik poziomu z ostrzeżeniem o przesterze, odsłuch w słuchawkach, odliczanie 4-3-2-1, metronom, dogrywanie poprawek w środku nagrania.
 - **Wiele ścieżek:** każda ma głośność, panoramę, wyciszenie i solo. Nagrania przesuwasz w czasie myszą.
-- **Efekty z gotowymi ustawieniami** („Wokal naturalny”, „Radiowy”, „Sala koncertowa”, „Echo” i inne): filtr dudnień, korektor (bas, środek, góra), kompresja, pogłos, echo.
+- **Efekty z gotowymi ustawieniami** („Wokal naturalny”, „Radiowy”, „Sala koncertowa”, „Echo” i inne): filtr dudnień, korektor (bas, środek, góra), kompresja, pogłos, echo oraz suwak **Moc efektu** (0–200%), który wzmacnia lub osłabia cały efekt naraz.
 - **Edycja:** przycinanie, usuwanie i wyciszanie fragmentów, powolne podgłaśnianie i wyciszanie, normalizacja, usuwanie szumu w przerwach, kopiuj / wytnij / wklej, cofnij / ponów.
 - **Import:** MP3, WAV, OGG, FLAC, M4A, WebM (także przez przeciągnięcie pliku na okno).
 - **Eksport:** MP3, WAV (16/24/32-bit), M4A / WebM. Można zapisać cały miks, pojedynczą ścieżkę albo tylko zaznaczony fragment.

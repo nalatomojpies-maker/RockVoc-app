@@ -29,7 +29,7 @@ After launch you choose a mode: **Studio** (all the tools) or **Kids mode**.
 
 - **Recording:** microphone selection, level meter with a clipping warning, headphone monitoring, 4-3-2-1 count-in, metronome, punch-in fixes in the middle of a take.
 - **Multiple tracks:** each with volume, pan, mute and solo. Move clips in time with the mouse.
-- **Effects with ready-made sounds** (“Natural vocal”, “Radio”, “Concert hall”, “Echo” and more): rumble filter, EQ (bass, mid, treble), compression, reverb, echo.
+- **Effects with ready-made sounds** (“Natural vocal”, “Radio”, “Concert hall”, “Echo” and more): rumble filter, EQ (bass, mid, treble), compression, reverb, echo, plus an **Effect strength** slider (0–200%) that makes the whole effect stronger or weaker at once.
 - **Editing:** trim, delete and silence parts, gradual fade-in and fade-out, normalize, remove noise in the gaps, copy / cut / paste, undo / redo.
 - **Import:** MP3, WAV, OGG, FLAC, M4A, WebM (also by dragging a file onto the window).
 - **Export:** MP3, WAV (16/24/32-bit), M4A / WebM. Save the whole mix, a single track or just the selected part.

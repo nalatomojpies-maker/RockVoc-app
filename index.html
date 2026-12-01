@@ -7,7 +7,7 @@
 <meta name="description" content="Darmowe studio do nagrywania wokalu w przeglądarce: ścieżki, efekty, przycinanie, eksport do MP3 i WAV.">
 <meta name="author" content="Bartek">
 <!-- Wersja strony – podbijana automatycznie przy każdym commicie (hak .git/hooks/pre-commit) -->
-<meta name="rockvoc-version" content="20261201-105032">
+<meta name="rockvoc-version" content="20261201-105210">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -1635,6 +1635,7 @@ const DEFAULT_FX = {
   bass: 0, mid: 0, treble: 0,
   compression: 0,
   reverb: 0, echo: 0, echoTime: 300,
+  amount: 100,            // moc efektu w % (0–200): skaluje korektor, kompresję, pogłos i echo
 };
 
 const FX_PRESETS = {
@@ -1873,6 +1874,7 @@ const I18N = {
     'preset.hall': 'Sala koncertowa', 'preset.echo': 'Echo (rap / pop)', 'preset.telephone': 'Telefon / megafon',
     'fx.title': 'Efekty', 'fx.noTrack': 'Wybierz ścieżkę, aby ustawić efekty',
     'fx.hint': 'Efekty słychać od razu podczas odtwarzania. Nie zmieniają oryginalnego nagrania, a trafiają do eksportu.',
+    'fx.amountTitle': 'Moc efektu', 'fx.amount': 'Natężenie', 'fx.amountHint': 'Wzmacnia lub osłabia cały efekt naraz: korektor, kompresję, pogłos i echo. 100% = jak w ustawieniach.',
     'fx.presets': 'Gotowe brzmienia', 'fx.custom': '✎ Własne ustawienia (zmienione ręcznie)',
     'fx.clarity': 'Czystość', 'fx.lowCut': 'Filtr dudnień', 'fx.lowCutHint': 'Usuwa buczenie, stuki i „dmuchanie” w mikrofon.',
     'fx.lowCutFreq': 'Częstotliwość filtra',
@@ -1944,7 +1946,7 @@ const I18N = {
     'tour.edit.title': 'Edycja',
     'tour.edit.text': 'Przeciągnij myszą po fali, aby zaznaczyć fragment. Potem użyj tych przycisków: przytnij, usuń, wycisz, płynnie podgłośnij lub wycisz, znormalizuj. Pomyłkę cofniesz Ctrl+Z.',
     'tour.fx.title': 'Efekty',
-    'tour.fx.text': 'Wybierz gotowe brzmienie, np. „Wokal naturalny”, i ewentualnie dopasuj suwaki. Efekty słychać od razu, a oryginalne nagranie pozostaje nietknięte.',
+    'tour.fx.text': 'Wybierz gotowe brzmienie, np. „Wokal naturalny”. Suwak „Moc efektu” wzmacnia lub osłabia je całe, a pozostałe suwaki pozwalają je dopasować. Efekty słychać od razu, a oryginalne nagranie pozostaje nietknięte.',
     'tour.export.title': 'Eksport',
     'tour.export.text': 'Gotowy utwór zapiszesz tutaj jako MP3 lub WAV. Żeby wrócić do pracy później, użyj „Zapisz” – zapisuje cały projekt ze ścieżkami.',
     'tour.finish.title': 'Gotowe!',
@@ -2129,6 +2131,7 @@ const I18N = {
     'preset.hall': 'Concert hall', 'preset.echo': 'Echo (rap / pop)', 'preset.telephone': 'Telephone / megaphone',
     'fx.title': 'Effects', 'fx.noTrack': 'Select a track to set its effects',
     'fx.hint': 'You hear effects instantly during playback. They don\'t change the original recording and are included in the export.',
+    'fx.amountTitle': 'Effect strength', 'fx.amount': 'Intensity', 'fx.amountHint': 'Makes the whole effect stronger or weaker at once: EQ, compression, reverb and echo. 100% = as set.',
     'fx.presets': 'Ready-made sounds', 'fx.custom': '✎ Custom settings (changed manually)',
     'fx.clarity': 'Clarity', 'fx.lowCut': 'Rumble filter', 'fx.lowCutHint': 'Removes hum, bumps and breath pops on the microphone.',
     'fx.lowCutFreq': 'Filter frequency',
@@ -2200,7 +2203,7 @@ const I18N = {
     'tour.edit.title': 'Editing',
     'tour.edit.text': 'Drag over the waveform to select a part. Then use these buttons: trim, delete, silence, fade in or out, normalize. Ctrl+Z undoes any mistake.',
     'tour.fx.title': 'Effects',
-    'tour.fx.text': 'Pick a ready-made sound, e.g. “Natural vocal”, and fine-tune the sliders if you like. You hear effects instantly and the original recording stays untouched.',
+    'tour.fx.text': 'Pick a ready-made sound, e.g. “Natural vocal”. The “Effect strength” slider makes it stronger or weaker, and the other sliders let you fine-tune it. You hear effects instantly and the original recording stays untouched.',
     'tour.export.title': 'Export',
     'tour.export.text': 'Save the finished song here as MP3 or WAV. To continue working later, use “Save” – it stores the whole project with all tracks.',
     'tour.finish.title': 'All set!',
@@ -2465,19 +2468,21 @@ function setParam(param, value, ctx, immediate) {
 
 function applyFxToNodes(nodes, fx, immediate) {
   const ctx = nodes.ctx;
+  // moc efektu: 0 = bez efektu, 1 = jak w ustawieniach, 2 = efekt dwa razy mocniejszy (z ograniczeniem zakresów)
+  const strength = clamp(Number.isFinite(fx.amount) ? fx.amount : 100, 0, 200) / 100;
   setParam(nodes.lowCut.frequency, fx.lowCutOn ? fx.lowCutFreq : 10, ctx, immediate);
-  setParam(nodes.low.gain, fx.bass, ctx, immediate);
-  setParam(nodes.mid.gain, fx.mid, ctx, immediate);
-  setParam(nodes.high.gain, fx.treble, ctx, immediate);
-  const amount = fx.compression / 100;
+  setParam(nodes.low.gain, clamp(fx.bass * strength, -24, 24), ctx, immediate);
+  setParam(nodes.mid.gain, clamp(fx.mid * strength, -24, 24), ctx, immediate);
+  setParam(nodes.high.gain, clamp(fx.treble * strength, -24, 24), ctx, immediate);
+  const amount = Math.min(1, (fx.compression / 100) * strength);
   setParam(nodes.compressor.threshold, amount > 0 ? -amount * 30 : 0, ctx, immediate);
   setParam(nodes.compressor.ratio, 1 + amount * 7, ctx, immediate);
   setParam(nodes.compressor.knee, amount > 0 ? 10 : 0, ctx, immediate);
   setParam(nodes.compressor.attack, 0.006, ctx, immediate);
   setParam(nodes.compressor.release, 0.16, ctx, immediate);
-  setParam(nodes.delaySend.gain, (fx.echo / 100) * 0.6, ctx, immediate);
+  setParam(nodes.delaySend.gain, Math.min(1, (fx.echo / 100) * strength) * 0.6, ctx, immediate);
   setParam(nodes.delay.delayTime, fx.echoTime / 1000, ctx, immediate);
-  setParam(nodes.reverbSend.gain, (fx.reverb / 100) * 0.9, ctx, immediate);
+  setParam(nodes.reverbSend.gain, Math.min(1, (fx.reverb / 100) * strength) * 0.9, ctx, immediate);
 }
 
 function anySolo() { return state.tracks.some((track) => track.solo); }
@@ -4363,6 +4368,10 @@ function renderFxPanel() {
       <div class="preset-custom" id="presetCustom">${escapeHtml(t('fx.custom'))}</div>
     </div>
     <div class="fx-card">
+      <h4>${icon('gauge')}${escapeHtml(t('fx.amountTitle'))}</h4>
+      ${fxSlider('amount', 'fx.amount', 0, 200, 5, '%', 'fx.amountHint')}
+    </div>
+    <div class="fx-card">
       <h4>${icon('filter')}${escapeHtml(t('fx.clarity'))}</h4>
       <div class="fx-row"><label class="chk"><input type="checkbox" data-fx="lowCutOn">${escapeHtml(t('fx.lowCut'))}</label>
         <div class="hint">${escapeHtml(t('fx.lowCutHint'))}</div></div>
@@ -4421,7 +4430,7 @@ function onFxInput(event) {
   if (!track || !input.dataset.fx) return;
   const key = input.dataset.fx;
   track.fx[key] = input.type === 'checkbox' ? input.checked : parseFloat(input.value);
-  track.fx.preset = 'custom';
+  if (key !== 'amount') track.fx.preset = 'custom'; // moc efektu nie zmienia wybranego brzmienia
   markActivePreset(track);
   updateFxValueLabels(track);
   const live = liveNodes.get(track.id);
@@ -4639,7 +4648,7 @@ $('#fxPanel').addEventListener('click', (event) => {
   if (!track) return;
   const presetButton = event.target.closest('[data-preset]');
   if (presetButton) applyPreset(track, presetButton.dataset.preset);
-  else if (event.target.closest('#fxReset')) applyPreset(track, 'none');
+  else if (event.target.closest('#fxReset')) { track.fx.amount = DEFAULT_FX.amount; applyPreset(track, 'none'); }
 });
 document.querySelectorAll('[data-lang]').forEach((button) => {
   button.addEventListener('click', () => setLanguage(button.dataset.lang));
