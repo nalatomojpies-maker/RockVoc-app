@@ -1,0 +1,17 @@
+{
+  "name": "RockVoc – studio wokalne",
+  "short_name": "RockVoc",
+  "description": "Darmowe studio do nagrywania wokalu w przeglądarce, z trybem dla dzieci.",
+  "lang": "pl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4ede3",
+  "theme_color": "#e5484d",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

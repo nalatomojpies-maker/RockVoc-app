@@ -46,6 +46,14 @@ Po uruchomieniu wybierasz tryb: **Studio** (wszystkie narzędzia) albo **Tryb dz
 
 > Zalecamy słuchawki. Bez nich podkład nagra się razem z głosem.
 
+## Pełny ekran i instalacja jako aplikacja
+
+- **Pełny ekran:** na komputerze klawisz <kbd>F11</kbd>, na telefonie przycisk ⛶ w górnym pasku (Safari na iPhonie nie obsługuje pełnego ekranu stron).
+- **Windows** (Chrome lub Edge): przycisk **Zainstaluj** w górnym pasku albo ikona instalacji w pasku adresu. RockVoc otwiera się wtedy we własnym oknie i jest w menu Start.
+- **Android** (Chrome): przycisk **Zainstaluj** albo menu ⋮ → **Zainstaluj aplikację** / **Dodaj do ekranu głównego**.
+- **iPhone i iPad** (Safari): **Udostępnij → Do ekranu początkowego** dodaje skrót.
+- Instalacja działa ze strony `https://` (np. GitHub Pages), a nie z pliku otwartego z dysku. Zainstalowana aplikacja zawsze wczytuje najnowszą wersję, a bez internetu otwiera ostatnio zapisaną.
+
 ## Prywatność
 
 Program działa w całości w Twojej przeglądarce. Nagrania **nigdy nie są wysyłane** do żadnego serwera.

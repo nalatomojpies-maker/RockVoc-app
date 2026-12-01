@@ -6,8 +6,13 @@
 <title>RockVoc - studio wokalne</title>
 <meta name="description" content="Darmowe studio do nagrywania wokalu w przeglądarce: ścieżki, efekty, przycinanie, eksport do MP3 i WAV.">
 <meta name="author" content="Bartek">
+<!-- Instalacja jako aplikacja (Windows, Android) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#e5484d">
 <!-- Wersja strony – podbijana automatycznie przy każdym commicie (hak .git/hooks/pre-commit) -->
-<meta name="rockvoc-version" content="20261201-105510">
+<meta name="rockvoc-version" content="20261201-112025">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -1166,6 +1171,7 @@
     <button id="btnImport" data-i18n-title="top.importTitle"><svg class="ic"><use href="#i-upload"/></svg><span data-i18n="top.import"></span></button>
     <button id="btnExport" class="primary" data-i18n-title="top.exportTitle"><svg class="ic"><use href="#i-download"/></svg><span data-i18n="top.export"></span></button>
     <span class="vsep"></span>
+    <button id="btnInstall" class="ghost install-btn" hidden data-i18n-title="top.installTitle"><svg class="ic"><use href="#i-download"/></svg><span data-i18n="top.install"></span></button>
     <button id="btnKids" class="ghost" data-i18n-title="top.kidsTitle"><span>🧸</span><span data-i18n="top.kids"></span></button>
     <span class="prefs" id="prefsGroup">
       <span class="lang-switch" role="group" data-i18n-title="top.langTitle">
@@ -1375,6 +1381,7 @@
         <button data-lang="pl">PL</button>
         <button data-lang="en">EN</button>
       </span>
+      <button class="kids-round install-btn" id="kidsInstall" hidden data-i18n-title="top.installTitle">📲</button>
       <button class="kids-round fullscreen-btn" id="kidsFullscreen" data-i18n-title="top.fullscreenTitle"><svg class="ic"><use href="#i-fullscreen"/></svg></button>
       <button class="kids-round" id="kidsHelp" data-i18n-title="kids.helpTitle">❓</button>
       <button class="kids-exit" id="kidsExit" data-i18n-title="kids.exitTitle"><span class="hold-fill"></span><span class="kids-exit-label">🔒 <span data-i18n="kids.exit"></span></span></button>
@@ -1734,6 +1741,14 @@ const HELP_BODY_PL = `
       <li><kbd>Ctrl+C</kbd> / <kbd>Ctrl+X</kbd> / <kbd>Ctrl+V</kbd> kopiuj / wytnij / wklej</li>
       <li><kbd>Ctrl</kbd> + kółko myszy – powiększenie, dwuklik na nagraniu – zaznacz całe</li>
     </ul>
+    <h3>Pełny ekran i instalacja</h3>
+    <ul>
+      <li><b>Pełny ekran:</b> na komputerze naciśnij <kbd>F11</kbd> (ponownie – wyjście). Na telefonie użyj przycisku ⛶ w górnym pasku. Safari na iPhonie nie obsługuje pełnego ekranu stron.</li>
+      <li><b>Windows</b> (Chrome lub Edge): kliknij <b>Zainstaluj</b> w górnym pasku albo ikonę instalacji w pasku adresu. RockVoc otworzy się we własnym oknie i będzie w menu Start.</li>
+      <li><b>Android</b> (Chrome): kliknij <b>Zainstaluj</b> albo w menu ⋮ wybierz <b>Zainstaluj aplikację</b> lub <b>Dodaj do ekranu głównego</b>.</li>
+      <li><b>iPhone i iPad</b> (Safari): <b>Udostępnij → Do ekranu początkowego</b> doda skrót.</li>
+      <li>Zainstalowana aplikacja zawsze wczytuje najnowszą wersję, a bez internetu otwiera ostatnio zapisaną.</li>
+    </ul>
     <h3>Słowniczek</h3>
     <ul>
       <li><b>Solo</b> – słychać tylko tę ścieżkę. <b>Wycisz</b> – tej ścieżki nie słychać.</li>
@@ -1777,6 +1792,14 @@ const HELP_BODY_EN = `
       <li><kbd>Ctrl+C</kbd> / <kbd>Ctrl+X</kbd> / <kbd>Ctrl+V</kbd> copy / cut / paste</li>
       <li><kbd>Ctrl</kbd> + mouse wheel – zoom, double-click a clip – select all of it</li>
     </ul>
+    <h3>Full screen and installing</h3>
+    <ul>
+      <li><b>Full screen:</b> on a computer press <kbd>F11</kbd> (again to exit). On a phone use the ⛶ button in the top bar. Safari on iPhone doesn't support full screen for web pages.</li>
+      <li><b>Windows</b> (Chrome or Edge): click <b>Install</b> in the top bar or the install icon in the address bar. RockVoc opens in its own window and appears in the Start menu.</li>
+      <li><b>Android</b> (Chrome): click <b>Install</b> or open the ⋮ menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</li>
+      <li><b>iPhone and iPad</b> (Safari): <b>Share → Add to Home Screen</b> adds a shortcut.</li>
+      <li>The installed app always loads the latest version and opens the last saved one when you're offline.</li>
+    </ul>
     <h3>Glossary</h3>
     <ul>
       <li><b>Solo</b> – only this track is heard. <b>Mute</b> – this track is silent.</li>
@@ -1811,6 +1834,7 @@ const I18N = {
     'top.themeTitle': 'Motyw kolorystyczny',
     'top.settingsTitle': 'Ustawienia: wybór mikrofonu i inne',
     'top.helpTitle': 'Pomoc – jak zacząć',
+    'top.install': 'Zainstaluj', 'top.installTitle': 'Zainstaluj RockVoc jako aplikację na tym urządzeniu', 'msg.installed': 'RockVoc jest zainstalowany – znajdziesz go wśród aplikacji.',
     'top.fullscreenTitle': 'Pełny ekran – włącz lub wyłącz', 'msg.fullscreenFailed': 'Nie udało się włączyć pełnego ekranu.',
     'tr.home': 'Na początek (Home)', 'tr.stop': 'Stop – wraca do miejsca startu (Esc)', 'tr.play': 'Odtwórz / pauza (Spacja)',
     'tr.record': 'Nagrywaj (R)', 'tr.loop': 'Pętla – powtarzaj zaznaczony fragment (L)',
@@ -2069,6 +2093,7 @@ const I18N = {
     'top.themeTitle': 'Color theme',
     'top.settingsTitle': 'Settings: microphone and more',
     'top.helpTitle': 'Help – getting started',
+    'top.install': 'Install', 'top.installTitle': 'Install RockVoc as an app on this device', 'msg.installed': 'RockVoc is installed – you will find it among your apps.',
     'top.fullscreenTitle': 'Full screen – on or off', 'msg.fullscreenFailed': 'Full screen could not be turned on.',
     'tr.home': 'Go to start (Home)', 'tr.stop': 'Stop – returns to where playback started (Esc)', 'tr.play': 'Play / pause (Space)',
     'tr.record': 'Record (R)', 'tr.loop': 'Loop – repeat the selected part (L)',
@@ -4676,6 +4701,17 @@ $('#btnKids').addEventListener('click', enterKidsMode);
 $('#kidsHelp').addEventListener('click', () => startTour('kids'));
 document.querySelectorAll('.fullscreen-btn').forEach((button) => button.addEventListener('click', toggleFullscreen));
 document.addEventListener('fullscreenchange', renderFullscreenButtons);
+document.querySelectorAll('.install-btn').forEach((button) => button.addEventListener('click', installApp));
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault(); // zamiast paska przeglądarki pokazujemy własny przycisk „Zainstaluj”
+  deferredInstallPrompt = event;
+  renderInstallButtons();
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  renderInstallButtons();
+  toast(t('msg.installed'));
+});
 document.querySelectorAll('[data-style-id]').forEach((button) => button.addEventListener('click', () => applyKidsStyle(button.dataset.styleId)));
 $('#kidsRecord').addEventListener('click', kidsToggleRecording);
 $('#kidsExit').addEventListener('pointerdown', startKidsExitHold);
@@ -6320,6 +6356,20 @@ function scrollTourTarget(target, cardWidth, cardHeight, margin, gap) {
   scroller.scrollBy({ top: rect.top - desiredTop, behavior: 'instant' });
   return target.getBoundingClientRect();
 }
+/* ---------- Instalacja jako aplikacja (Chrome i Edge na Windows, Chrome na Androidzie) ---------- */
+let deferredInstallPrompt = null; // zdarzenie przeglądarki pozwalające pokazać okno instalacji
+function renderInstallButtons() {
+  document.querySelectorAll('.install-btn').forEach((button) => { button.hidden = !deferredInstallPrompt; });
+}
+async function installApp() {
+  const promptEvent = deferredInstallPrompt;
+  if (!promptEvent) return;
+  deferredInstallPrompt = null; // okno instalacji można pokazać tylko raz
+  promptEvent.prompt();
+  await promptEvent.userChoice;
+  renderInstallButtons();
+}
+
 /* ---------- Pełny ekran (telefon) ---------- */
 function fullscreenSupported() {
   return Boolean(document.fullscreenEnabled && document.documentElement.requestFullscreen);
@@ -6400,6 +6450,10 @@ $('#kidsBars').innerHTML = KIDS_BAR_SHAPE.map(() => '<span></span>').join('');
 applyKidsStyle(storedKidsStyle());
 requestAnimationFrame(animationFrame);
 showModePicker();
+// service worker jest potrzebny do instalacji; z pliku na dysku nie działa
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').catch(() => { /* bez instalacji strona działa normalnie */ });
+}
 </script>
 </body>
 </html>

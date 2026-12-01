@@ -46,6 +46,14 @@ After launch you choose a mode: **Studio** (all the tools) or **Kids mode**.
 
 > Headphones are recommended. Without them the backing track gets recorded together with your voice.
 
+## Full screen and installing as an app
+
+- **Full screen:** <kbd>F11</kbd> on a computer, the ⛶ button in the top bar on a phone (Safari on iPhone doesn't support full screen for web pages).
+- **Windows** (Chrome or Edge): the **Install** button in the top bar or the install icon in the address bar. RockVoc then opens in its own window and appears in the Start menu.
+- **Android** (Chrome): the **Install** button or the ⋮ menu → **Install app** / **Add to Home screen**.
+- **iPhone and iPad** (Safari): **Share → Add to Home Screen** adds a shortcut.
+- Installing works from an `https://` page (e.g. GitHub Pages), not from a file opened from disk. The installed app always loads the latest version and opens the last saved one when you're offline.
+
 ## Privacy
 
 The app runs entirely in your browser. Recordings are **never uploaded** to any server.
