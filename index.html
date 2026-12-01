@@ -7,7 +7,7 @@
 <meta name="description" content="Darmowe studio do nagrywania wokalu w przeglądarce: ścieżki, efekty, przycinanie, eksport do MP3 i WAV.">
 <meta name="author" content="Bartek">
 <!-- Wersja strony – podbijana automatycznie przy każdym commicie (hak .git/hooks/pre-commit) -->
-<meta name="rockvoc-version" content="20261201-100426">
+<meta name="rockvoc-version" content="20261201-102245">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -740,7 +740,8 @@
     .kids-main { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-template-areas: "song stage" "library stage" "library voices"; grid-template-rows: auto 1fr auto; }
   }
   @media (max-width: 900px) {
-    .kids-main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "song" "library" "voices"; grid-template-rows: none; }
+    /* jedna kolumna: podkład, nagrywanie, zabawne głosy, moje nagrania */
+    .kids-main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "song" "stage" "voices" "library"; grid-template-rows: none; }
   }
   .kids-card { background: rgba(255, 255, 255, 0.9); border: 3px solid #ffffff; border-radius: 30px; padding: 20px 22px;
     box-shadow: 0 12px 34px var(--k-shadow); }
@@ -940,7 +941,12 @@
     .kids-top { padding: 10px 12px; }
     .kids-logo { font-size: 20px; }
     .kids-logo .kids-logo-icon { width: 42px; height: 42px; font-size: 24px; }
-    .kids-top-actions { flex-wrap: wrap; gap: 6px; }
+    /* kolory w jednym rzędzie z nazwą programu, język, pomoc i wyjście w rzędzie niżej */
+    .kids-top { gap: 8px 6px; }
+    .kids-top-actions { display: contents; }
+    .kids-logo { gap: 8px; }
+    .kids-logo small { font-size: 12px; }
+    #kids .kids-style-switch button { padding: 8px 9px; }
     #kids .kids-style-switch button span, #kids .kids-exit .kids-exit-label span { display: none; }
     #kids .kids-round { width: 44px; height: 44px; font-size: 20px; }
     #kids .kids-exit { padding: 10px 14px; }
@@ -2043,8 +2049,8 @@ const I18N = {
     'tour.kidsRecord.text': 'Po odliczaniu 3-2-1 śpiewaj albo mów. Kiedy skończysz, naciśnij STOP.',
     'tour.kidsVoices.title': 'Wybierz zabawny głos 🤖',
     'tour.kidsVoices.text': 'Robot, wiewiórka, potwór… Kliknij głos, a nagranie od razu nim zabrzmi.',
-    'tour.kidsLibrary.title': 'Posłuchaj i pobierz ⭐',
-    'tour.kidsLibrary.text': 'Tu są Twoje nagrania. ▶ odtwarza, a ⬇ zapisuje plik na komputerze. Baw się dobrze!',
+    'tour.kidsLibrary.title': 'Moje nagrania ⭐',
+    'tour.kidsLibrary.text': 'Tu są Twoje nagrania. ▶ odtwarza, ❚❚ zatrzymuje na chwilę, a kolejne ▶ gra dalej. Paskiem przewiniesz nagranie, ⬇ zapisze plik na urządzeniu, a 🗑 usunie nagranie. Baw się dobrze!',
   },
   en: {
     'app.title': 'RockVoc - vocal studio',
@@ -2306,8 +2312,8 @@ const I18N = {
     'tour.kidsRecord.text': 'After the 3-2-1 countdown, sing or talk. When you\'re done, press STOP.',
     'tour.kidsVoices.title': 'Pick a funny voice 🤖',
     'tour.kidsVoices.text': 'Robot, chipmunk, monster… Tap a voice and your recording plays with it right away.',
-    'tour.kidsLibrary.title': 'Listen and download ⭐',
-    'tour.kidsLibrary.text': 'Here are your recordings. ▶ plays them and ⬇ saves the file to your computer. Have fun!',
+    'tour.kidsLibrary.title': 'My recordings ⭐',
+    'tour.kidsLibrary.text': 'Here are your recordings. ▶ plays, ❚❚ pauses and ▶ again carries on. Use the bar to move through a recording, ⬇ saves the file to your device and 🗑 deletes the recording. Have fun!',
   },
 };
 
