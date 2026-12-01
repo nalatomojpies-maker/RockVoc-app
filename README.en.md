@@ -22,7 +22,7 @@ After launch you choose a mode: **Studio** (all the tools) or **Kids mode**.
 - **Big “Backing” and “Voice” sliders** next to the record button – separate volume for the backing track and the voice in the recording, which you can also change while listening.
 - **My recordings:** playback with pause (▶ / ❚❚ – resumes where you paused), a seek bar, download as MP3 and delete.
 - Works on phones too: the colors sit next to the app name, followed by the backing track, recording, funny voices and my recordings. The ⛶ button switches to full screen (in kids mode and in the studio; not available in Safari on iPhone).
-- Its own simple tutorial (backing track, recording, countdown, volume, voices and recordings). Leaving to the studio requires holding a button for 3 seconds, so kids don't exit by accident.
+- Its own simple tutorial (backing track, recording, countdown, volume, voices, recordings, plus full screen and installing for parents). Leaving to the studio requires holding a button for 3 seconds, so kids don't exit by accident.
 - **Free and for home use:** RockVoc costs nothing (MIT license). Recordings with other people's songs are for home use only – don't publish them online without the song authors' permission.
 
 ### Studio
@@ -35,7 +35,7 @@ After launch you choose a mode: **Studio** (all the tools) or **Kids mode**.
 - **Export:** MP3, WAV (16/24/32-bit), M4A / WebM. Save the whole mix, a single track or just the selected part.
 - **Projects:** save and open `.wokal` files to continue working later.
 - **10 color themes:** dark (Night, Rock, Ocean, Emerald, Sunset) and light (Light, Sand, Sky, Lavender, Mint). Sand is the default, and your choice is remembered in the browser.
-- **Tutorial:** a short guided tour on first launch. You can start it again from the Help window.
+- **Tutorial:** a short guided tour on first launch (including full screen and installing as an app). You can start it again from the Help window.
 - **Two languages:** Polish and English, with a PL / EN switch in the top bar.
 
 ## How to run

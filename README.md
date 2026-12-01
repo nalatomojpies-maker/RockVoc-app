@@ -22,7 +22,7 @@ Po uruchomieniu wybierasz tryb: **Studio** (wszystkie narzędzia) albo **Tryb dz
 - **Duże suwaki „Podkład” i „Głos”** obok przycisku nagrywania – osobna głośność podkładu i głosu w nagraniu, którą można zmieniać także podczas odsłuchu.
 - **Moje nagrania:** odtwarzanie z pauzą (▶ / ❚❚ – wznawia od miejsca pauzy), pasek przewijania, pobieranie jako MP3 i usuwanie.
 - Działa także na telefonach: kolory są obok nazwy programu, a pod spodem kolejno podkład, nagrywanie, zabawne głosy i moje nagrania. Przycisk ⛶ włącza pełny ekran (w trybie dziecięcym i w studiu; nie działa w Safari na iPhonie).
-- Własny prosty samouczek (podkład, nagrywanie, odliczanie, głośność, głosy i nagrania). Wyjście do studia wymaga przytrzymania przycisku przez 3 sekundy, żeby dziecko nie wyszło przypadkiem.
+- Własny prosty samouczek (podkład, nagrywanie, odliczanie, głośność, głosy, nagrania oraz pełny ekran i instalacja dla rodzica). Wyjście do studia wymaga przytrzymania przycisku przez 3 sekundy, żeby dziecko nie wyszło przypadkiem.
 - **Darmowy i do użytku domowego:** RockVoc jest bezpłatny (licencja MIT). Nagrania z cudzymi piosenkami są tylko do użytku domowego – nie publikuj ich w internecie bez zgody autorów piosenek.
 
 ### Studio
@@ -35,7 +35,7 @@ Po uruchomieniu wybierasz tryb: **Studio** (wszystkie narzędzia) albo **Tryb dz
 - **Eksport:** MP3, WAV (16/24/32-bit), M4A / WebM. Można zapisać cały miks, pojedynczą ścieżkę albo tylko zaznaczony fragment.
 - **Projekty:** zapis i odczyt pliku `.wokal`, żeby wrócić do pracy później.
 - **10 motywów kolorystycznych:** ciemne (Noc, Rock, Ocean, Szmaragd, Zachód słońca) i jasne (Jasny, Piasek, Niebo, Lawenda, Mięta). Domyślny jest Piasek, a wybór zapamiętuje się w przeglądarce.
-- **Samouczek:** krótka wycieczka po programie przy pierwszym uruchomieniu. Można ją włączyć ponownie w oknie Pomoc.
+- **Samouczek:** krótka wycieczka po programie przy pierwszym uruchomieniu (także pełny ekran i instalacja jako aplikacja). Można ją włączyć ponownie w oknie Pomoc.
 - **Dwa języki:** polski i angielski, z przełącznikiem PL / EN w górnym pasku.
 
 ## Jak uruchomić

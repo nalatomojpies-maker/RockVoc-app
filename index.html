@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#e5484d">
 <!-- Wersja strony – podbijana automatycznie przy każdym commicie (hak .git/hooks/pre-commit) -->
-<meta name="rockvoc-version" content="20261201-112025">
+<meta name="rockvoc-version" content="20261201-120838">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -1981,6 +1981,8 @@ const I18N = {
     'tour.fx.text': 'Wybierz gotowe brzmienie, np. „Wokal naturalny”. Suwak „Moc efektu” wzmacnia lub osłabia je całe, a pozostałe suwaki pozwalają je dopasować. Efekty słychać od razu, a oryginalne nagranie pozostaje nietknięte.',
     'tour.export.title': 'Eksport',
     'tour.export.text': 'Gotowy utwór zapiszesz tutaj jako MP3 lub WAV. Żeby wrócić do pracy później, użyj „Zapisz” – zapisuje cały projekt ze ścieżkami.',
+    'tour.install.title': 'Pełny ekran i aplikacja 📲',
+    'tour.install.text': 'Pełny ekran włączysz klawiszem F11, a na telefonie przyciskiem ⛶. RockVoc możesz też zainstalować jak aplikację: przycisk „Zainstaluj” w górnym pasku albo ikona instalacji w pasku adresu (Chrome i Edge na Windows, Chrome na Androidzie). Na iPhonie: Udostępnij → Do ekranu początkowego.',
     'tour.finish.title': 'Gotowe!',
     'tour.finish.text': 'Tu zmienisz język i motyw kolorystyczny, znajdziesz ustawienia mikrofonu i pomoc ze skrótami klawiszowymi. Miłego nagrywania!',
     'mode.title': 'Jak chcesz dziś nagrywać?', 'mode.subtitle': 'Tryb możesz zmienić w każdej chwili.',
@@ -2078,6 +2080,8 @@ const I18N = {
     'tour.kidsRecord.text': 'Po odliczaniu 3-2-1 śpiewaj albo mów. Kiedy skończysz, naciśnij STOP.',
     'tour.kidsVoices.title': 'Wybierz zabawny głos 🤖',
     'tour.kidsVoices.text': 'Robot, wiewiórka, potwór… Kliknij głos, a nagranie od razu nim zabrzmi. Suwak „Moc głosu” ustawia, jak mocno głos ma się zmienić.',
+    'tour.kidsInstall.title': 'Dla rodzica 📲',
+    'tour.kidsInstall.text': 'Przycisk ⛶ włącza pełny ekran na telefonie (na komputerze klawisz F11). Gdy obok pojawi się 📲, możesz zainstalować RockVoc jak aplikację – będzie na pulpicie albo na ekranie telefonu. Na iPhonie: Udostępnij → Do ekranu początkowego.',
     'tour.kidsLibrary.title': 'Moje nagrania ⭐',
     'tour.kidsLibrary.text': 'Tu są Twoje nagrania. ▶ odtwarza, ❚❚ zatrzymuje na chwilę, a kolejne ▶ gra dalej. Paskiem przewiniesz nagranie, ⬇ zapisze plik na urządzeniu, a 🗑 usunie nagranie. Baw się dobrze!',
   },
@@ -2240,6 +2244,8 @@ const I18N = {
     'tour.fx.text': 'Pick a ready-made sound, e.g. “Natural vocal”. The “Effect strength” slider makes it stronger or weaker, and the other sliders let you fine-tune it. You hear effects instantly and the original recording stays untouched.',
     'tour.export.title': 'Export',
     'tour.export.text': 'Save the finished song here as MP3 or WAV. To continue working later, use “Save” – it stores the whole project with all tracks.',
+    'tour.install.title': 'Full screen and app 📲',
+    'tour.install.text': 'Press F11 for full screen, or the ⛶ button on a phone. You can also install RockVoc as an app: the “Install” button in the top bar or the install icon in the address bar (Chrome and Edge on Windows, Chrome on Android). On iPhone: Share → Add to Home Screen.',
     'tour.finish.title': 'All set!',
     'tour.finish.text': 'Here you can switch the language and color theme, open microphone settings and find help with keyboard shortcuts. Happy recording!',
     'mode.title': 'How do you want to record today?', 'mode.subtitle': 'You can switch modes at any time.',
@@ -2337,6 +2343,8 @@ const I18N = {
     'tour.kidsRecord.text': 'After the 3-2-1 countdown, sing or talk. When you\'re done, press STOP.',
     'tour.kidsVoices.title': 'Pick a funny voice 🤖',
     'tour.kidsVoices.text': 'Robot, chipmunk, monster… Tap a voice and your recording plays with it right away. The “Voice strength” slider sets how much the voice changes.',
+    'tour.kidsInstall.title': 'For parents 📲',
+    'tour.kidsInstall.text': 'The ⛶ button turns on full screen on a phone (F11 on a computer). When 📲 appears next to it, you can install RockVoc as an app – it will be on the desktop or on the phone home screen. On iPhone: Share → Add to Home Screen.',
     'tour.kidsLibrary.title': 'My recordings ⭐',
     'tour.kidsLibrary.text': 'Here are your recordings. ▶ plays, ❚❚ pauses and ▶ again carries on. Use the bar to move through a recording, ⬇ saves the file to your device and 🗑 deletes the recording. Have fun!',
   },
@@ -6275,6 +6283,7 @@ const TOUR_SETS = {
       { key: 'edit', target: '.toolbar' },
       { key: 'fx', target: '#fxContent' },
       { key: 'export', target: '#btnExport' },
+      { key: 'install', target: '#prefsGroup' },
       { key: 'finish', target: '#prefsGroup' },
     ],
   },
@@ -6287,6 +6296,7 @@ const TOUR_SETS = {
       { key: 'kidsVolume', target: '.kids-rec-row' },
       { key: 'kidsVoices', target: '#kidsVoicesCard' },
       { key: 'kidsLibrary', target: '#kidsLibraryCard' },
+      { key: 'kidsInstall', target: '#kidsHelp' },
     ],
   },
 };
