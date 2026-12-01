@@ -7,7 +7,7 @@
 <meta name="description" content="Darmowe studio do nagrywania wokalu w przeglądarce: ścieżki, efekty, przycinanie, eksport do MP3 i WAV.">
 <meta name="author" content="Bartek">
 <!-- Wersja strony – podbijana automatycznie przy każdym commicie (hak .git/hooks/pre-commit) -->
-<meta name="rockvoc-version" content="20261201-090736">
+<meta name="rockvoc-version" content="20261201-092348">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -863,12 +863,17 @@
   #kids .kids-slider-track input[type=range]::-moz-range-progress { height: 18px; border-radius: 10px; background: var(--k-accent); }
   #kids .kids-slider-track input[type=range]::-moz-range-thumb { width: 30px; height: 30px; background: #ffffff; border: 6px solid var(--k-accent); }
   #kids .kids-stop-listen { margin-top: 14px; padding: 12px 22px; font-size: 17px; background: var(--k-text); color: #fff; border-color: var(--k-text); }
+  .kids-listen-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
   #kids .kids-stop-listen:hover { background: var(--k-text); filter: brightness(1.2); }
 
   /* Funkcje eksperymentalne i okienko z informacją o prawach autorskich */
-  #kids .kids-exp-mini { margin-top: 12px; padding: 6px 12px; font-size: 13px; border-style: dashed; color: var(--k-muted); background: transparent; }
+  /* Funkcje eksperymentalne: celowo ledwo widoczny napis pod stopką */
+  #kids .kids-exp-mini { display: block; margin: -16px auto 18px; padding: 2px 8px; font-size: 11px; font-weight: 500; border: none; border-radius: 6px;
+    background: transparent; color: var(--k-muted); opacity: .3; }
+  #kids .kids-exp-mini:hover, #kids .kids-exp-mini:focus-visible { opacity: .75; background: transparent; }
   .kids-exp-mode { font-weight: 900; font-size: 18px; margin-bottom: 10px; }
   .kids-exp-password { width: 100%; font-size: 18px; padding: 12px 14px; border-radius: 14px; border: 2px solid #eadff3; background: #ffffff; color: #2b2d42; margin-top: 4px; }
+  .kids-consent.locked .modal-box { width: min(340px, 94vw); }
   .kids-exp-error { color: #c62828; font-weight: 700; margin: 8px 0 0; }
   .kids-exp-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
   .kids-consent .kids-exp-option { flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; white-space: normal; padding: 12px 14px;
@@ -1377,7 +1382,6 @@
           <p class="kids-load-label" data-i18n="kids.loadLabel"></p>
           <button class="kids-source kids-source-wide" id="kidsPickFile"><span class="kids-source-emoji">📁</span><span class="kids-source-name" data-i18n="kids.fromFile"></span><small data-i18n="kids.fromFileHint"></small></button>
           <p class="kids-hint" data-i18n="kids.noSongHint"></p>
-          <button class="kids-exp-mini" id="kidsExperimental">🧪 <span data-i18n="lab.button"></span></button>
         </div>
         <div id="kidsSongRecord" hidden>
           <p class="kids-hint kids-hint-top" data-i18n="kids.backingHint"></p>
@@ -1432,7 +1436,10 @@
         </div>
         <div class="kids-timer" id="kidsTimer">0:00</div>
         <div class="kids-status" id="kidsStatus"></div>
-        <button class="kids-stop-listen" id="kidsStopListen" hidden>⏹ <span data-i18n="kids.stopListening"></span></button>
+        <div class="kids-listen-row">
+          <button class="kids-stop-listen" id="kidsPauseListen" hidden></button>
+          <button class="kids-stop-listen" id="kidsStopListen" hidden>⏹ <span data-i18n="kids.stopListening"></span></button>
+        </div>
       </section>
 <section class="kids-card" id="kidsVoicesCard">
         <h2>🎭 <span data-i18n="kids.voicesTitle"></span></h2>
@@ -1445,15 +1452,14 @@
       </section>
   </div>
   <p class="kids-license" data-i18n-html="app.licenseInfo"></p>
+  <button class="kids-exp-mini" id="kidsExperimental" data-i18n="lab.button"></button>
 </div>
 
 <!-- Funkcje eksperymentalne: hasło rodzica, wybór sposobu nagrania i informacja o prawach autorskich -->
 <div class="modal kids-consent" id="kidsExpModal">
-  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="expTitle">
-    <div class="kids-consent-badge">🧪 <span data-i18n="lab.title"></span></div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-label="RockVoc">
+    <div class="kids-consent-badge" id="kidsExpBadge">🧪 <span data-i18n="lab.title"></span></div>
     <div id="kidsExpLock">
-      <h2 id="expTitle">🔒 <span data-i18n="lab.lockTitle"></span></h2>
-      <p data-i18n="lab.passwordPrompt"></p>
       <input type="password" id="kidsExpPassword" class="kids-exp-password" autocomplete="off" maxlength="60" data-i18n-placeholder="lab.passwordLabel">
       <p class="kids-exp-error" id="kidsExpError" hidden data-i18n="lab.wrongPassword"></p>
       <div class="modal-actions">
@@ -1949,7 +1955,6 @@ const I18N = {
     'top.kids': 'Dzieci', 'top.kidsTitle': 'Przełącz na tryb dziecięcy',
     'kids.subtitle': 'studio dla dzieci',
     'lab.button': 'Funkcje eksperymentalne', 'lab.title': 'Funkcje eksperymentalne',
-    'lab.lockTitle': 'Tylko dla rodzica', 'lab.passwordPrompt': 'Wpisz hasło, aby odblokować funkcje eksperymentalne.',
     'lab.passwordLabel': 'Hasło', 'lab.unlock': 'Odblokuj', 'lab.wrongPassword': 'Nieprawidłowe hasło. Spróbuj jeszcze raz.',
     'lab.unsupportedLock': 'Odblokowanie wymaga bezpiecznego połączenia (https).',
     'lab.chooseTitle': 'Skąd nagrać muzykę?',
@@ -2033,7 +2038,7 @@ const I18N = {
     'kids.voiceSet': 'Następne nagranie zabrzmi jak: {voice}',
     'kids.libraryTitle': 'Moje nagrania', 'kids.libraryEmpty': 'Tu pojawią się Twoje nagrania. Nagraj coś! 🎤',
     'kids.recordingName': 'Nagranie {n}',
-    'kids.play': 'Odtwórz', 'kids.stopPlay': 'Zatrzymaj', 'kids.download': 'Pobierz', 'kids.delete': 'Usuń',
+    'kids.play': 'Odtwórz', 'kids.pause': 'Pauza', 'kids.resume': 'Wznów', 'kids.download': 'Pobierz', 'kids.delete': 'Usuń',
     'kids.confirmDelete': 'Usunąć to nagranie?',
     'kids.tooShort': 'Za krótko! Spróbuj nagrać trochę dłużej.', 'kids.saved': 'Super! Nagranie gotowe 🎉',
     'kids.preparing': 'Przygotowuję plik…', 'kids.downloaded': 'Pobrano: {file}',
@@ -2213,7 +2218,6 @@ const I18N = {
     'top.kids': 'Kids', 'top.kidsTitle': 'Switch to kids mode',
     'kids.subtitle': 'kids studio',
     'lab.button': 'Experimental features', 'lab.title': 'Experimental features',
-    'lab.lockTitle': 'For parents only', 'lab.passwordPrompt': 'Enter the password to unlock the experimental features.',
     'lab.passwordLabel': 'Password', 'lab.unlock': 'Unlock', 'lab.wrongPassword': 'Wrong password. Try again.',
     'lab.unsupportedLock': 'Unlocking requires a secure connection (https).',
     'lab.chooseTitle': 'Where should the music be recorded from?',
@@ -2297,7 +2301,7 @@ const I18N = {
     'kids.voiceSet': 'Your next recording will sound like: {voice}',
     'kids.libraryTitle': 'My recordings', 'kids.libraryEmpty': 'Your recordings will appear here. Record something! 🎤',
     'kids.recordingName': 'Recording {n}',
-    'kids.play': 'Play', 'kids.stopPlay': 'Stop', 'kids.download': 'Download', 'kids.delete': 'Delete',
+    'kids.play': 'Play', 'kids.pause': 'Pause', 'kids.resume': 'Resume', 'kids.download': 'Download', 'kids.delete': 'Delete',
     'kids.confirmDelete': 'Delete this recording?',
     'kids.tooShort': 'Too short! Try recording a bit longer.', 'kids.saved': 'Great! Your recording is ready 🎉',
     'kids.preparing': 'Preparing the file…', 'kids.downloaded': 'Downloaded: {file}',
@@ -4685,7 +4689,9 @@ $('#kidsLibrary').addEventListener('change', (event) => {
   const seek = event.target.closest('.kids-seek');
   if (!seek) return;
   kids.seekDragging = false;
-  kidsPlay(Number(seek.dataset.id), parseFloat(seek.value));
+  const id = Number(seek.dataset.id);
+  if (kids.paused && kids.paused.id === id) kids.paused.position = parseFloat(seek.value);
+  else kidsPlay(id, parseFloat(seek.value));
 });
 $('#kidsCountdownToggle').addEventListener('click', () => setKidsCountdown(!kids.countdown));
 $('#kidsPickRecord').addEventListener('click', () => kidsShowSongView('record'));
@@ -4700,8 +4706,7 @@ $('#kidsLibrary').addEventListener('click', (event) => {
   kids.selectedId = id;
   if (!action) { renderKidsVoices(); renderKidsLibrary(); return; }
   if (action.dataset.action === 'play') {
-    if (kids.playing && kids.playing.id === id) kidsStopPlayback();
-    else kidsPlay(id);
+    kidsTogglePlay(id);
   } else if (action.dataset.action === 'download') {
     kidsDownload(id);
   } else if (action.dataset.action === 'delete') {
@@ -4728,6 +4733,7 @@ $('#kidsSongChangeTab').addEventListener('click', kidsChangeSong);
 $('#kidsExpHelp').addEventListener('click', () => { openModal('kidsExpModal'); startExperimentalGuide(); });
 $('#expGuideNext').addEventListener('click', () => moveExperimentalGuide(1));
 $('#expGuideBack').addEventListener('click', () => moveExperimentalGuide(-1));
+$('#kidsPauseListen').addEventListener('click', () => { if (kids.playing) kidsPausePlayback(); else if (kids.paused) kidsTogglePlay(kids.paused.id); });
 $('#kidsStopListen').addEventListener('click', kidsStopPlayback);
 $('#kidsMusicVol').addEventListener('input', (event) => kidsSetVolume('music', parseFloat(event.target.value)));
 $('#kidsVoiceVol').addEventListener('input', (event) => kidsSetVolume('voice', parseFloat(event.target.value)));
@@ -4967,6 +4973,7 @@ const kids = {
   nextId: 1,
   currentVoice: 'normal',
   playing: null,           // odtwarzane nagranie: { id, scheduled, longest, voiceGain, musicGain, tail }
+  paused: null,            // zapauzowane nagranie: { id, position } (sekundy)
   level: 0,
   countdownTimer: null,
   tab: null,               // przechwycony dźwięk (inna karta albo cały komputer): { kind, stream, source, merger }
@@ -5482,7 +5489,10 @@ function kidsPlaybackPosition() {
   return clamp(playing.offset + audio.ctx.currentTime - playing.startedAt, 0, playing.duration);
 }
 function renderKidsLibrary() {
-  $('#kidsStopListen').hidden = !kids.playing;
+  $('#kidsStopListen').hidden = !kids.playing && !kids.paused;
+  const pauseButton = $('#kidsPauseListen');
+  pauseButton.hidden = !kids.playing && !kids.paused;
+  pauseButton.textContent = kids.playing ? `❚❚ ${t('kids.pause')}` : `▶ ${t('kids.resume')}`;
   const list = $('#kidsLibrary');
   if (!kids.recordings.length) {
     list.innerHTML = `<div class="kids-empty">${escapeHtml(t('kids.libraryEmpty'))}</div>`;
@@ -5492,7 +5502,8 @@ function renderKidsLibrary() {
     const playing = kids.playing && kids.playing.id === recording.id;
     const voice = voiceInfo(recording.voice);
     const duration = recordingDuration(recording);
-    const position = playing ? kidsPlaybackPosition() : 0;
+    const paused = !playing && kids.paused && kids.paused.id === recording.id;
+    const position = playing ? kidsPlaybackPosition() : paused ? kids.paused.position : 0;
     // pasek przewijania pokazujemy przy wybranym nagraniu
     const seekRow = recording.id === kids.selectedId ? `
       <div class="kids-seek-row">
@@ -5500,7 +5511,7 @@ function renderKidsLibrary() {
         <span class="kids-seek-time" data-seek-time="${recording.id}">${shortTime(position)} / ${shortTime(duration)}</span>
       </div>` : '';
     return `<div class="kids-rec ${recording.id === kids.selectedId ? 'selected' : ''}" data-id="${recording.id}">
-      <button class="kids-play ${playing ? 'playing' : ''}" data-action="play" title="${escapeHtml(t(playing ? 'kids.stopPlay' : 'kids.play'))}">${playing ? '■' : '▶'}</button>
+      <button class="kids-play ${playing ? 'playing' : ''}" data-action="play" title="${escapeHtml(t(playing ? 'kids.pause' : paused ? 'kids.resume' : 'kids.play'))}">${playing ? '❚❚' : '▶'}</button>
       <div class="kids-rec-info">
         <div class="kids-rec-name">${voice.emoji} ${escapeHtml(recording.name)}</div>
         <div class="kids-rec-meta">${escapeHtml(t(`voice.${voice.id}`))} · ${shortTime(duration)}${recording.music ? ` · 🎵 ${escapeHtml(t('kids.withMusic'))}` : ''}</div>
@@ -5728,13 +5739,36 @@ function startKidsMix(mix, when, offset) {
   mix.effectSources.forEach((node) => node.start(when));
 }
 function kidsStopPlayback() {
+  const wasPaused = Boolean(kids.paused);
+  kids.paused = null;
   const playing = kids.playing;
-  if (!playing) return;
+  if (!playing) {
+    if (wasPaused && kids.active) renderKidsLibrary();
+    return;
+  }
   kids.playing = null;
   playing.scheduled.forEach((node) => { try { node.stop(); } catch (error) { /* już zatrzymane */ } });
   playing.voiceGain.disconnect();
   if (playing.musicGain) playing.musicGain.disconnect();
   if (kids.active) renderKidsLibrary();
+}
+/** Pauza: zatrzymuje odtwarzanie i zapamiętuje miejsce, od którego można wznowić */
+function kidsPausePlayback() {
+  const playing = kids.playing;
+  if (!playing) return;
+  const position = kidsPlaybackPosition();
+  kidsStopPlayback();
+  kids.paused = { id: playing.id, position };
+  renderKidsLibrary();
+}
+/** Przycisk odtwarzania nagrania: odtwórz, pauza albo wznów od miejsca pauzy */
+function kidsTogglePlay(id) {
+  if (kids.playing && kids.playing.id === id) { kidsPausePlayback(); return; }
+  const recording = kidsRecording(id);
+  const paused = kids.paused && kids.paused.id === id ? kids.paused : null;
+  // pauza tuż przy końcu: wznowienie zaczyna od początku
+  const resumeAt = paused && recording && paused.position < recordingDuration(recording) - 0.1 ? paused.position : 0;
+  kidsPlay(id, resumeAt);
 }
 function kidsPlay(id, offset = 0) {
   const recording = kidsRecording(id);
@@ -5815,7 +5849,7 @@ async function kidsDownload(id) {
 }
 function kidsDelete(id) {
   if (!confirm(t('kids.confirmDelete'))) return;
-  if (kids.playing && kids.playing.id === id) kidsStopPlayback();
+  if ((kids.playing && kids.playing.id === id) || (kids.paused && kids.paused.id === id)) kidsStopPlayback();
   kids.recordings = kids.recordings.filter((recording) => recording.id !== id);
   if (kids.selectedId === id) kids.selectedId = kids.recordings.length ? kids.recordings[0].id : null;
   renderKids();
@@ -5909,6 +5943,8 @@ function openExperimental() {
 }
 function showExperimentalStep(step) {
   $('#kidsExpLock').hidden = step !== 'lock';
+  $('#kidsExpBadge').hidden = step === 'lock'; // przy haśle bez żadnych informacji
+  $('#kidsExpModal').classList.toggle('locked', step === 'lock');
   $('#kidsExpChoose').hidden = step !== 'choose';
   $('#kidsExpGuide').hidden = step !== 'guide';
   renderExperimentalChoice();
