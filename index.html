@@ -7,7 +7,7 @@
 <meta name="description" content="Darmowe studio do nagrywania wokalu w przeglądarce: ścieżki, efekty, przycinanie, eksport do MP3 i WAV.">
 <meta name="author" content="Bartek">
 <!-- Wersja strony – podbijana automatycznie przy każdym commicie (hak .git/hooks/pre-commit) -->
-<meta name="rockvoc-version" content="20261201-092348">
+<meta name="rockvoc-version" content="20261201-100426">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -862,9 +862,6 @@
   #kids .kids-slider-track input[type=range]::-moz-range-track { height: 18px; border-radius: 10px; background: var(--k-soft); }
   #kids .kids-slider-track input[type=range]::-moz-range-progress { height: 18px; border-radius: 10px; background: var(--k-accent); }
   #kids .kids-slider-track input[type=range]::-moz-range-thumb { width: 30px; height: 30px; background: #ffffff; border: 6px solid var(--k-accent); }
-  #kids .kids-stop-listen { margin-top: 14px; padding: 12px 22px; font-size: 17px; background: var(--k-text); color: #fff; border-color: var(--k-text); }
-  .kids-listen-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  #kids .kids-stop-listen:hover { background: var(--k-text); filter: brightness(1.2); }
 
   /* Funkcje eksperymentalne i okienko z informacją o prawach autorskich */
   /* Funkcje eksperymentalne: celowo ledwo widoczny napis pod stopką */
@@ -1436,10 +1433,6 @@
         </div>
         <div class="kids-timer" id="kidsTimer">0:00</div>
         <div class="kids-status" id="kidsStatus"></div>
-        <div class="kids-listen-row">
-          <button class="kids-stop-listen" id="kidsPauseListen" hidden></button>
-          <button class="kids-stop-listen" id="kidsStopListen" hidden>⏹ <span data-i18n="kids.stopListening"></span></button>
-        </div>
       </section>
 <section class="kids-card" id="kidsVoicesCard">
         <h2>🎭 <span data-i18n="kids.voicesTitle"></span></h2>
@@ -2021,7 +2014,7 @@ const I18N = {
     'kids.fileLoaded': 'Podkład gotowy! Naciśnij NAGRAJ i śpiewaj 🎤',
     'kids.music': 'Podkład', 'kids.musicTitle': 'Głośność podkładu w nagraniu',
     'kids.voiceVol': 'Głos', 'kids.voiceTitle': 'Głośność Twojego głosu w nagraniu',
-    'kids.stopListening': 'Zatrzymaj odsłuch', 'kids.withMusic': 'z muzyką',
+    'kids.withMusic': 'z muzyką',
     'voice.mouse': 'Mysz', 'voice.dino': 'Dinozaur', 'voice.ghost': 'Duch',
     'voice.underwater': 'Pod wodą', 'voice.choir': 'Chór', 'voice.megaphone': 'Megafon',
     'voice.giant': 'Olbrzym', 'voice.space': 'Kosmos', 'voice.rockstar': 'Rockman', 'voice.oldradio': 'Stare radio',
@@ -2284,7 +2277,7 @@ const I18N = {
     'kids.fileLoaded': 'Backing track ready! Press RECORD and sing 🎤',
     'kids.music': 'Backing', 'kids.musicTitle': 'Backing track volume in the recording',
     'kids.voiceVol': 'Voice', 'kids.voiceTitle': 'Your voice volume in the recording',
-    'kids.stopListening': 'Stop listening', 'kids.withMusic': 'with music',
+    'kids.withMusic': 'with music',
     'voice.mouse': 'Mouse', 'voice.dino': 'Dinosaur', 'voice.ghost': 'Ghost',
     'voice.underwater': 'Underwater', 'voice.choir': 'Choir', 'voice.megaphone': 'Megaphone',
     'voice.giant': 'Giant', 'voice.space': 'Space', 'voice.rockstar': 'Rock star', 'voice.oldradio': 'Old radio',
@@ -4733,8 +4726,6 @@ $('#kidsSongChangeTab').addEventListener('click', kidsChangeSong);
 $('#kidsExpHelp').addEventListener('click', () => { openModal('kidsExpModal'); startExperimentalGuide(); });
 $('#expGuideNext').addEventListener('click', () => moveExperimentalGuide(1));
 $('#expGuideBack').addEventListener('click', () => moveExperimentalGuide(-1));
-$('#kidsPauseListen').addEventListener('click', () => { if (kids.playing) kidsPausePlayback(); else if (kids.paused) kidsTogglePlay(kids.paused.id); });
-$('#kidsStopListen').addEventListener('click', kidsStopPlayback);
 $('#kidsMusicVol').addEventListener('input', (event) => kidsSetVolume('music', parseFloat(event.target.value)));
 $('#kidsVoiceVol').addEventListener('input', (event) => kidsSetVolume('voice', parseFloat(event.target.value)));
 $('#themeMenu').addEventListener('click', (event) => {
@@ -5489,10 +5480,6 @@ function kidsPlaybackPosition() {
   return clamp(playing.offset + audio.ctx.currentTime - playing.startedAt, 0, playing.duration);
 }
 function renderKidsLibrary() {
-  $('#kidsStopListen').hidden = !kids.playing && !kids.paused;
-  const pauseButton = $('#kidsPauseListen');
-  pauseButton.hidden = !kids.playing && !kids.paused;
-  pauseButton.textContent = kids.playing ? `❚❚ ${t('kids.pause')}` : `▶ ${t('kids.resume')}`;
   const list = $('#kidsLibrary');
   if (!kids.recordings.length) {
     list.innerHTML = `<div class="kids-empty">${escapeHtml(t('kids.libraryEmpty'))}</div>`;
